@@ -7,11 +7,11 @@ The Exam-Marking Assistant uses artificial intelligence to read students' answer
 - We process the exam, answer key and students' answer sheets only to read and suggest marks for you.
 - Answer sheets may contain children's names and handwriting. Upload only sheets you are allowed to share, and get the school's or parents' consent where required. Using student initials or numbers instead of full names is recommended.
 - To read the sheets, images are sent to an AI service provider. We choose providers that do not use your content to train their models. We do not sell your data and we do not use it for advertising.
-- Sheet images are deleted after your review window (7 days, working value, pending final). Marks, your corrections and reports stay in your account until you delete them.
+- Sheet images are deleted automatically 3 days after upload. Marks, your corrections and reports stay in your account until you delete them.
 - You can delete an exam, its sheets and results at any time from your account. Deleting your account deletes all of it.
 - Only you can see your exams and results.
 
 ## العربية: تنبيه الأخطاء (يظهر قبل أول استخدام وفي شاشة المراجعة)
 مساعد تصحيح الامتحانات يستخدم الذكاء الاصطناعي لقراءة أوراق إجابات الطلاب واقتراح الدرجات. ممكن يغلط. قد يسيء قراءة الخط اليدوي، خصوصاً الخط العربي غير الواضح، وقد يقترح درجة أعلى أو أقل من اللازم. الدرجات المقترحة ليست نهائية. على المعلم مراجعة كل إجابة وتصحيح أي خطأ واعتماد الدرجات قبل أن تصبح نهائية. سمير لا يرسل الدرجات للطلاب أو أولياء الأمور إلا بعد أن يضغط المعلم "اعتماد نهائي". المعلم هو المسؤول عن الدرجات النهائية.
 
-Note: the privacy statement is English only (owner decision). The Arabic error notice stays. Retention window: 7 days is the working value (pending final).
+Note: the privacy statement is English only (owner decision). The Arabic error notice stays. Retention window: 3 days (final, owner decision).
