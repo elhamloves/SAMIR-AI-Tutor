@@ -498,6 +498,7 @@ class ErrorBoundary extends Component {
 }
 
 // --- Main Application Component ---
+import Home from './Home.jsx';
 const App = () => {
     // --- Supabase Auth State ---
     // Initialize as ready immediately - no auth blocking
@@ -510,7 +511,7 @@ const App = () => {
     const [loading, setLoading] = useState(false); // Start not loading 
 
     // --- Core App State ---
-    const [mode, setMode] = useState('tutor');
+    const [mode, setMode] = useState('home');
     const [navDropdownOpen, setNavDropdownOpen] = useState(false); 
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -530,6 +531,15 @@ const App = () => {
     const [lang, setLang] = useState(() => localStorage.getItem('samir_lang') || 'en');
     const tr = tDict[lang] || tDict.en;
     const isRTL = lang === 'ar';
+    const NAV_ALL = lang === 'ar' ? [
+        { key: 'home', label: 'الرئيسية' }, { key: 'tutor', label: 'المعلم' }, { key: 'detective', label: 'المحقق' },
+        { key: 'quiz', label: 'اختبار' }, { key: 'tracker', label: 'المتابعة' }, { key: 'chats', label: 'المحادثات' },
+        { key: 'schedule', label: 'الجدول' }, { key: 'groups', label: 'المجموعات' }, { key: 'community', label: 'المجتمع' }, { key: 'about', label: 'عنّا' },
+    ] : [
+        { key: 'home', label: 'Home' }, { key: 'tutor', label: 'Tutor' }, { key: 'detective', label: 'Detective' },
+        { key: 'quiz', label: 'Quiz' }, { key: 'tracker', label: 'Tracker' }, { key: 'chats', label: 'Chats' },
+        { key: 'schedule', label: 'Schedule' }, { key: 'groups', label: 'Groups' }, { key: 'community', label: 'Community' }, { key: 'about', label: 'About' },
+    ];
     
     // Translation function
     const t = (key, params = {}) => {
@@ -5255,23 +5265,7 @@ ${documentText}
     const renderModeContent = () => {
         switch (mode) {
             case 'home':
-                return <ChatInterface 
-                    chatTitle="Home: AI Tutor" 
-                    detectiveMode={false}
-                    chatContainerRef={chatContainerRef}
-                    fileContent={fileContent}
-                    handleChatFileUpload={handleChatFileUpload}
-                    uploadFile={uploadFile}
-                    isLoading={isLoading}
-                    isChatLoaded={isChatLoaded}
-                    chatHistory={chatHistory}
-                    profile={profile}
-                    handleSendMessage={handleSendMessage}
-                    chatInputRef={chatInputRef}
-                    input={input}
-                    setInput={setInput}
-                    chatEndRef={chatEndRef}
-                />;
+                return <Home lang={lang} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} />;
             case 'tutor':
                 return <ChatInterface 
                     chatTitle="Tutor Mode: Factual Explanations" 
@@ -5366,7 +5360,7 @@ ${documentText}
 
     // 3. Main Application Interface
     return (
-        <div className="min-h-screen flex flex-col bg-[#020617] text-white font-['Cairo',sans-serif] selection:bg-purple-500/30 relative overflow-x-hidden" style={{ flexDirection: 'column' }}>
+        <div className="min-h-screen flex flex-col bg-[#071a24] text-white font-['Cairo',sans-serif] selection:bg-purple-500/30 relative overflow-x-hidden" style={{ flexDirection: 'column' }}>
             {/* --- Global Status Messages --- */}
             
             {successMessage && (
@@ -5394,113 +5388,63 @@ ${documentText}
                 localError={profileEditorError}
             />
 
-            {/* --- Header --- ترتيب 1 */}
-            <header className="order-1 sticky top-0 z-[9999] w-full border-b border-white/5 bg-[#020617]/95 backdrop-blur-xl flex-shrink-0 shrink-0" style={{ pointerEvents: 'auto' }}>
-                <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex justify-between items-center flex-nowrap gap-4" style={{ pointerEvents: 'auto' }}>
-                    <div className="flex items-center gap-4 lg:gap-6 min-w-0 flex-shrink">
-                        <h1 className="text-xl md:text-2xl font-black tracking-tighter" style={{ color: '#a855f7' }}>SAMIR</h1>
-                        <nav className="hidden md:flex items-center gap-3 lg:gap-5 text-sm font-medium text-white/60 flex-shrink-0" style={{ pointerEvents: 'auto' }}>
-                    {[
-                        { key: 'home', label: 'Home' },
-                        { key: 'tutor', label: 'Tutor Mode' },
-                        { key: 'detective', label: 'Detective Clue Chat' },
-                        { key: 'quiz', label: t('tab_quiz') },
-                        { key: 'tracker', label: 'Tracker Dashboard' },
-                        { key: 'chats', label: 'Chats' },
-                        { key: 'schedule', label: t('tab_schedule') },
-                        { key: 'groups', label: t('tab_groups') },
-                        { key: 'community', label: t('tab_community') },
-                        { key: 'about', label: 'About Us' },
-                    ].map(item => (
-                        <button
-                            type="button"
-                            key={item.key}
-                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMode(item.key); setNavDropdownOpen(false); }}
-                            style={{ pointerEvents: 'auto' }}
-                            className={`text-sm font-medium transition-all duration-200 cursor-pointer
-                                ${mode === item.key 
-                                    ? 'text-white'
-                                    : 'text-white/70 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]'
-                                }
-                            `}
-                        >
-                            {item.label}
-                        </button>
-                    ))}
-                        </nav>
-                        {/* More dropdown - Home & About Us */}
-                        <div className="relative hidden md:block">
-                            <button 
-                                type="button"
-                                onClick={() => setNavDropdownOpen(!navDropdownOpen)}
-                                className="text-sm font-medium text-white/60 hover:text-white transition-colors flex items-center gap-1"
-                            >
-                                More ▾
-                            </button>
-                            {navDropdownOpen && (
-                                <div className="absolute top-full right-0 mt-2 py-2 w-40 bg-[#0f172a]/95 backdrop-blur-xl border border-white/10 rounded-lg shadow-xl z-50">
-                                    <button type="button" onClick={() => { setMode('home'); setNavDropdownOpen(false); }} className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5">Home</button>
-                                    <button type="button" onClick={() => { setMode('about'); setNavDropdownOpen(false); }} className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5">About Us</button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* User controls - Samir coins ثم مسافة ثم EA */}
-                    <div className="flex items-center flex-shrink-0">
-                        <div className="flex flex-col items-end pr-4 mr-4 border-r border-white/20">
-                            <span className="text-xs text-amber-400/90 whitespace-nowrap">🪙 {samirCoins} Samir coins</span>
-                        </div>
-                        <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-purple-600 to-blue-600 flex items-center justify-center border border-white/10 flex-shrink-0">
-                            <span className="text-xs font-bold text-white">EA</span>
-                        </div>
-                        <select value={lang} onChange={(e)=>setLang(e.target.value)} className="bg-transparent text-white/90 p-2 rounded-lg text-sm backdrop-blur-sm focus:outline-none border border-white/10">
-                            <option value="en" className="bg-slate-900">English</option>
-                            <option value="ar" className="bg-slate-900">العربية</option>
-                            <option value="es" className="bg-slate-900">Español</option>
-                        </select>
-                    <button type="button"
-                        onClick={() => { setTempProfile({ name: profile?.name || '', detectiveId: profile?.detectiveId || '' }); setProfileEditorError(''); setShowProfileEditor(true); }}
-                        className="text-white/60 hover:text-white px-2 py-1 text-sm font-medium transition-colors"
-                        title="Settings"
-                    >
-                        Settings
+            {/* --- Header --- */}
+            <header className="order-1 sticky top-0 z-[9999] w-full samir-header">
+                <div className="max-w-7xl mx-auto px-3 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
+                    <button type="button" onClick={() => setMode('home')} className="flex items-center gap-2 min-w-0">
+                        <img src="/samir-avatar.jpg" alt="" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300/70" />
+                        <span className="text-lg font-extrabold tracking-wide text-white">{lang === 'ar' ? 'سمير' : 'Samir'}</span>
                     </button>
-                    <button type="button"
-                        onClick={handleLogout}
-                        className="text-sm font-semibold bg-white text-black px-5 py-2 rounded-full hover:bg-white/90 transition-all"
-                    >
-                        {t('sign_out')}
-                    </button>
+                    <nav className="hidden md:flex items-center gap-4 text-sm">
+                        {NAV_ALL.map(item => (
+                            <button type="button" key={item.key} onClick={() => setMode(item.key)}
+                                className={mode === item.key ? 'text-amber-300 font-bold' : 'text-white/70 hover:text-white'}>{item.label}</button>
+                        ))}
+                    </nav>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="samir-chip">🪙 {samirCoins}</span>
+                        <button type="button" aria-label="Menu" onClick={() => setNavDropdownOpen(!navDropdownOpen)} className="samir-icon-btn">☰</button>
                     </div>
                 </div>
             </header>
 
-            {/* --- Nav bar (mobile only) --- ترتيب 2 */}
-            <nav className="order-2 flex md:hidden justify-center p-4 sticky top-14 z-30 bg-transparent backdrop-blur-sm" style={{ pointerEvents: 'auto' }}>
-                <div className="flex flex-wrap justify-center gap-2">
-                    {[
-                        { key: 'home', label: 'Home' },
-                        { key: 'tutor', label: 'Tutor' },
-                        { key: 'detective', label: 'Detective' },
-                        { key: 'quiz', label: t('tab_quiz') },
-                        { key: 'tracker', label: 'Tracker' },
-                        { key: 'chats', label: 'Chats' },
-                        { key: 'schedule', label: t('tab_schedule') },
-                        { key: 'groups', label: t('tab_groups') },
-                        { key: 'community', label: t('tab_community') },
-                        { key: 'about', label: 'About' },
-                    ].map(item => (
-                        <button type="button" key={item.key} onClick={() => setMode(item.key)}
-                            className={`text-xs font-medium px-2 py-1 rounded-lg transition-all ${mode === item.key ? 'text-white' : 'text-white/70 hover:text-white'}`}>
-                            {item.label}
-                        </button>
+            {navDropdownOpen && (
+                <div className="fixed inset-0 z-[10000]" onClick={() => setNavDropdownOpen(false)}>
+                    <div className="absolute inset-0 bg-black/60" />
+                    <div className="samir-sheet absolute bottom-0 inset-x-0 md:inset-x-auto md:right-4 md:top-16 md:bottom-auto md:w-80 rounded-t-3xl md:rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
+                        <div className="grid grid-cols-3 gap-2 mb-4">
+                            {NAV_ALL.map(item => (
+                                <button type="button" key={item.key} onClick={() => { setMode(item.key); setNavDropdownOpen(false); }}
+                                    className={`rounded-xl py-3 text-xs font-semibold ${mode === item.key ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>{item.label}</button>
+                            ))}
+                        </div>
+                        <label className="block text-xs text-white/60 mb-1">Language / اللغة</label>
+                        <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full samir-card rounded-xl p-3 text-sm text-white mb-3">
+                            <option value="en" className="bg-slate-900">English</option>
+                            <option value="ar" className="bg-slate-900">العربية</option>
+                            <option value="es" className="bg-slate-900">Español</option>
+                        </select>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button type="button" className="samir-card rounded-xl py-3 text-sm text-white"
+                                onClick={() => { setNavDropdownOpen(false); setTempProfile({ name: profile?.name || '', detectiveId: profile?.detectiveId || '' }); setProfileEditorError(''); setShowProfileEditor(true); }}>⚙️ {lang === 'ar' ? 'الإعدادات' : 'Settings'}</button>
+                            <button type="button" className="samir-btn-ghost rounded-xl py-3 text-sm font-semibold" onClick={handleLogout}>{t('sign_out')}</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* --- Bottom tab bar (phone) --- */}
+            <nav className="md:hidden fixed bottom-0 inset-x-0 z-[9998] samir-tabbar">
+                <div className="grid grid-cols-5">
+                    {[['home','🏠',lang==='ar'?'الرئيسية':'Home'],['tutor','📖',lang==='ar'?'المعلم':'Tutor'],['detective','🕵️',lang==='ar'?'المحقق':'Detective'],['quiz','📝',lang==='ar'?'اختبار':'Quiz']].map(([k,i,l]) => (
+                        <button type="button" key={k} onClick={() => setMode(k)} className={`py-2 flex flex-col items-center text-[11px] ${mode===k ? 'text-amber-300 font-bold' : 'text-white/65'}`}><span className="text-lg leading-none">{i}</span>{l}</button>
                     ))}
+                    <button type="button" onClick={() => setNavDropdownOpen(true)} className="py-2 flex flex-col items-center text-[11px] text-white/65"><span className="text-lg leading-none">⋯</span>{lang==='ar'?'المزيد':'More'}</button>
                 </div>
             </nav>
 
             {/* --- Main Content --- ترتيب 3 */}
-            <main className={`order-3 flex-1 min-h-0 relative z-10 flex flex-col ${mode === 'tracker' ? 'p-0' : 'p-4 md:p-6 py-8'}`}>
+            <main className={`order-3 flex-1 min-h-0 relative z-10 flex flex-col pb-20 md:pb-0 ${mode === 'tracker' ? 'p-0' : 'p-4 md:p-6 py-8'}`}>
                 <div className={`mx-auto flex-1 flex flex-col w-full min-h-0 ${mode === 'tutor' || mode === 'detective' ? 'max-w-5xl' : mode === 'tracker' ? 'w-full' : 'max-w-5xl'} ${mode === 'tracker' ? 'p-4 md:p-6' : ''}`}>
                     {renderModeContent()}
                 </div>
