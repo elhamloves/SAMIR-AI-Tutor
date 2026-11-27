@@ -19,7 +19,9 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL")!;
   const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const hf = Deno.env.get("HF_TOKEN");
+  const hf = Deno.env.get("AI_API_KEY") ?? Deno.env.get("HF_TOKEN");
+  const baseUrl = Deno.env.get("AI_BASE_URL") ?? "https://router.huggingface.co/v1";
+  const forcedModel = Deno.env.get("AI_MODEL");
   if (!hf) return json({ error: "AI is not configured" }, 503);
 
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -30,7 +32,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const { model, messages, max_tokens, temperature } = body ?? {};
-  if (typeof model !== "string" || !ALLOWED_MODEL_PREFIXES.some((p) => model.startsWith(p))) {
+  if (typeof model !== "string" || !ALLOWED_MODEL_PREFIXES.some((p) => model.startsWith(p)) && !forcedModel) {
     return json({ error: "Model not allowed" }, 400);
   }
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) return json({ error: "Bad messages" }, 400);
@@ -43,11 +45,11 @@ Deno.serve(async (req) => {
   if (lErr) return json({ error: "Usage check failed" }, 500);
   if ((used as number) > DAILY_LIMIT) return json({ error: "Daily AI limit reached. Try again tomorrow." }, 429);
 
-  const r = await fetch("https://router.huggingface.co/v1/chat/completions", {
+  const r = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${hf}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model,
+      model: forcedModel ?? model,
       messages,
       max_tokens: Math.min(Number(max_tokens) || 1024, 2048),
       temperature: typeof temperature === "number" ? temperature : 0.2,
