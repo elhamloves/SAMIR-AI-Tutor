@@ -18,27 +18,12 @@ import ChatInterface from './components/ChatInterface';
 
 // --- GLOBAL ERROR HANDLERS (Force all errors to show in console) ---
 window.onerror = function (msg, url, line, col, error) {
-    console.error("🚨🚨🚨 GLOBAL ERROR 🚨🚨🚨");
-    console.error("Message:", msg);
-    console.error("URL:", url);
-    console.error("Line:", line, "Col:", col);
-    console.error("Error object:", error);
-    console.error("Stack:", error?.stack);
-    alert("GLOBAL ERROR: " + msg + "\nCheck console for details (F12)");
-    return false; // Allow default error handling to continue
+    console.error('Global error:', msg, url, line, col, error);
+    return false;
 };
 
 window.onunhandledrejection = function (e) {
-    console.error("🚨🚨🚨 UNHANDLED PROMISE REJECTION 🚨🚨🚨");
-    console.error("Reason:", e.reason);
-    console.error("Promise:", e.promise);
-    if (e.reason) {
-        console.error("Error message:", e.reason?.message);
-        console.error("Error stack:", e.reason?.stack);
-        console.error("Full error:", e.reason);
-        alert("UNHANDLED PROMISE REJECTION: " + (e.reason?.message || String(e.reason)) + "\nCheck console for details (F12)");
-    }
-    // Prevent default browser error handling
+    console.error('Unhandled promise rejection:', e.reason);
     e.preventDefault();
 };
 
@@ -47,7 +32,8 @@ window.onunhandledrejection = function (e) {
 // Firebase removed for local-first fallback
 
 // Ollama Model and Host (set VITE_OLLAMA_MODEL and VITE_OLLAMA_HOST in .env)
-const HF_API_KEY = import.meta.env.VITE_HF_API_KEY;
+// AI calls go through the secure server function (ai-chat). No key lives in the browser.
+const HF_API_KEY = 'server-side';
 // Default model: meta-llama/Llama-3.1-8B-Instruct (note: lowercase 'llama' matches router endpoint format)
 // Support both Meta-Llama-3-8B-Instruct (Llama 3) and Llama-3.1-8B-Instruct (Llama 3.1)
 const HF_LLAMA3_MODEL = import.meta.env.VITE_HF_LLAMA3_MODEL || 'meta-llama/Llama-3.1-8B-Instruct';
@@ -536,7 +522,7 @@ const App = () => {
     const [webllmLoading, setWebllmLoading] = useState(false);
     const [webllmProgress, setWebllmProgress] = useState(0);
     const [webllmModel, setWebllmModel] = useState(null);
-    const [useWebLLM, setUseWebLLM] = useState(true); // Enable WebLLM (local AI) - more stable than API
+    const [useWebLLM, setUseWebLLM] = useState(false); // Local in-browser AI is off by default (heavy download on phones); AI runs through the secure server
     
     // --- PDF Chunks for RAG ---
     const [pdfChunks, setPdfChunks] = useState([]);
@@ -624,12 +610,33 @@ const App = () => {
 
     // --- Samir Coins (rewards: +5 per quiz finish, +5 per study message) ---
     const [samirCoins, setSamirCoins] = useState(() => parseInt(localStorage.getItem('samir_coins')) || 0);
-    const addCoins = useCallback((amount) => {
-        setSamirCoins(prev => {
-            const next = prev + amount;
-            localStorage.setItem('samir_coins', String(next));
-            return next;
-        });
+    // Coins live in the database for signed-in students (guests keep them on the device only).
+    const refreshCoins = useCallback(async () => {
+        try {
+            const { data: { user: u } = {} } = await supabase.auth.getUser();
+            if (!u) return;
+            const { data, error } = await supabase.from('samir_profiles').select('coins').eq('user_id', u.id).maybeSingle();
+            if (!error) { const c = data?.coins || 0; setSamirCoins(c); localStorage.setItem('samir_coins', String(c)); }
+        } catch (e) { console.warn('Could not load coins', e); }
+    }, []);
+    useEffect(() => {
+        refreshCoins();
+        const { data: sub } = supabase.auth.onAuthStateChange(() => { refreshCoins(); });
+        return () => sub?.subscription?.unsubscribe?.();
+    }, [refreshCoins]);
+    const addCoins = useCallback(async (amount) => {
+        let signedIn = false;
+        try {
+            const { data: { user: u } = {} } = await supabase.auth.getUser();
+            if (u) {
+                signedIn = true;
+                const { data, error } = await supabase.rpc('add_samir_coins', { amount });
+                if (!error && typeof data === 'number') { setSamirCoins(data); localStorage.setItem('samir_coins', String(data)); return; }
+            }
+        } catch (e) { console.warn('Coins server error', e); }
+        if (!signedIn) {
+            setSamirCoins(prev => { const next = prev + amount; localStorage.setItem('samir_coins', String(next)); return next; });
+        }
     }, []);
 
     // --- Tracker State (Time & Quiz) ---
@@ -2662,9 +2669,9 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
         ? model 
         : (useProvider ? `${model}:novita` : model);
     // Dev: use Vite proxy. Prod: call HuggingFace directly (works on Vercel, Hostinger, etc.)
-    const apiUrl = import.meta.env.DEV
-        ? `/hf-api/chat/completions`
-        : `https://router.huggingface.co/v1/chat/completions`;
+    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
+    const { data: { session: aiSession } = {} } = await supabase.auth.getSession();
+    const aiToken = aiSession?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
     
     // Determine max_tokens based on request type
     // For summaries and complex requests, allow longer responses
@@ -2813,7 +2820,8 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${HF_API_KEY}`
+                    'Authorization': `Bearer ${aiToken}`,
+                    'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY
                 },
                 body: JSON.stringify(payload)
             });
@@ -2831,7 +2839,7 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                 
                 // More detailed error handling
                 if (response.status === 401) {
-                    throw new Error(`Unauthorized (401): Invalid API key. Please check your VITE_HF_API_KEY in .env file.`);
+                    throw new Error(`Unauthorized (401): Please sign in again.`);
                 } else if (response.status === 403) {
                     throw new Error(`Forbidden (403): Access denied. Make sure your API token has permission to use this model.`);
                 } else if (response.status === 404) {
@@ -3826,13 +3834,13 @@ But:
             
             // Add helpful hints based on error type
             if (errorMessage.includes('API Key')) {
-                userMessage = `❌ ${errorMessage}\n\n💡 Solution: Create a .env file in the project root with:\nVITE_HF_API_KEY=your_api_key_here\n\nGet your API key from: https://huggingface.co/settings/tokens`;
+                userMessage = '❌ The AI service is not available right now. Please sign in and try again in a moment.';
             } else if (errorMessage.includes('404') || errorMessage.includes('not found')) {
                 userMessage = `❌ Model not found: ${HF_MODEL}\n\n💡 Solution:\n1. Check if the model name is correct\n2. Make sure you've accepted the license at https://huggingface.co/${HF_MODEL}\n3. Use a different model or check your API key`;
             } else if (errorMessage.includes('timeout')) {
                 userMessage = `❌ Request timed out. The API is slow or unavailable.\n\n💡 Solution: Try again in a few moments or check your internet connection.`;
             } else {
-                userMessage = `❌ Error: ${errorMessage}\n\n💡 Check:\n1. Your API key is correct (VITE_HF_API_KEY in .env)\n2. Your internet connection\n3. The HuggingFace API is accessible`;
+                userMessage = '❌ Something went wrong. Check your internet connection and try again.';
             }
             
             setError(userMessage);
@@ -3934,7 +3942,7 @@ But:
         
         // Check if API key is available
         if (!HF_API_KEY) {
-            const errorMsg = '❌ HuggingFace API Key is not configured. Quiz generation requires an API key.\n\n💡 Solution: Create a .env file in the project root with:\nVITE_HF_API_KEY=your_api_key_here\n\nGet your API key from: https://huggingface.co/settings/tokens';
+            const errorMsg = '❌ The AI service is not available right now. Please try again.';
             console.error('❌ QUIZ GENERATION FAILED: No API Key');
             console.error('❌ HF_API_KEY value:', HF_API_KEY);
             console.error(errorMsg);
@@ -4030,7 +4038,7 @@ ${documentText}
                 console.error('❌ Response status:', response.status);
                 console.error('❌ Response statusText:', response.statusText);
                 console.error('❌ Response text (FULL):', responseText || 'NO RESPONSE TEXT');
-                alert('JSON PARSE ERROR!\n\nError: ' + jsonError.message + '\n\nResponse: ' + (responseText?.substring(0, 500) || 'NO RESPONSE'));
+                console.error('Samir error:', 'JSON parse error');
                 throw new Error(`Failed to parse API response as JSON: ${jsonError.message}. Response: ${(responseText || 'NO RESPONSE').substring(0, 500)}`);
             }
             
@@ -4179,7 +4187,7 @@ ${documentText}
                         extractedJsonPreview: extractedJson.substring(0, 200)
                     });
                     
-                    alert('JSON PARSE ERROR!\n\nError: ' + parseError.message + '\n\nRaw text preview: ' + text.substring(0, 200));
+                    console.error('Samir error:', 'JSON parse error');
                     
                     throw new Error(`INVALID_JSON: Quiz generation failed: Invalid JSON structure returned by AI. Error: ${parseError.message}. Raw text (first 500 chars): ${text?.substring(0, 500) || 'EMPTY'}`);
                 }
@@ -4281,7 +4289,7 @@ ${documentText}
             }
             
             // Method 6: Alert (most visible - user can't miss it)
-            alert('QUIZ GENERATION FAILED!\n\nError: ' + errorMsg + '\n\n⚠️ IMPORTANT: If console errors are hidden, clear console filters (click filter icon in console)');
+            console.error('Samir error:', 'Quiz generation failed');
             
             // Method 6: Set error in UI
             let errorMessage = errorMsg || t('error_ai_communication');
@@ -4294,7 +4302,7 @@ ${documentText}
                 setError(`Failed to generate quiz: The API response format was unexpected.\n\n${errorMessage}`);
             } else if (errorMessage.includes("API Key") || errorMessage.includes("not configured")) {
                 console.error('❌ Error type: API key error');
-                setError(`❌ ${errorMessage}\n\n💡 Solution: Create a .env file with:\nVITE_HF_API_KEY=your_api_key_here\n\nGet your key from: https://huggingface.co/settings/tokens`);
+                setError('❌ The AI service is not available right now. Please try again.');
             } else {
                 console.error('❌ Error type: Other error');
                 setError(`Failed to generate quiz: ${errorMessage}\n\nCheck console (F12) for full error details.`);
@@ -4375,6 +4383,9 @@ ${documentText}
             
             const existingResults = JSON.parse(localStorage.getItem('samir_quiz_results') || '[]');
             localStorage.setItem('samir_quiz_results', JSON.stringify([newResult, ...existingResults]));
+            if (userId && !String(userId).startsWith('guest-')) {
+                supabase.from('quiz_results').insert([newResult]).then(({ error: qErr }) => { if (qErr) console.warn('Could not save quiz result to database', qErr); });
+            }
 
             addCoins(5); // +5 Samir coins reward for completing quiz
             setSuccessMessage(`Quiz results saved! Score: ${score}/${finalState.questions.length} (+5 Samir coins)`);
