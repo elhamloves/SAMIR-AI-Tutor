@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-device-id",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, status = 200) =>
@@ -60,8 +60,35 @@ Deno.serve(async (req) => {
   const size = JSON.stringify(messages).length;
   if (size > 120000) return json({ error: "Message too large" }, 413);
 
-  // Per-user daily limit (protects the free quota).
   const admin = createClient(url, service);
+
+  // Free-trial rules (prepared, OFF until the secret TRIAL_ENFORCE=1 is set):
+  // email confirmed AND phone verified, a question allowance per trial, and a soft per-network cap.
+  if (Deno.env.get("TRIAL_ENFORCE") === "1") {
+    const usr: any = u.user;
+    const need: string[] = [];
+    if (!usr.email_confirmed_at) need.push("email");
+    if (!usr.phone_confirmed_at) need.push("phone");
+    if (need.length) return json({ error: "verify_required", need }, 403);
+    const salt = Deno.env.get("TRIAL_HASH_SALT") ?? "";
+    const sha = async (v: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + v))))
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+    const dev = req.headers.get("x-device-id") ?? "";
+    const { data: tr, error: trErr } = await admin.rpc("use_trial_question", {
+      p_user: u.user.id,
+      p_device: dev ? await sha(dev) : null,
+      p_ip: ip ? await sha(ip) : null,
+      p_max: Number(Deno.env.get("TRIAL_MAX_QUESTIONS") ?? "10"),
+      p_ip_soft: Number(Deno.env.get("TRIAL_IP_SOFT") ?? "5"),
+      p_ip_hard: Number(Deno.env.get("TRIAL_IP_HARD") ?? "60"),
+    });
+    if (trErr) return json({ error: "Usage check failed" }, 500);
+    if (tr === "trial_over") return json({ error: "trial_over" }, 402);
+    if (tr === "network_busy") return json({ error: "trial_check" }, 429);
+  }
+
+  // Per-user daily limit (protects the free quota).
   const { data: used, error: lErr } = await admin.rpc("bump_ai_usage", { p_user: u.user.id });
   if (lErr) return json({ error: "Usage check failed" }, 500);
   if ((used as number) > DAILY_LIMIT) return json({ error: "Daily AI limit reached. Try again tomorrow." }, 429);

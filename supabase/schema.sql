@@ -208,3 +208,36 @@ returns void language sql security definer set search_path = public as $$
     tokens_out = ai_provider_usage.tokens_out + greatest(p_out,0);
 $$;
 revoke all on function public.log_ai_provider(text, integer, integer, boolean) from public, anon, authenticated;
+
+-- ===== Trial limits (prepared; enforced by the ai-chat function only when TRIAL_ENFORCE=1) =====
+alter table public.samir_profiles add column if not exists plan text not null default 'trial'; -- trial | basic | accessibility | pro
+create table if not exists public.trials (
+  user_id uuid primary key,
+  started_at timestamptz not null default now(),
+  device_hash text,           -- salted hash, never the raw device id
+  ip_hash text,               -- salted hash of the network address; used for a soft cap only
+  flagged boolean not null default false,
+  questions_used integer not null default 0
+);
+create index if not exists trials_ip_idx on public.trials (ip_hash, started_at);
+alter table public.trials enable row level security; -- no policies: server only
+
+-- Returns 'ok', 'trial_over' (question allowance used) or 'network_busy' (too many new trials from one network today).
+-- Paying plans are not counted here. Soft cap flags the trial only; the hard cap is set high so shared Wi-Fi and
+-- carrier NAT (many phones behind one address) are not blocked.
+create or replace function public.use_trial_question(p_user uuid, p_device text, p_ip text, p_max integer, p_ip_soft integer, p_ip_hard integer)
+returns text language plpgsql security definer set search_path = public as $$
+declare plan_now text; n_ip integer; used integer;
+begin
+  select plan into plan_now from samir_profiles where user_id = p_user;
+  if plan_now is not null and plan_now <> 'trial' then return 'ok'; end if;
+  if not exists (select 1 from trials where user_id = p_user) then
+    select count(*) into n_ip from trials where p_ip is not null and ip_hash = p_ip and started_at > now() - interval '24 hours';
+    if n_ip >= p_ip_hard then return 'network_busy'; end if;
+    insert into trials(user_id, device_hash, ip_hash, flagged) values (p_user, p_device, p_ip, n_ip >= p_ip_soft);
+  end if;
+  update trials set questions_used = questions_used + 1 where user_id = p_user and questions_used < p_max returning questions_used into used;
+  if used is null then return 'trial_over'; end if;
+  return 'ok';
+end $$;
+revoke all on function public.use_trial_question(uuid, text, text, integer, integer, integer) from public, anon, authenticated;
