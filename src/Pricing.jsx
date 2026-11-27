@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 // Display only. No payments exist yet. Prices in US dollars.
 const PLANS = [
   { name: 'Free trial', monthly: 0, yearly: null, note: 'One book, up to 2 readable pages, 5 questions. Needs a confirmed email and one verified phone number.', items: ['Try Samir with one book'] },
-  { name: 'Basic', monthly: 2, yearly: 20.4, items: ['Samir tutor chat', 'Study tools', 'Upload PDF lessons'] },
+  { name: 'Basic', monthly: 2, yearly: 20.4, items: ['Samir tutor chat', 'Study tools', 'Upload PDF files'] },
   { name: 'Learning difficulties', monthly: 5, yearly: 51, items: ['Everything in Basic', 'Learning-difficulties support option'] },
   { name: 'Pro', monthly: 7, yearly: 71.4, items: ['Everything in the plans above', 'Contests'], best: true },
 ];
@@ -18,7 +18,7 @@ function Card({ p, yearly }) {
         <h2 className="text-amber-300 font-bold text-lg">{p.name}</h2>
         {p.best && <span className="text-xs text-amber-200">Most complete</span>}
       </div>
-      <p className="text-white text-3xl font-extrabold mt-1">
+      <p style={{ color: "#fff" }} className="text-3xl font-extrabold mt-1">
         {price === 0 ? 'Free' : money(price)}
         {price !== 0 && <span className="text-sm font-normal text-white/60"> / {yearly && p.yearly != null ? 'year' : 'month'}</span>}
       </p>
