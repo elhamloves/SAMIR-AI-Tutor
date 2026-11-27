@@ -540,6 +540,9 @@ const App = () => {
     const [lang, setLang] = useState(() => localStorage.getItem('samir_lang') || 'en');
     const tr = tDict[lang] || tDict.en;
     const isRTL = lang === 'ar';
+    const [accountType, setAccountType] = useState('student');
+    const [typeChosen, setTypeChosen] = useState(false);
+    const [accountEmail, setAccountEmail] = useState('');
     const NAV_ALL_RAW = lang === 'ar' ? [
         { key: 'home', label: 'الرئيسية' }, { key: 'study', label: 'مذاكرة' }, { key: 'tutor', label: 'المعلم' }, { key: 'detective', label: 'المحقق' },
         { key: 'quiz', label: 'اختبار' }, { key: 'tracker', label: 'المتابعة' }, { key: 'chats', label: 'المحادثات' },
@@ -629,9 +632,6 @@ const App = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
 
     // --- Samir Coins (rewards: +5 per quiz finish, +5 per study message) ---
-    const [accountType, setAccountType] = useState('student');
-    const [typeChosen, setTypeChosen] = useState(false);
-    const [accountEmail, setAccountEmail] = useState('');
     const [samirCoins, setSamirCoins] = useState(() => parseInt(localStorage.getItem('samir_coins')) || 0);
     // Coins live in the database for signed-in students (guests keep them on the device only).
     const refreshCoins = useCallback(async () => {
