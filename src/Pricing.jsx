@@ -3,13 +3,12 @@ import { TYPES, isTeacherSide } from './accountTypes.js';
 
 // Display only. No payments exist yet. Prices in US dollars. All totals are computed from the monthly price in cents.
 const PERIODS = [
-  { key: 'm', label: 'Monthly', months: 1, unit: 'month' },
   { key: 'q', label: '3 months', months: 3, unit: '3 months' },
   { key: 's', label: '6 months', months: 6, unit: '6 months' },
   { key: 'y', label: 'Yearly', months: 12, unit: 'year' },
 ];
-const DISCOUNT_INDIVIDUAL = { m: 0, q: 5, s: 10, y: 15 };
-const DISCOUNT_GROUP = { m: 0, y: 10 }; // Teacher and Center: quarterly and 6-month discounts are not decided yet
+const DISCOUNT_INDIVIDUAL = { q: 5, s: 10, y: 15 };
+const DISCOUNT_GROUP = { y: 10 }; // Teacher and Center: quarterly and 6-month discounts are not decided yet
 
 const PLANS = [
   { key: 'trial', name: 'Free trial', cents: 0, note: 'One book, up to 2 readable pages, 5 questions. Needs a confirmed email and one verified phone number.', items: ['Try Samir with one book'] },
@@ -28,32 +27,36 @@ const total = (cents, months, disc) => Math.round((cents * months * (100 - disc)
 
 function Card({ p, period }) {
   const table = p.group ? DISCOUNT_GROUP : DISCOUNT_INDIVIDUAL;
-  const offered = p.cents === 0 || table[period.key] !== undefined;
-  const per = offered ? period : PERIODS[0];
-  const disc = p.cents === 0 ? 0 : (table[per.key] || 0);
-  const price = total(p.cents, per.months, disc);
-  const minTotal = p.min ? total(p.cents * p.min, per.months, disc) : 0;
+  const free = p.cents === 0;
+  const offered = free || table[period.key] !== undefined;
+  const disc = free ? 0 : (table[period.key] || 0);
+  const price = total(p.cents, period.months, disc);
+  const yearMin = p.min ? total(p.cents * p.min, 12, DISCOUNT_GROUP.y) : 0;
   return (
     <section className={`samir-card rounded-2xl p-4 mb-3 ${p.best ? 'ring-2 ring-amber-300/70' : ''}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-amber-300 font-bold text-lg">{p.name}</h2>
         {p.best && <span className="text-xs text-amber-200">Most complete</span>}
       </div>
-      <p style={{ color: '#fff' }} className="text-3xl font-extrabold mt-1">
-        {price === 0 ? 'Free' : (p.min ? fmt2(price) : fmt(price))}
-        {price !== 0 && <span className="text-sm font-normal text-white/60"> {p.per ? p.per + ' ' : ''}/ {per.unit}</span>}
-      </p>
-      {disc > 0 && <p className="text-xs text-emerald-300 mt-1">{disc}% off compared with paying {p.min ? fmt2(p.cents) : fmt(p.cents)}{p.per ? ' ' + p.per : ''} month by month for {per.months} months</p>}
-      {!offered && <p className="text-xs text-amber-300 mt-1">{period.label} prices for this plan are not set yet. Monthly and yearly only.</p>}
+      {offered ? (
+        <p style={{ color: '#fff' }} className="text-3xl font-extrabold mt-1">
+          {free ? 'Free' : (p.min ? fmt2(price) : fmt(price))}
+          {!free && <span className="text-sm font-normal text-white/60"> {p.per ? p.per + ' ' : ''}/ {period.unit}</span>}
+        </p>
+      ) : (
+        <p className="text-sm text-amber-300 mt-2">{period.label} prices for this plan are not set yet. Yearly only for now.</p>
+      )}
+      {offered && disc > 0 && <p className="text-xs text-emerald-300 mt-1">Billed every {period.months} months. {disc}% off the list price ({p.min ? fmt2(p.cents) : fmt(p.cents)}{p.per ? ' ' + p.per : ''} per month x {period.months}).</p>}
       {p.note && <p className="text-sm text-white/80 mt-2">{p.note}</p>}
-      {p.min && <p className="text-sm text-white/80 mt-2">Minimum {p.min} students: {fmt2(p.cents * p.min)} per month{table.y !== undefined ? <>, or {fmt2(total(p.cents * p.min, 12, table.y))} per year if paid yearly</> : ''}.{p.combined ? ' One combined charge to the center.' : ''}</p>}
+      {p.min && offered && <p className="text-sm text-white/80 mt-2">Minimum {p.min} students: {fmt2(yearMin)} per year.{p.combined ? ' One combined charge to the center.' : ''}</p>}
+      {p.min && !offered && <p className="text-sm text-white/80 mt-2">Minimum {p.min} students. Yearly: {fmt2(yearMin)} per year.{p.combined ? ' One combined charge to the center.' : ''}</p>}
       <ul className="space-y-1 text-sm text-white/85 list-disc ps-5 mt-2">{p.items.map((t) => <li key={t}>{t}</li>)}</ul>
     </section>
   );
 }
 
 export default function Pricing({ accountType = 'student', setMode }) {
-  const [pk, setPk] = useState('m');
+  const [pk, setPk] = useState('y');
   const [all, setAll] = useState(false);
   const base = [...PLANS, TEACHER_PLAN, CENTER_SEATS];
   const plans = all ? base : base.filter((p) => SHOW[accountType]?.includes(p.key));
@@ -68,13 +71,13 @@ export default function Pricing({ accountType = 'student', setMode }) {
         <button type="button" onClick={() => setAll(!all)} className="text-amber-300 underline">{all ? 'Show only mine' : 'See all plans'}</button>
         {setMode && <>{' '}<button type="button" onClick={() => setMode('account')} className="text-amber-300 underline">Account type</button></>}
       </p>
-      <div className="grid grid-cols-4 gap-2 mb-2" role="group" aria-label="Billing period">
+      <div className="grid grid-cols-3 gap-2 mb-2" role="group" aria-label="Billing period">
         {PERIODS.map((x) => (
           <button type="button" key={x.key} onClick={() => setPk(x.key)} aria-pressed={pk === x.key}
             className={`rounded-xl py-3 text-xs font-semibold ${pk === x.key ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>{x.label}</button>
         ))}
       </div>
-      <p className="text-xs text-white/60 mb-3">Longer billing saves more: 5% off for 3 months, 10% off for 6 months, 15% off for a year. Teacher and Center plans: 10% off for a year (3-month and 6-month prices are not set yet).</p>
+      <p className="text-xs text-white/60 mb-3">Plans are billed every 3 months (5% off), every 6 months (10% off) or yearly (15% off). Teacher and Center plans: yearly only for now, 10% off.</p>
       {plans.map((p) => <Card key={p.name} p={p} period={period} />)}
       {(teacher || all) && (
         <>

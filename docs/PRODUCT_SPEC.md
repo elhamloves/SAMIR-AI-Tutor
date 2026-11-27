@@ -4,8 +4,8 @@ Status: RECORD ONLY. No billing, payment account or charging exists. Owner: Elha
 
 ## Plans (USD only, Visa)
 Updated by owner decision 2026-11-27 (WhatsApp 11:27 to 11:33pm, relayed by main): every monthly price rose by $0.99.
-Billing periods: monthly; quarterly (3 months, 5% off); semiannual (6 months, 10% off); annual (15% off for individual plans and the add-on, 10% off for Teacher and Center). Totals are the monthly price x months x (1 - discount), rounded to cents.
-| Plan | Monthly | 3 months (5% off) | 6 months (10% off) | Annual (15% off) | Includes |
+Billing periods (owner decision 2026-11-27 11:43pm, relayed by main): NO monthly billing. Only 3 months (5% off), 6 months (10% off) and yearly (15% off individual plans and the add-on; 10% off Teacher and Center). The monthly price is only the base used to compute the discounts; it cannot be bought. Default view on the pricing page is Yearly. Totals are the monthly price x months x (1 - discount), rounded to cents.
+| Plan | Base monthly (not sold) | 3 months (5% off) | 6 months (10% off) | Annual (15% off) | Includes |
 | --- | --- | --- | --- | --- | --- |
 | Free trial | $0 | n/a | n/a | n/a | One book, max 2 pages readable, 5 questions (working value; server setting TRIAL_MAX_QUESTIONS, default 5). Requires confirmed email AND one verified phone number per account |
 | Basic | $2.99 | $8.52 | $16.15 | $30.50 | Tutor, Study tools. No learning-difficulties track |
@@ -13,8 +13,8 @@ Billing periods: monthly; quarterly (3 months, 5% off); semiannual (6 months, 10
 | Pro | $7.99 | $22.77 | $43.15 | $81.50 | Everything plus contests |
 | Exam-Marking Assistant (add-on) | $10.99 | $31.32 | $59.35 | $112.10 | Teacher tool: AI suggests marks for students' exam sheets; teacher must review and finalize. Listed as a service; billing not opened; pipeline not built |
 
-Teacher and Center plans (per student; quarterly and semiannual discounts NOT decided, so only monthly and annual are shown):
-| Plan | Monthly per student | Minimum | Minimum total per month | Annual per student (10% off) | Minimum total per year |
+Teacher and Center plans (per student; yearly only until the 3-month and 6-month discounts are decided; the monthly figures are the base for the discount only):
+| Plan | Base monthly per student | Minimum | Minimum total per month (base only) | Annual per student (10% off) | Minimum total per year |
 | --- | --- | --- | --- | --- | --- |
 | Teacher | $6.49 | 10 students | $64.90 | $70.09 | $700.92 |
 | Center / School (one combined charge) | $5.99 | 50 students | $299.50 | $64.69 | $3,234.60 |
@@ -29,7 +29,7 @@ Layers, from friendly to strict: verified email, one trial per verified phone nu
 Rewards for top scorers in monthly/term exams; ranking from real ministry exam results per country; tutoring centers; teachers platform (registration with profile, subject, level, contact; referral code per teacher; teacher verification); parent reports.
 
 ## Exam-Marking Assistant (add-on, decided by owner 2026-11-27)
-Separate $10.99/month subscription ($112.10/year). Not part of Basic, Learning-difficulties or Pro. Not in the trial.
+Separate subscription: $112.10 per year, $59.35 per 6 months, $31.32 per 3 months (no monthly billing; $10.99 is only the base price). Not part of Basic, Learning-difficulties or Pro. Not in the trial.
 Rules: the AI only suggests marks; the teacher reviews and finalizes; nothing reaches students or parents before the teacher presses Finalize. Must show the privacy statement and the error notice (docs/EXAM_MARKING_NOTICES.md) before first use and on the review screen.
 Planned flow (not built): exam + key/rubric upload, sheets by photo/scan, handwriting reading with confidence, marking suggestions, review screen with image next to reading, report. Prototype test on 20 to 30 anonymized real sheets first. Data: images deleted after 3 days; no-training provider only.
 Language rule (owner, 2026-11-27): privacy statements are English only (in-app privacy page and docs). The exam-marking error notice is shown in English and Arabic. Exam sheet image retention: 3 days (final, owner decision 2026-11-27).

@@ -9,7 +9,7 @@ export default function Exam({ lang, accountType, setMode }) {
   return (
     <div className="max-w-2xl mx-auto w-full pb-10" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <h1 className="text-2xl font-extrabold text-white mb-1">{tr(lang, 'Exam-marking assistant', 'مساعد تصحيح الامتحانات')}</h1>
-      <p className="text-xs text-amber-300 mb-4">{tr(lang, 'Add-on for teachers and centers: $10.99 per month ($112.10 per year). Coming soon.', 'إضافة للمعلمين والمراكز: 10.99 دولار شهريًا (112.10 دولار سنويًا). قريبًا.')}</p>
+      <p className="text-xs text-amber-300 mb-4">{tr(lang, 'Add-on for teachers and centers: $112.10 per year, $59.35 for 6 months, or $31.32 for 3 months. Coming soon.', 'إضافة للمعلمين والمراكز: 112.10 دولار سنويًا، أو 59.35 دولار لكل 6 شهور، أو 31.32 دولار لكل 3 شهور. قريبًا.')}</p>
       {!allowed ? (
         <section className="samir-card rounded-2xl p-4 text-sm text-white/85">{tr(lang, 'The exam-marking assistant is for Teacher and Center / School accounts.', 'مساعد تصحيح الامتحانات متاح لحسابات المعلم والمركز / المدرسة فقط.')}</section>
       ) : (
