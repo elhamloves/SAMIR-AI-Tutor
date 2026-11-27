@@ -82,7 +82,7 @@ export default function Visual({ lang, pages, lessonName }) {
             <button type="button" disabled={i === steps.length - 1} onClick={() => { setI(i + 1); S.logActivity(1); }} className="samir-btn-gold rounded-xl py-3 text-sm font-bold disabled:opacity-40">{tr(lang, 'Next', 'التالي')}</button>
           </div>
         </div>
-      ) : <div className="samir-card rounded-2xl p-5 text-sm text-white/70 text-center">{tr(lang, 'Upload a lesson first.', 'ارفع درس الأول.')}</div>)}
+      ) : <div className="samir-card rounded-2xl p-5 text-sm text-white/70 text-center">{tr(lang, 'Upload a file first.', 'ارفع ملف الأول.')}</div>)}
       {view === 'map' && data?.map?.length > 0 && (
         <div className="samir-card rounded-2xl p-4">
           <div className="mx-auto w-fit max-w-full text-center px-4 py-2 rounded-2xl samir-btn-gold font-extrabold text-sm mb-3">🎓 {lessonName}</div>

@@ -5,8 +5,8 @@ const COPY = {
   en: {
     hello: 'Hello', tag: 'Your personal tutor',
     title: 'Study smarter with Samir',
-    sub: 'Upload your lesson, ask anything, and get clear answers taken only from your own material.',
-    upload: 'Upload a lesson (PDF)', ask: 'Ask Samir', coins: 'Samir coins',
+    sub: 'Upload your file, ask anything, and get clear answers taken only from your own material.',
+    upload: 'Upload a file (PDF)', ask: 'Ask Samir', coins: 'Samir coins',
     features: 'What Samir can do',
     f: [
       ['tutor', '📖', 'Tutor', 'Clear explanations from your lesson'],
@@ -21,8 +21,8 @@ const COPY = {
   ar: {
     hello: 'أهلاً', tag: 'معلمك الخصوصي',
     title: 'ذاكر بذكاء مع سمير',
-    sub: 'ارفع درسك واسأل عن أي حاجة، وهتاخد إجابات واضحة من مادتك إنت بس.',
-    upload: 'ارفع درس (PDF)', ask: 'اسأل سمير', coins: 'عملات سمير',
+    sub: 'ارفع ملفك واسأل عن أي حاجة، وهتاخد إجابات واضحة من مادتك إنت بس.',
+    upload: 'ارفع ملف (PDF)', ask: 'اسأل سمير', coins: 'عملات سمير',
     features: 'سمير يقدر يعمل إيه',
     f: [
       ['tutor', '📖', 'المعلم', 'شرح واضح من درسك'],

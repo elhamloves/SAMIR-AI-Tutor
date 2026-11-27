@@ -267,8 +267,8 @@ export default function Study({ lang, lessonText, lessonName, setMode, addCoins,
       <div className="text-[11px] text-white/50 px-1">{pages.length ? `📄 ${lessonName} · ${pages.length} ${tr(lang, 'pages', 'صفحة')}` : tr(lang, 'No lesson loaded.', 'مفيش درس متحمل.')}</div>
       {needsLesson && (
         <div className="samir-card rounded-2xl p-5 text-center">
-          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a lesson first, then come back here.', 'ارفع درس الأول وبعدين ارجع هنا.')}</p>
-          <button type="button" onClick={() => setMode('tutor')} className="samir-btn-gold rounded-xl px-5 py-3 text-sm font-bold">📄 {tr(lang, 'Upload a lesson', 'ارفع درس')}</button>
+          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a file first, then come back here.', 'ارفع ملف الأول وبعدين ارجع هنا.')}</p>
+          <button type="button" onClick={() => setMode('tutor')} className="samir-btn-gold rounded-xl px-5 py-3 text-sm font-bold">📄 {tr(lang, 'Upload a file', 'ارفع ملف')}</button>
         </div>
       )}
       {!needsLesson && tab === 'summary' && <Summary lang={lang} pages={pages} lessonName={lessonName || 'lesson'} />}
