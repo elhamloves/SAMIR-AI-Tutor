@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 
-// Providers that may receive a student's question. Keep this list in step with the server setting AI_PROVIDERS.
-const PROVIDERS = ['Groq'];
-
 const COPY = {
   en: {
     title: 'Privacy and your data',
@@ -20,10 +17,8 @@ const COPY = {
         'Other students cannot see your data. The database only lets each signed-in student read and change their own rows.',
         'The app owner and the technical team can see stored data when managing the service.',
       ]],
-      ['Which AI companies get your questions', [
-        'To answer you, the app sends your question and the few most relevant lesson passages to an AI company. Right now the service we use is: ' + PROVIDERS.join(' and ') + '.',
-        'We choose services that say they do not train their models on customer questions. Each company has its own privacy terms, and we do not control how they handle data.',
-        'Please do not type passwords, ID numbers or private details about other people in the chat.',
+      ['AI services', [
+        'To answer you, the app sends your question and the few most relevant lesson passages to third-party AI services, which process it to produce the answer.',
       ]],
       ['Delete your data', [
         'Use the red button below to delete your chat history. This removes your saved chats and saved answers from our server and from this device. It cannot be undone.',
