@@ -15,7 +15,7 @@ export default function Terms({ setMode }) {
           <li>Orders are handled by our online reseller and Merchant of Record, and its refund policy applies to your order. It will be named here when payments open. Where the law gives you a right to withdraw or to a refund, that right is not affected.</li>
         </ul>
       </section>
-      <p className="text-xs text-white/60">See also our <button type="button" onClick={() => { setMode('privacy'); window.scrollTo(0, 0); }} className="text-amber-300 underline">privacy page</button> the <button type="button" onClick={() => { setMode('refund'); window.scrollTo(0, 0); }} className="text-amber-300 underline">refund policy</button> and the <button type="button" onClick={() => { setMode('pricing'); window.scrollTo(0, 0); }} className="text-amber-300 underline">plans and pricing</button>.</p>
+      <p className="text-xs text-white/60">See also our <button type="button" onClick={() => { setMode('privacy'); window.scrollTo(0, 0); }} className="text-amber-300 underline">privacy page</button>, the <button type="button" onClick={() => { setMode('refund'); window.scrollTo(0, 0); }} className="text-amber-300 underline">refund policy</button> and the <button type="button" onClick={() => { setMode('pricing'); window.scrollTo(0, 0); }} className="text-amber-300 underline">plans and pricing</button>.</p>
     </div>
   );
 }
