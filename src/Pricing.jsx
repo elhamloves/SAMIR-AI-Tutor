@@ -9,8 +9,9 @@ const PLANS = [
   { key: 'pro', name: 'Pro', monthly: 7, yearly: 71.4, items: ['Everything in the plans above', 'Contests'], best: true },
 ];
 const ADDON = { name: 'Exam-marking assistant', monthly: 10, yearly: 102, items: ['For teachers: AI suggests marks for students\u2019 exam sheets', 'The teacher reviews and approves every mark before it is final', 'Separate subscription, can be added to any plan'] };
-const CENTER_SEATS = { key: 'seats', name: 'Student seats (center / school)', placeholder: true, monthly: 1.5, yearly: null, note: 'Per student, per month, one combined charge for the whole center.', items: ['Your students get access under the center account'] };
-const SHOW = { student: ['trial', 'basic', 'pro'], learning: ['trial', 'learning', 'pro'], teacher: ['trial'], center: ['trial', 'seats'] };
+const CENTER_SEATS = { key: 'seats', name: 'Center / School plan', monthly: 1.5, yearly: null, unit: 'per student', note: '$1.50 per student per month. One combined charge to the center. Billed monthly.', items: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'] };
+const TEACHER_PLAN = { key: 'tplan', name: 'Teacher plan', monthly: 15, yearly: null, note: '10 students for $15 per month ($1.50 per student). Billed monthly.', items: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'] };
+const SHOW = { student: ['trial', 'basic', 'pro'], learning: ['trial', 'learning', 'pro'], teacher: ['trial', 'tplan'], center: ['trial', 'seats'] };
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
 function Card({ p, yearly }) {
@@ -23,10 +24,9 @@ function Card({ p, yearly }) {
       </div>
       <p style={{ color: "#fff" }} className="text-3xl font-extrabold mt-1">
         {price === 0 ? 'Free' : money(price)}
-        {price !== 0 && <span className="text-sm font-normal text-white/60"> / {yearly && p.yearly != null ? 'year' : 'month'}</span>}
+        {price !== 0 && <span className="text-sm font-normal text-white/60"> {p.unit ? p.unit + ' ' : ''}/ {yearly && p.yearly != null ? 'year' : 'month'}</span>}
       </p>
       {yearly && p.yearly != null && <p className="text-xs text-emerald-300 mt-1">15% off compared with paying {money(p.monthly)} for 12 months</p>}
-      {p.placeholder && <p className="text-xs text-amber-300 mt-1">Placeholder price, not final. Teacher and center prices are still to be decided.</p>}
       {p.note && <p className="text-sm text-white/80 mt-2">{p.note}</p>}
       <ul className="space-y-1 text-sm text-white/85 list-disc ps-5 mt-2">{p.items.map((t) => <li key={t}>{t}</li>)}</ul>
     </section>
@@ -36,8 +36,8 @@ function Card({ p, yearly }) {
 export default function Pricing({ accountType = 'student', setMode }) {
   const [yearly, setYearly] = useState(false);
   const [all, setAll] = useState(false);
-  const base = [...PLANS, CENTER_SEATS];
-  const plans = all ? PLANS : base.filter((p) => SHOW[accountType]?.includes(p.key));
+  const base = [...PLANS, TEACHER_PLAN, CENTER_SEATS];
+  const plans = all ? base : base.filter((p) => SHOW[accountType]?.includes(p.key));
   const teacher = isTeacherSide(accountType);
   return (
     <div className="max-w-2xl mx-auto w-full pb-10" dir="ltr">
