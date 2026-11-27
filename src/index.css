@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
 
@@ -198,3 +199,13 @@ html, body { background: radial-gradient(circle at 50% -10%, #11485a 0%, #071a24
 .samir-btn-ghost { background: rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.18); }
 .samir-hero-shade { background: linear-gradient(to top, rgba(7,26,36,.95) 5%, rgba(7,26,36,.15) 55%, transparent); }
 .samir-hero { box-shadow: 0 10px 40px rgba(0,0,0,.4); border:1px solid rgba(245,185,66,.25); }
+
+/* ===== Accessibility options ===== */
+html.a11y-dyslexia, html.a11y-dyslexia body, html.a11y-dyslexia * { font-family: 'Lexend', 'Cairo', sans-serif !important; letter-spacing: .03em; word-spacing: .1em; line-height: 1.7; }
+html.a11y-large { font-size: 118%; }
+html.a11y-contrast body { background: #000 !important; }
+html.a11y-contrast .samir-card, html.a11y-contrast .samir-sheet { background: #000 !important; border: 2px solid #fff !important; }
+html.a11y-contrast * { color-scheme: dark; }
+html.a11y-contrast .text-white\/60, html.a11y-contrast .text-white\/70, html.a11y-contrast .text-white\/75, html.a11y-contrast .text-white\/80, html.a11y-contrast .text-white\/50, html.a11y-contrast .text-white\/45 { color: #fff !important; }
+html.a11y-focus footer, html.a11y-focus .samir-hero, html.a11y-focus .samir-chip { display: none !important; }
+html.a11y-focus main { padding-bottom: 1rem !important; }

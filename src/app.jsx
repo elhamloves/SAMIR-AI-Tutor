@@ -499,6 +499,10 @@ class ErrorBoundary extends Component {
 
 // --- Main Application Component ---
 import Home from './Home.jsx';
+import Study from './Study.jsx';
+import { applyA11y } from './Visual.jsx';
+applyA11y();
+import { recordQuiz } from './studyStore.js';
 const App = () => {
     // --- Supabase Auth State ---
     // Initialize as ready immediately - no auth blocking
@@ -532,11 +536,11 @@ const App = () => {
     const tr = tDict[lang] || tDict.en;
     const isRTL = lang === 'ar';
     const NAV_ALL = lang === 'ar' ? [
-        { key: 'home', label: 'الرئيسية' }, { key: 'tutor', label: 'المعلم' }, { key: 'detective', label: 'المحقق' },
+        { key: 'home', label: 'الرئيسية' }, { key: 'study', label: 'مذاكرة' }, { key: 'tutor', label: 'المعلم' }, { key: 'detective', label: 'المحقق' },
         { key: 'quiz', label: 'اختبار' }, { key: 'tracker', label: 'المتابعة' }, { key: 'chats', label: 'المحادثات' },
         { key: 'schedule', label: 'الجدول' }, { key: 'groups', label: 'المجموعات' }, { key: 'community', label: 'المجتمع' }, { key: 'about', label: 'عنّا' },
     ] : [
-        { key: 'home', label: 'Home' }, { key: 'tutor', label: 'Tutor' }, { key: 'detective', label: 'Detective' },
+        { key: 'home', label: 'Home' }, { key: 'study', label: 'Study' }, { key: 'tutor', label: 'Tutor' }, { key: 'detective', label: 'Detective' },
         { key: 'quiz', label: 'Quiz' }, { key: 'tracker', label: 'Tracker' }, { key: 'chats', label: 'Chats' },
         { key: 'schedule', label: 'Schedule' }, { key: 'groups', label: 'Groups' }, { key: 'community', label: 'Community' }, { key: 'about', label: 'About' },
     ];
@@ -634,6 +638,7 @@ const App = () => {
         const { data: sub } = supabase.auth.onAuthStateChange(() => { refreshCoins(); });
         return () => sub?.subscription?.unsubscribe?.();
     }, [refreshCoins]);
+    useEffect(() => { if (!successMessage) return; const id = setTimeout(() => setSuccessMessage(''), 3000); return () => clearTimeout(id); }, [successMessage]);
     const addCoins = useCallback(async (amount) => {
         let signedIn = false;
         try {
@@ -4384,6 +4389,7 @@ ${documentText}
                 correctAnswer: item.correctAnswer
             }));
             
+            try { recordQuiz(detailedResults, fileContent?.name); } catch (e) { console.warn(e); }
             const newResult = {
                 user_id: userId,
                 timestamp: new Date().toISOString(),
@@ -5266,6 +5272,8 @@ ${documentText}
         switch (mode) {
             case 'home':
                 return <Home lang={lang} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} />;
+            case 'study':
+                return <Study lang={lang} lessonText={fileContent?.text || ''} lessonName={fileContent?.name || ''} setMode={setMode} addCoins={addCoins} />;
             case 'tutor':
                 return <ChatInterface 
                     chatTitle="Tutor Mode: Factual Explanations" 
@@ -5364,7 +5372,7 @@ ${documentText}
             {/* --- Global Status Messages --- */}
             
             {successMessage && (
-                <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-100 border border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-xl transition duration-500 z-50">
+                <div className="fixed top-16 left-1/2 transform -translate-x-1/2 max-w-[90vw] text-sm bg-green-100 border border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-xl transition duration-500 z-50">
                     <strong className="font-bold">Success!</strong>
                     <span className="block sm:inline ml-2">{successMessage}</span>
                 </div>
@@ -5436,7 +5444,7 @@ ${documentText}
             {/* --- Bottom tab bar (phone) --- */}
             <nav className="md:hidden fixed bottom-0 inset-x-0 z-[9998] samir-tabbar">
                 <div className="grid grid-cols-5">
-                    {[['home','🏠',lang==='ar'?'الرئيسية':'Home'],['tutor','📖',lang==='ar'?'المعلم':'Tutor'],['detective','🕵️',lang==='ar'?'المحقق':'Detective'],['quiz','📝',lang==='ar'?'اختبار':'Quiz']].map(([k,i,l]) => (
+                    {[['home','🏠',lang==='ar'?'الرئيسية':'Home'],['tutor','📖',lang==='ar'?'المعلم':'Tutor'],['study','🎓',lang==='ar'?'مذاكرة':'Study'],['quiz','📝',lang==='ar'?'اختبار':'Quiz']].map(([k,i,l]) => (
                         <button type="button" key={k} onClick={() => setMode(k)} className={`py-2 flex flex-col items-center text-[11px] ${mode===k ? 'text-amber-300 font-bold' : 'text-white/65'}`}><span className="text-lg leading-none">{i}</span>{l}</button>
                     ))}
                     <button type="button" onClick={() => setNavDropdownOpen(true)} className="py-2 flex flex-col items-center text-[11px] text-white/65"><span className="text-lg leading-none">⋯</span>{lang==='ar'?'المزيد':'More'}</button>

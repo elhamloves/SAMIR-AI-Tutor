@@ -1,4 +1,5 @@
 import React from 'react';
+import { GoalCard } from './Study.jsx';
 
 const COPY = {
   en: {
@@ -10,11 +11,11 @@ const COPY = {
     f: [
       ['tutor', '📖', 'Tutor', 'Clear explanations from your lesson'],
       ['detective', '🕵️', 'Detective', 'Find hidden answers with clues'],
+      ['study', '🎓', 'Study tools', 'Summary, flashcards, mistakes, ask'],
       ['quiz', '📝', 'Quiz', 'Test yourself and earn coins'],
       ['tracker', '📊', 'Tracker', 'See your progress and weak topics'],
       ['schedule', '🗓️', 'Schedule', 'Plan study time and exams'],
-      ['groups', '👥', 'Groups', 'Study together and compete'],
-    ],
+          ],
     quote: '“Ask me anything about your lesson. I only answer from what you give me.”',
   },
   ar: {
@@ -26,11 +27,11 @@ const COPY = {
     f: [
       ['tutor', '📖', 'المعلم', 'شرح واضح من درسك'],
       ['detective', '🕵️', 'المحقق', 'اكتشف الإجابات بالتلميحات'],
+      ['study', '🎓', 'أدوات المذاكرة', 'ملخص وكروت وأخطاء وأسئلة'],
       ['quiz', '📝', 'اختبار', 'اختبر نفسك واكسب عملات'],
       ['tracker', '📊', 'المتابعة', 'تقدمك ونقاط ضعفك'],
       ['schedule', '🗓️', 'الجدول', 'نظّم مذاكرتك وامتحاناتك'],
-      ['groups', '👥', 'المجموعات', 'ذاكروا مع بعض وتنافسوا'],
-    ],
+          ],
     quote: '«اسألني عن أي حاجة في درسك. بجاوب بس من اللي تديهولي.»',
   },
 };
@@ -59,6 +60,7 @@ export default function Home({ lang, setMode, coins, name, onFile }) {
       <input ref={fileRef} type="file" accept="application/pdf,image/*,.txt" className="hidden"
         onChange={(e) => { onFile && onFile(e); setMode('tutor'); }} />
 
+      <div className="mt-4"><GoalCard lang={lang} /></div>
       <div className="samir-card rounded-2xl mt-4 px-4 py-3 flex items-center justify-between">
         <span className="text-sm text-white/80">🪙 {c.coins}</span>
         <span className="text-xl font-extrabold text-amber-300">{coins}</span>
