@@ -9,8 +9,8 @@ const PLANS = [
   { key: 'pro', name: 'Pro', monthly: 7, yearly: 71.4, items: ['Everything in the plans above', 'Contests'], best: true },
 ];
 const ADDON = { name: 'Exam-marking assistant', monthly: 10, yearly: 102, items: ['For teachers: AI suggests marks for students\u2019 exam sheets', 'The teacher reviews and approves every mark before it is final', 'Separate subscription, can be added to any plan'] };
-const CENTER_SEATS = { key: 'seats', name: 'Center / School plan', monthly: 1.5, yearly: null, unit: 'per student', note: '$1.50 per student per month. One combined charge to the center. Billed monthly.', items: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'] };
-const TEACHER_PLAN = { key: 'tplan', name: 'Teacher plan', monthly: 15, yearly: null, note: '10 students for $15 per month ($1.50 per student). Billed monthly.', items: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'] };
+const CENTER_SEATS = { key: 'seats', name: 'Center / School plan', monthly: 5, yearly: null, unit: 'per student', note: 'Minimum 50 students ($250 per month minimum). One combined charge to the center. Billed monthly.', items: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'] };
+const TEACHER_PLAN = { key: 'tplan', name: 'Teacher plan', monthly: 5.5, yearly: null, unit: 'per student', note: 'Minimum 10 students ($55 per month minimum). Billed monthly.', items: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'] };
 const SHOW = { student: ['trial', 'basic', 'pro'], learning: ['trial', 'learning', 'pro'], teacher: ['trial', 'tplan'], center: ['trial', 'seats'] };
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 

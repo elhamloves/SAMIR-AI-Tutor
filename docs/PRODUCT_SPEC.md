@@ -12,7 +12,7 @@ Status: RECORD ONLY. No billing, payment account or charging exists. Owner: Elha
 | Exam-Marking Assistant (add-on, separate subscription) | $10 | $102.00 | Teacher tool: marks students' exam sheets with AI suggestions; teacher must review and finalize. Listed as a service in the product; billing not opened; pipeline not built |
 
 Annual check: 10 x 12 x 0.85 = 102.00; 2 x 12 x 0.85 = 20.40; 5 x 12 x 0.85 = 51.00; 7 x 12 x 0.85 = 71.40.
-Organizations and teachers: $1.5 per student seat per month, one combined charge. Teacher: 10 students for $15 per month. Decided by owner.
+Organizations and teachers: see the Teacher and Center prices below (owner decision 2026-11-27 11:03pm).
 Payment gateway candidate: Paddle (merchant of record). Vercel Pro is needed before charging (Hobby is non-commercial).
 
 ## Trial abuse limits (plan, see TRIAL_LIMITS below)
@@ -28,4 +28,4 @@ Rules: the AI only suggests marks; the teacher reviews and finalizes; nothing re
 Planned flow (not built): exam + key/rubric upload, sheets by photo/scan, handwriting reading with confidence, marking suggestions, review screen with image next to reading, report. Prototype test on 20 to 30 anonymized real sheets first. Data: images deleted after 3 days; no-training provider only.
 Language rule (owner, 2026-11-27): privacy statements are English only (in-app privacy page and docs). The exam-marking error notice is shown in English and Arabic. Exam sheet image retention: 3 days (final, owner decision 2026-11-27).
 
-Teacher and Center prices (owner decision, WhatsApp 4:56pm and 4:58pm on 2026-11-27, confirmed via main): Center / School: $1.50 per student per month, one combined charge to the center. Teacher: 10 students for $15 per month (also $1.50 per student). Annual pricing for these is not decided (monthly billing only for now). Shown on the pricing page.
+Teacher and Center prices (owner decision, WhatsApp 11:03pm on 2026-11-27, relayed by main; replaces the earlier $1.50 per student and 10-for-$15 prices): Teacher $5.50 per student per month, minimum 10 students ($55 per month minimum). Center / School $5 per student per month, minimum 50 students ($250 per month minimum), one combined charge to the center. Yearly prices and rules for extra students are not decided (monthly billing only for now). Shown on the pricing page.
