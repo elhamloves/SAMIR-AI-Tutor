@@ -55,5 +55,11 @@ Deno.serve(async (req) => {
     }),
   });
   const text = await r.text();
+  if (r.ok) {
+    try {
+      const usage = JSON.parse(text)?.usage;
+      if (usage) await admin.rpc("log_ai_tokens", { p_user: u.user.id, p_in: usage.prompt_tokens ?? 0, p_out: usage.completion_tokens ?? 0 });
+    } catch (_) { /* counting must never break an answer */ }
+  }
   return new Response(text, { status: r.status, headers: { ...cors, "Content-Type": "application/json" } });
 });

@@ -110,6 +110,8 @@ create table if not exists public.ai_usage (
   user_id uuid not null references auth.users(id) on delete cascade,
   day date not null default current_date,
   calls integer not null default 0,
+  tokens_in bigint not null default 0,
+  tokens_out bigint not null default 0,
   primary key (user_id, day)
 );
 
@@ -162,3 +164,24 @@ begin
   return n;
 end $$;
 revoke all on function public.bump_ai_usage(uuid) from public, anon, authenticated;
+
+
+-- Usage counter: tokens used per day per student (average tokens per call = tokens / calls).
+alter table public.ai_usage add column if not exists tokens_in bigint not null default 0;
+alter table public.ai_usage add column if not exists tokens_out bigint not null default 0;
+create or replace function public.log_ai_tokens(p_user uuid, p_in integer, p_out integer)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update ai_usage set tokens_in = tokens_in + greatest(p_in,0), tokens_out = tokens_out + greatest(p_out,0)
+  where user_id = p_user and day = current_date;
+end $$;
+revoke all on function public.log_ai_tokens(uuid, integer, integer) from public, anon, authenticated;
+
+-- Owner view: totals per day (run in the Supabase SQL editor to see cost drivers)
+create or replace view public.ai_usage_daily as
+  select day, count(distinct user_id) as active_students, sum(calls) as calls,
+         sum(tokens_in) as tokens_in, sum(tokens_out) as tokens_out,
+         round(sum(tokens_in)::numeric / nullif(sum(calls),0)) as avg_in_per_call,
+         round(sum(tokens_out)::numeric / nullif(sum(calls),0)) as avg_out_per_call
+  from public.ai_usage group by day order by day desc;
+revoke all on public.ai_usage_daily from anon, authenticated;

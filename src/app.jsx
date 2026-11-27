@@ -2702,7 +2702,7 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
     
     // CRITICAL: Check token limit (8192 tokens max for most models)
     // Estimate tokens: roughly 1 token = 3.5 characters
-    const MAX_CONTEXT_TOKENS = 7000; // Leave room for response (8192 - 1000 for response)
+    const MAX_CONTEXT_TOKENS = 3800; // Leave room for response (8192 - 1000 for response)
     const totalEstimatedTokens = validMessages.reduce((sum, msg) => {
         return sum + Math.ceil((msg.content?.length || 0) / 3.5);
     }, 0);
@@ -3564,7 +3564,7 @@ But:
                         currentInput,
                         fileContent.text,
                         fileContent.name,
-                        5 // top 5 chunks
+                        3 // top 3 chunks (keeps cost flat for big PDFs)
                     );
                     
                     if (relevantChunks && relevantChunks.length > 0) {

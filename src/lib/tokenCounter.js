@@ -22,11 +22,11 @@ export function estimateTokens(text) {
  */
 export function getTokenLimit(model = 'default') {
     const limits = {
-        'default': 6000,        // Safe default (well under 8192)
-        'huggingface': 6000,    // HuggingFace models typically 8192
+        'default': 3400,        // Safe default (well under 8192)
+        'huggingface': 3400,    // HuggingFace models typically 8192
         'webllm': 3000,         // WebLLM/TinyLlama typically 4096
         'openai-gpt4': 7000,    // GPT-4 typically 8192
-        'llama': 6000,          // Llama models typically 4096-8192
+        'llama': 3400,          // Llama models typically 4096-8192
     };
     
     return limits[model] || limits.default;

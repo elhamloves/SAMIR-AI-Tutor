@@ -682,7 +682,7 @@ export async function getStrictPDFPrompt(userId, pdfId, pdfFileName, userQuery, 
             chunks = await retrievePDFChunks(userId, pdfId, 100);
         } else {
             // Get relevant chunks for the query
-            chunks = await getRelevantChunksForQuery(userId, pdfId, userQuery, isSummaryRequest ? 10 : 5);
+            chunks = await getRelevantChunksForQuery(userId, pdfId, userQuery, isSummaryRequest ? 10 : 3);
         }
     }
     
