@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
-import { supabase } from './lib/supabaseClient';
+import { supabase, backendConfigured } from './lib/supabaseClient';
 import { webllmService } from './lib/webllmService';
 import { embeddingsService } from './lib/embeddingsService';
 import { splitIntoChunks, storePDFChunks, searchPDFChunks } from './lib/pdfChunksService';
@@ -2630,6 +2630,9 @@ ${fullTextFromPDF}
 
 /** Fetches from Hugging Face API using OpenAI-compatible router endpoint. */
 const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = null, parseUserQuestionFn = null) => {
+    if (!backendConfigured) {
+        throw new Error('AI is not connected yet (preview mode).');
+    }
         if (!HF_API_KEY) {
         throw new Error("Hugging Face API Key is not configured. Please set VITE_HF_API_KEY in your .env file.");
     }
