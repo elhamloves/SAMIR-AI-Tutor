@@ -20,6 +20,20 @@ const COPY = {
       ['AI services', [
         'To answer you, the app sends your question and the few most relevant lesson passages to third-party AI services, which process it to produce the answer.',
       ]],
+      ['Children', [
+        'Many Samir users are children. If you are under 18, please use Samir with a parent, guardian or teacher.',
+        'A parent or guardian can contact us on +20 109 889 9101 to ask what data we hold about their child, or to have it deleted.',
+        'We do not use students\' questions or files to show advertising, and we do not sell personal data.',
+      ]],
+      ['Exam-marking assistant (for teachers and centers)', [
+        'We process the exam, answer key and students\' answer sheets only to read them and suggest marks for you.',
+        'Answer sheets may contain children\'s names and handwriting. Upload only sheets you are allowed to share, and get consent from the school or parents where it is required. We recommend student numbers or initials instead of full names.',
+        'To read the sheets, images are sent to an AI service provider. Sheet images are deleted automatically 3 days after upload. Marks, your corrections and reports stay in your account until you delete them.',
+        'You can delete an exam, its sheets and results at any time. Only you can see your exams and results.',
+      ]],
+      ['Payments', [
+        'When payments open, your card details will be handled by our payment provider. We will not store your full card number.',
+      ]],
       ['Delete your data', [
         'Use the red button below to delete your chat history. This removes your saved chats and saved answers from our server and from this device. It cannot be undone.',
         'To delete your whole account (including your lesson text and quiz results), contact us on +20 109 889 9101 and we will remove it.',
@@ -50,13 +64,15 @@ export default function Privacy({ lang, onDelete, isGuest, onOpenTerms }) {
     <div className="max-w-2xl mx-auto w-full pb-10" dir="ltr">
       <h1 className="text-2xl font-extrabold text-white mb-1">{c.title}</h1>
       <p className="text-xs text-white/50 mb-5">{c.updated}</p>
-      {c.sections.map(([h, items]) => (
-        <section key={h} className="samir-card rounded-2xl p-4 mb-3">
-          <h2 className="text-amber-300 font-bold mb-2">{h}</h2>
-          <ul className="space-y-2 text-sm text-white/85 leading-relaxed list-disc ps-5">
-            {items.map((t, i) => <li key={i}>{t}</li>)}
+      {c.sections.map(([h, items], idx) => (
+        <details key={h} open={idx === 0} className="samir-card rounded-2xl mb-2 group">
+          <summary className="cursor-pointer select-none list-none flex items-center justify-between px-4 py-3 text-amber-300 font-bold text-base">
+            <span>{h}</span><span className="text-white/50 group-open:rotate-180 transition-transform">&#9662;</span>
+          </summary>
+          <ul className="space-y-2 text-base text-white/90 leading-relaxed list-disc ps-9 pe-4 pb-4">
+            {items.map((t, k) => <li key={k}>{t}</li>)}
           </ul>
-        </section>
+        </details>
       ))}
       <p className="text-xs text-white/60 mt-2 mb-3">Billing and subscription terms are in the <button type="button" onClick={() => { onOpenTerms && onOpenTerms(); window.scrollTo(0, 0); }} className="text-amber-300 underline">Terms of Service</button>.</p>
       <section className="rounded-2xl p-4 mt-4 border border-red-400/40 bg-red-950/30">
