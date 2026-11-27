@@ -5,7 +5,7 @@ Status: RECORD ONLY. No billing, payment account or charging exists. Owner: Elha
 ## Plans (USD only, Visa)
 | Plan | Monthly | Annual (15% off 12 x monthly) | Includes |
 | --- | --- | --- | --- |
-| Free trial | $0 | n/a | One chat on one book, limit 2 pages (exact meaning to be confirmed) |
+| Free trial | $0 | n/a | One book, max 2 pages readable, 5 questions (working value, owner can change; server setting TRIAL_MAX_QUESTIONS, default 5). Requires confirmed email AND one verified phone number per account |
 | Basic | $2 | $20.40 | Tutor, Study tools. No learning-difficulties (accessibility) track |
 | Learning-difficulties | $5 | $51.00 | Basic plus the learning-difficulties option |
 | Pro | $7 | $71.40 | Everything plus contests |

@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       p_user: u.user.id,
       p_device: dev ? await sha(dev) : null,
       p_ip: ip ? await sha(ip) : null,
-      p_max: Number(Deno.env.get("TRIAL_MAX_QUESTIONS") ?? "10"),
+      p_max: Number(Deno.env.get("TRIAL_MAX_QUESTIONS") ?? "5"),
       p_ip_soft: Number(Deno.env.get("TRIAL_IP_SOFT") ?? "5"),
       p_ip_hard: Number(Deno.env.get("TRIAL_IP_HARD") ?? "60"),
     });
