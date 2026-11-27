@@ -8,6 +8,7 @@ import { getRelevantChunksForQuery, buildPDFPrompt } from './lib/pdfRAGService';
 import { getStrictPDFPrompt, formatForWebLLM, validatePDFChunksExist, detectMode } from './lib/strictPDFChat';
 import { detectLanguage } from './lib/languageDetector';
 import Tesseract from 'tesseract.js';
+import Privacy from './Privacy.jsx';
 import { processPDFWithBackend, checkBackendHealth } from './lib/pdfBackendService';
 import { storePDFMetadata, getPDFMetadata } from './lib/pdfMetadataService';
 import LoadingState from './components/LoadingState';
@@ -5268,8 +5269,31 @@ ${documentText}
 
 
 
+    // Delete this student's chat history: server rows, saved answers, and chats kept on this device.
+    const deleteMyChatHistory = async () => {
+        let ok = true;
+        const isGuestId = !userId || (typeof userId === 'string' && userId.startsWith('guest-'));
+        if (!isGuestId) {
+            for (const table of ['messages', 'query_cache']) {
+                const { error } = await supabase.from(table).delete().eq('user_id', userId);
+                if (error) { console.warn('delete failed', table, error.message); ok = false; }
+            }
+        }
+        if (ok) {
+            try {
+                Object.keys(localStorage).filter((k) => k.startsWith('samir_history_') || k === 'samir_threads' || k === 'samir_active_thread')
+                    .forEach((k) => localStorage.removeItem(k));
+            } catch (_) { /* ignore */ }
+            setChatHistory([]);
+            setThreads([]);
+        }
+        return ok;
+    };
+
     const renderModeContent = () => {
         switch (mode) {
+            case 'privacy':
+                return <Privacy lang={lang} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
             case 'home':
                 return <Home lang={lang} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} />;
             case 'study':
@@ -5426,6 +5450,7 @@ ${documentText}
                                     className={`rounded-xl py-3 text-xs font-semibold ${mode === item.key ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>{item.label}</button>
                             ))}
                         </div>
+                        <button type="button" onClick={() => { setMode('privacy'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">🔒 {lang === 'ar' ? 'الخصوصية وبياناتي' : 'Privacy and my data'}</button>
                         <label className="block text-xs text-white/60 mb-1">Language / اللغة</label>
                         <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full samir-card rounded-xl p-3 text-sm text-white mb-3">
                             <option value="en" className="bg-slate-900">English</option>
@@ -5464,7 +5489,7 @@ ${documentText}
                     <p>© {new Date().getFullYear()} Elham Abdelbary. All rights reserved.</p>
                     <p>Contact: <a href="tel:+201098899101" className="hover:text-white transition-colors">+20 109 889 9101</a></p>
                     <div className="flex justify-center gap-6 text-xs">
-                        <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                        <a href="#privacy" onClick={(e) => { e.preventDefault(); setMode('privacy'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">{lang === 'ar' ? 'الخصوصية' : 'Privacy Policy'}</a>
                         <span>|</span>
                         <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
                     </div>
