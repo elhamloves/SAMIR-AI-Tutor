@@ -9,8 +9,8 @@ const PLANS = [
   { key: 'pro', name: 'Pro', monthly: 7, yearly: 71.4, items: ['Everything in the plans above', 'Contests'], best: true },
 ];
 const ADDON = { name: 'Exam-marking assistant', monthly: 10, yearly: 102, items: ['For teachers: AI suggests marks for students\u2019 exam sheets', 'The teacher reviews and approves every mark before it is final', 'Separate subscription, can be added to any plan'] };
-const CENTER_SEATS = { key: 'seats', name: 'Center / School plan', monthly: 5, yearly: null, unit: 'per student', note: 'Minimum 50 students ($250 per month minimum). One combined charge to the center. Billed monthly.', items: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'] };
-const TEACHER_PLAN = { key: 'tplan', name: 'Teacher plan', monthly: 5.5, yearly: null, unit: 'per student', note: 'Minimum 10 students ($55 per month minimum). Billed monthly.', items: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'] };
+const CENTER_SEATS = { key: 'seats', name: 'Center / School plan', monthly: 5, yearly: 54, discount: 10, unit: 'per student', note: 'Minimum 50 students ($250 per month, or $2,700 per year if paid yearly). One combined charge to the center.', items: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'] };
+const TEACHER_PLAN = { key: 'tplan', name: 'Teacher plan', monthly: 5.5, yearly: 59.4, discount: 10, unit: 'per student', note: 'Minimum 10 students ($55 per month, or $594 per year if paid yearly).', items: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'] };
 const SHOW = { student: ['trial', 'basic', 'pro'], learning: ['trial', 'learning', 'pro'], teacher: ['trial', 'tplan'], center: ['trial', 'seats'] };
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
@@ -26,7 +26,7 @@ function Card({ p, yearly }) {
         {price === 0 ? 'Free' : money(price)}
         {price !== 0 && <span className="text-sm font-normal text-white/60"> {p.unit ? p.unit + ' ' : ''}/ {yearly && p.yearly != null ? 'year' : 'month'}</span>}
       </p>
-      {yearly && p.yearly != null && <p className="text-xs text-emerald-300 mt-1">15% off compared with paying {money(p.monthly)} for 12 months</p>}
+      {yearly && p.yearly != null && <p className="text-xs text-emerald-300 mt-1">{p.discount || 15}% off compared with paying {money(p.monthly)}{p.unit ? ' ' + p.unit : ''} for 12 months</p>}
       {p.note && <p className="text-sm text-white/80 mt-2">{p.note}</p>}
       <ul className="space-y-1 text-sm text-white/85 list-disc ps-5 mt-2">{p.items.map((t) => <li key={t}>{t}</li>)}</ul>
     </section>
@@ -50,8 +50,9 @@ export default function Pricing({ accountType = 'student', setMode }) {
       </p>
       <div className="grid grid-cols-2 gap-2 mb-4" role="group" aria-label="Billing period">
         <button type="button" onClick={() => setYearly(false)} aria-pressed={!yearly} className={`rounded-xl py-3 text-sm font-semibold ${!yearly ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>Monthly</button>
-        <button type="button" onClick={() => setYearly(true)} aria-pressed={yearly} className={`rounded-xl py-3 text-sm font-semibold ${yearly ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>Yearly (15% off)</button>
+        <button type="button" onClick={() => setYearly(true)} aria-pressed={yearly} className={`rounded-xl py-3 text-sm font-semibold ${yearly ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>Yearly (save 10-15%)</button>
       </div>
+      {yearly && <p className="text-xs text-white/60 mb-3">Yearly discount: 15% on student plans and the add-on, 10% on Teacher and Center plans.</p>}
       {plans.map((p) => <Card key={p.name} p={p} yearly={yearly} />)}
       {(teacher || all) && (
         <>
