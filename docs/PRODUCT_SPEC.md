@@ -27,3 +27,5 @@ Separate $10/month subscription ($102/year). Not part of Basic, Learning-difficu
 Rules: the AI only suggests marks; the teacher reviews and finalizes; nothing reaches students or parents before the teacher presses Finalize. Must show the privacy statement and the error notice (docs/EXAM_MARKING_NOTICES.md) before first use and on the review screen.
 Planned flow (not built): exam + key/rubric upload, sheets by photo/scan, handwriting reading with confidence, marking suggestions, review screen with image next to reading, report. Prototype test on 20 to 30 anonymized real sheets first. Data: images deleted after 3 days; no-training provider only.
 Language rule (owner, 2026-11-27): privacy statements are English only (in-app privacy page and docs). The exam-marking error notice is shown in English and Arabic. Exam sheet image retention: 3 days (final, owner decision 2026-11-27).
+
+Note (owner, 2026-11-27): Teacher and Center prices are NOT final. The $1.50 per student seat is a placeholder, labelled as such on the pricing page. Only the $10/month exam-marking add-on and the student plans are decided.

@@ -9,7 +9,7 @@ const PLANS = [
   { key: 'pro', name: 'Pro', monthly: 7, yearly: 71.4, items: ['Everything in the plans above', 'Contests'], best: true },
 ];
 const ADDON = { name: 'Exam-marking assistant', monthly: 10, yearly: 102, items: ['For teachers: AI suggests marks for students\u2019 exam sheets', 'The teacher reviews and approves every mark before it is final', 'Separate subscription, can be added to any plan'] };
-const CENTER_SEATS = { key: 'seats', name: 'Student seats (center / school)', monthly: 1.5, yearly: null, note: 'Per student, per month, one combined charge for the whole center.', items: ['Your students get access under the center account'] };
+const CENTER_SEATS = { key: 'seats', name: 'Student seats (center / school)', placeholder: true, monthly: 1.5, yearly: null, note: 'Per student, per month, one combined charge for the whole center.', items: ['Your students get access under the center account'] };
 const SHOW = { student: ['trial', 'basic', 'pro'], learning: ['trial', 'learning', 'pro'], teacher: ['trial'], center: ['trial', 'seats'] };
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
@@ -26,6 +26,7 @@ function Card({ p, yearly }) {
         {price !== 0 && <span className="text-sm font-normal text-white/60"> / {yearly && p.yearly != null ? 'year' : 'month'}</span>}
       </p>
       {yearly && p.yearly != null && <p className="text-xs text-emerald-300 mt-1">15% off compared with paying {money(p.monthly)} for 12 months</p>}
+      {p.placeholder && <p className="text-xs text-amber-300 mt-1">Placeholder price, not final. Teacher and center prices are still to be decided.</p>}
       {p.note && <p className="text-sm text-white/80 mt-2">{p.note}</p>}
       <ul className="space-y-1 text-sm text-white/85 list-disc ps-5 mt-2">{p.items.map((t) => <li key={t}>{t}</li>)}</ul>
     </section>
