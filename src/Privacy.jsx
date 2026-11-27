@@ -36,7 +36,7 @@ const COPY = {
   },
 };
 
-export default function Privacy({ lang, onDelete, isGuest }) {
+export default function Privacy({ lang, onDelete, isGuest, onOpenTerms }) {
   // Privacy statement is English only (owner decision, 2026-11-27).
   const c = COPY.en;
   const [ask, setAsk] = useState(false);
@@ -58,6 +58,7 @@ export default function Privacy({ lang, onDelete, isGuest }) {
           </ul>
         </section>
       ))}
+      <p className="text-xs text-white/60 mt-2 mb-3">Billing and subscription terms are in the <button type="button" onClick={() => { onOpenTerms && onOpenTerms(); window.scrollTo(0, 0); }} className="text-amber-300 underline">Terms of Service</button>.</p>
       <section className="rounded-2xl p-4 mt-4 border border-red-400/40 bg-red-950/30">
         <h2 className="text-red-300 font-bold mb-1">{c.delTitle}</h2>
         <p className="text-sm text-white/80 mb-1">{c.delText}</p>

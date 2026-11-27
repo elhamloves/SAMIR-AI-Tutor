@@ -35,3 +35,7 @@ Planned flow (not built): exam + key/rubric upload, sheets by photo/scan, handwr
 Language rule (owner, 2026-11-27): privacy statements are English only (in-app privacy page and docs). The exam-marking error notice is shown in English and Arabic. Exam sheet image retention: 3 days (final, owner decision 2026-11-27).
 
 Earlier Teacher/Center prices ($5.50 and $5 per student, then $1.50) are superseded by the table above.
+
+## Terms of Service (owner request 2026-11-27 11:47pm, relayed by main)
+English only. Subscription terms: non-refundable except where required by law or by the payment provider's policy; auto-renewal can be turned off at any time and the subscription then ends at the end of the paid period; the plan can be changed, applying from the next billing period (timing is a draft default chosen by the assistant, to be confirmed). Page is src/Terms.jsx, linked from the footer, the Privacy page and the Pricing page. Before charging, a full terms and refund text should be reviewed by the owner (and ideally a lawyer); Paddle's merchant-of-record terms also apply.
+Refund Policy page (src/Refund.jsx, footer link): same content as the Terms billing section. The payment provider is NOT chosen yet, so pages say 'our online reseller and Merchant of Record' without a name; insert the provider name (Paddle is the candidate) only after she opens an account. Paddle's refund policy: https://www.paddle.com/legal/refund-policy , buyer terms: https://www.paddle.com/legal/buyer-terms .

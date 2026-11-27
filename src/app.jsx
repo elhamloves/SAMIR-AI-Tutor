@@ -10,6 +10,8 @@ import { detectLanguage } from './lib/languageDetector';
 import Tesseract from 'tesseract.js';
 import Privacy from './Privacy.jsx';
 import Pricing from './Pricing.jsx';
+import Terms from './Terms.jsx';
+import Refund from './Refund.jsx';
 import Account from './Account.jsx';
 import Exam from './Exam.jsx';
 import { pagesFor, bottomTabsFor } from './accountTypes.js';
@@ -5301,6 +5303,10 @@ ${documentText}
 
     const renderModeContent = () => {
         switch (mode) {
+            case 'refund':
+                return <Refund setMode={setMode} />;
+            case 'terms':
+                return <Terms setMode={setMode} />;
             case 'pricing':
                 return <Pricing accountType={accountType} setMode={setMode} />;
             case 'account':
@@ -5308,7 +5314,7 @@ ${documentText}
             case 'exam':
                 return <Exam lang={lang} accountType={accountType} setMode={setMode} />;
             case 'privacy':
-                return <Privacy lang={lang} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
+                return <Privacy lang={lang} onOpenTerms={() => setMode('terms')} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
             case 'home':
                 return <Home lang={lang} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} />;
             case 'study':
@@ -5510,7 +5516,9 @@ ${documentText}
                         <span>|</span>
                         <a href="#privacy" onClick={(e) => { e.preventDefault(); setMode('privacy'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">{lang === 'ar' ? 'الخصوصية' : 'Privacy Policy'}</a>
                         <span>|</span>
-                        <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+                        <a href="#terms" onClick={(e) => { e.preventDefault(); setMode('terms'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">Terms of Service</a>
+                        <span>|</span>
+                        <a href="#refunds" onClick={(e) => { e.preventDefault(); setMode('refund'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">Refund Policy</a>
                     </div>
                 </div>
             </footer>

@@ -86,6 +86,8 @@ export default function Pricing({ accountType = 'student', setMode }) {
           <p className="text-xs text-white/60 mt-2 leading-relaxed">The exam-marking assistant can make mistakes, for example when it reads handwriting. Marks it suggests are not final until the teacher has checked and approved them.</p>
         </>
       )}
+      <p className="text-xs text-white/60 mt-4">Subscriptions are non-refundable (except where required by law or by the payment provider&rsquo;s policy) and can be set not to renew at any time. See the{' '}
+        {setMode ? <><button type="button" onClick={() => { setMode('terms'); window.scrollTo(0, 0); }} className="text-amber-300 underline">Terms of Service</button> and <button type="button" onClick={() => { setMode('refund'); window.scrollTo(0, 0); }} className="text-amber-300 underline">Refund Policy</button></> : 'Terms of Service'}.</p>
     </div>
   );
 }
