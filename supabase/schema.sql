@@ -241,3 +241,40 @@ begin
   return 'ok';
 end $$;
 revoke all on function public.use_trial_question(uuid, text, text, integer, integer, integer) from public, anon, authenticated;
+
+-- Account types (student | learning | teacher | center). Chosen at sign-up, kept in the profile.
+-- Users cannot edit it directly (no update policy); the sign-up trigger sets it, and set_account_type()
+-- lets an older account choose once.
+alter table public.samir_profiles add column if not exists account_type text not null default 'student';
+alter table public.samir_profiles add column if not exists account_type_set boolean not null default false;
+alter table public.samir_profiles drop constraint if exists samir_profiles_account_type_check;
+alter table public.samir_profiles add constraint samir_profiles_account_type_check check (account_type in ('student','learning','teacher','center'));
+
+create or replace function public.handle_new_user_profile()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare t text := new.raw_user_meta_data->>'account_type';
+begin
+  insert into samir_profiles(user_id, account_type, account_type_set)
+  values (new.id, case when t in ('student','learning','teacher','center') then t else 'student' end,
+          t in ('student','learning','teacher','center'))
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created_profile on auth.users;
+create trigger on_auth_user_created_profile after insert on auth.users
+  for each row execute function public.handle_new_user_profile();
+
+create or replace function public.set_account_type(p_type text)
+returns text language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); cur boolean;
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  if p_type not in ('student','learning','teacher','center') then raise exception 'bad type'; end if;
+  insert into samir_profiles(user_id) values (uid) on conflict do nothing;
+  select account_type_set into cur from samir_profiles where user_id = uid;
+  if cur then raise exception 'account type already chosen'; end if;
+  update samir_profiles set account_type = p_type, account_type_set = true, updated_at = now() where user_id = uid;
+  return p_type;
+end $$;
+revoke all on function public.set_account_type(text) from public, anon;
+grant execute on function public.set_account_type(text) to authenticated;

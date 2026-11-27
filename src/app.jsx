@@ -10,6 +10,9 @@ import { detectLanguage } from './lib/languageDetector';
 import Tesseract from 'tesseract.js';
 import Privacy from './Privacy.jsx';
 import Pricing from './Pricing.jsx';
+import Account from './Account.jsx';
+import Exam from './Exam.jsx';
+import { pagesFor, bottomTabsFor } from './accountTypes.js';
 import { processPDFWithBackend, checkBackendHealth } from './lib/pdfBackendService';
 import { storePDFMetadata, getPDFMetadata } from './lib/pdfMetadataService';
 import LoadingState from './components/LoadingState';
@@ -537,15 +540,16 @@ const App = () => {
     const [lang, setLang] = useState(() => localStorage.getItem('samir_lang') || 'en');
     const tr = tDict[lang] || tDict.en;
     const isRTL = lang === 'ar';
-    const NAV_ALL = lang === 'ar' ? [
+    const NAV_ALL_RAW = lang === 'ar' ? [
         { key: 'home', label: 'الرئيسية' }, { key: 'study', label: 'مذاكرة' }, { key: 'tutor', label: 'المعلم' }, { key: 'detective', label: 'المحقق' },
         { key: 'quiz', label: 'اختبار' }, { key: 'tracker', label: 'المتابعة' }, { key: 'chats', label: 'المحادثات' },
-        { key: 'schedule', label: 'الجدول' }, { key: 'groups', label: 'المجموعات' }, { key: 'community', label: 'المجتمع' }, { key: 'about', label: 'عنّا' },
+        { key: 'schedule', label: 'الجدول' }, { key: 'groups', label: 'المجموعات' }, { key: 'community', label: 'المجتمع' }, { key: 'about', label: 'عنّا' }, { key: 'exam', label: 'تصحيح الامتحانات' },
     ] : [
         { key: 'home', label: 'Home' }, { key: 'study', label: 'Study' }, { key: 'tutor', label: 'Tutor' }, { key: 'detective', label: 'Detective' },
         { key: 'quiz', label: 'Quiz' }, { key: 'tracker', label: 'Tracker' }, { key: 'chats', label: 'Chats' },
-        { key: 'schedule', label: 'Schedule' }, { key: 'groups', label: 'Groups' }, { key: 'community', label: 'Community' }, { key: 'about', label: 'About' },
+        { key: 'schedule', label: 'Schedule' }, { key: 'groups', label: 'Groups' }, { key: 'community', label: 'Community' }, { key: 'about', label: 'About' }, { key: 'exam', label: 'Exam marking' },
     ];
+    const NAV_SHOWN = NAV_ALL_RAW.filter((i) => pagesFor(accountType).includes(i.key));
     
     // Translation function
     const t = (key, params = {}) => {
@@ -625,14 +629,18 @@ const App = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
 
     // --- Samir Coins (rewards: +5 per quiz finish, +5 per study message) ---
+    const [accountType, setAccountType] = useState('student');
+    const [typeChosen, setTypeChosen] = useState(false);
+    const [accountEmail, setAccountEmail] = useState('');
     const [samirCoins, setSamirCoins] = useState(() => parseInt(localStorage.getItem('samir_coins')) || 0);
     // Coins live in the database for signed-in students (guests keep them on the device only).
     const refreshCoins = useCallback(async () => {
         try {
             const { data: { user: u } = {} } = await supabase.auth.getUser();
-            if (!u) return;
-            const { data, error } = await supabase.from('samir_profiles').select('coins').eq('user_id', u.id).maybeSingle();
-            if (!error) { const c = data?.coins || 0; setSamirCoins(c); localStorage.setItem('samir_coins', String(c)); }
+            if (!u) { setAccountEmail(''); setAccountType('student'); setTypeChosen(false); return; }
+            setAccountEmail(u.email || '');
+            const { data, error } = await supabase.from('samir_profiles').select('coins,account_type,account_type_set').eq('user_id', u.id).maybeSingle();
+            if (!error) { const c = data?.coins || 0; setSamirCoins(c); localStorage.setItem('samir_coins', String(c)); setAccountType(data?.account_type || 'student'); setTypeChosen(!!data?.account_type_set); }
         } catch (e) { console.warn('Could not load coins', e); }
     }, []);
     useEffect(() => {
@@ -5294,7 +5302,11 @@ ${documentText}
     const renderModeContent = () => {
         switch (mode) {
             case 'pricing':
-                return <Pricing />;
+                return <Pricing accountType={accountType} setMode={setMode} />;
+            case 'account':
+                return <Account lang={lang} signedIn={!!userId && !String(userId).startsWith('guest-')} email={accountEmail} accountType={accountType} typeChosen={typeChosen} onTypeSaved={(t) => { setAccountType(t); setTypeChosen(true); }} onDone={() => { refreshCoins(); setMode('home'); }} />;
+            case 'exam':
+                return <Exam lang={lang} accountType={accountType} setMode={setMode} />;
             case 'privacy':
                 return <Privacy lang={lang} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
             case 'home':
@@ -5431,7 +5443,7 @@ ${documentText}
                         <span className="text-lg font-extrabold tracking-wide text-white">{lang === 'ar' ? 'سمير' : 'Samir'}</span>
                     </button>
                     <nav className="hidden md:flex items-center gap-4 text-sm">
-                        {NAV_ALL.map(item => (
+                        {NAV_SHOWN.map(item => (
                             <button type="button" key={item.key} onClick={() => setMode(item.key)}
                                 className={mode === item.key ? 'text-amber-300 font-bold' : 'text-white/70 hover:text-white'}>{item.label}</button>
                         ))}
@@ -5448,11 +5460,12 @@ ${documentText}
                     <div className="absolute inset-0 bg-black/60" />
                     <div className="samir-sheet absolute bottom-0 inset-x-0 md:inset-x-auto md:right-4 md:top-16 md:bottom-auto md:w-80 rounded-t-3xl md:rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
                         <div className="grid grid-cols-3 gap-2 mb-4">
-                            {NAV_ALL.map(item => (
+                            {NAV_SHOWN.map(item => (
                                 <button type="button" key={item.key} onClick={() => { setMode(item.key); setNavDropdownOpen(false); }}
                                     className={`rounded-xl py-3 text-xs font-semibold ${mode === item.key ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>{item.label}</button>
                             ))}
                         </div>
+                        <button type="button" onClick={() => { setMode('account'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">👤 {(!userId || String(userId).startsWith('guest-')) ? (lang === 'ar' ? 'تسجيل / إنشاء حساب' : 'Sign in / Sign up') : (lang === 'ar' ? 'حسابي' : 'My account')}</button>
                         <button type="button" onClick={() => { setMode('pricing'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">💳 Plans and pricing</button>
                         <button type="button" onClick={() => { setMode('privacy'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">🔒 {lang === 'ar' ? 'الخصوصية وبياناتي' : 'Privacy and my data'}</button>
                         <label className="block text-xs text-white/60 mb-1">Language / اللغة</label>
@@ -5472,8 +5485,8 @@ ${documentText}
 
             {/* --- Bottom tab bar (phone) --- */}
             <nav className="md:hidden fixed bottom-0 inset-x-0 z-[9998] samir-tabbar">
-                <div className="grid grid-cols-5">
-                    {[['home','🏠',lang==='ar'?'الرئيسية':'Home'],['tutor','📖',lang==='ar'?'المعلم':'Tutor'],['study','🎓',lang==='ar'?'مذاكرة':'Study'],['quiz','📝',lang==='ar'?'اختبار':'Quiz']].map(([k,i,l]) => (
+                <div className="grid" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+                    {[['home','🏠',lang==='ar'?'الرئيسية':'Home'],['tutor','📖',lang==='ar'?'المعلم':'Tutor'],['study','🎓',lang==='ar'?'مذاكرة':'Study'],['exam','✅',lang==='ar'?'التصحيح':'Exam marking'],['quiz','📝',lang==='ar'?'اختبار':'Quiz']].filter(([k]) => bottomTabsFor(accountType).includes(k)).sort((a, b) => bottomTabsFor(accountType).indexOf(a[0]) - bottomTabsFor(accountType).indexOf(b[0])).map(([k,i,l]) => (
                         <button type="button" key={k} onClick={() => setMode(k)} className={`py-2 flex flex-col items-center text-[11px] ${mode===k ? 'text-amber-300 font-bold' : 'text-white/65'}`}><span className="text-lg leading-none">{i}</span>{l}</button>
                     ))}
                     <button type="button" onClick={() => setNavDropdownOpen(true)} className="py-2 flex flex-col items-center text-[11px] text-white/65"><span className="text-lg leading-none">⋯</span>{lang==='ar'?'المزيد':'More'}</button>
