@@ -9,6 +9,7 @@ import { getStrictPDFPrompt, formatForWebLLM, validatePDFChunksExist, detectMode
 import { detectLanguage } from './lib/languageDetector';
 import Tesseract from 'tesseract.js';
 import Privacy from './Privacy.jsx';
+import Pricing from './Pricing.jsx';
 import { processPDFWithBackend, checkBackendHealth } from './lib/pdfBackendService';
 import { storePDFMetadata, getPDFMetadata } from './lib/pdfMetadataService';
 import LoadingState from './components/LoadingState';
@@ -5292,6 +5293,8 @@ ${documentText}
 
     const renderModeContent = () => {
         switch (mode) {
+            case 'pricing':
+                return <Pricing />;
             case 'privacy':
                 return <Privacy lang={lang} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
             case 'home':
@@ -5450,6 +5453,7 @@ ${documentText}
                                     className={`rounded-xl py-3 text-xs font-semibold ${mode === item.key ? 'samir-btn-gold' : 'samir-card text-white/85'}`}>{item.label}</button>
                             ))}
                         </div>
+                        <button type="button" onClick={() => { setMode('pricing'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">💳 Plans and pricing</button>
                         <button type="button" onClick={() => { setMode('privacy'); setNavDropdownOpen(false); }} className="w-full samir-card rounded-xl py-3 text-sm text-white mb-3">🔒 {lang === 'ar' ? 'الخصوصية وبياناتي' : 'Privacy and my data'}</button>
                         <label className="block text-xs text-white/60 mb-1">Language / اللغة</label>
                         <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full samir-card rounded-xl p-3 text-sm text-white mb-3">
@@ -5489,6 +5493,8 @@ ${documentText}
                     <p>© {new Date().getFullYear()} Elham Abdelbary. All rights reserved.</p>
                     <p>Contact: <a href="tel:+201098899101" className="hover:text-white transition-colors">+20 109 889 9101</a></p>
                     <div className="flex justify-center gap-6 text-xs">
+                        <a href="#pricing" onClick={(e) => { e.preventDefault(); setMode('pricing'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">Pricing</a>
+                        <span>|</span>
                         <a href="#privacy" onClick={(e) => { e.preventDefault(); setMode('privacy'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">{lang === 'ar' ? 'الخصوصية' : 'Privacy Policy'}</a>
                         <span>|</span>
                         <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
