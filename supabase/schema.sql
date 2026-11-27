@@ -185,3 +185,26 @@ create or replace view public.ai_usage_daily as
          round(sum(tokens_out)::numeric / nullif(sum(calls),0)) as avg_out_per_call
   from public.ai_usage group by day order by day desc;
 revoke all on public.ai_usage_daily from anon, authenticated;
+
+-- Which AI provider answered (for the fallback chain). One row per day and provider.
+create table if not exists public.ai_provider_usage (
+  day date not null default current_date,
+  provider text not null,
+  calls bigint not null default 0,
+  failures bigint not null default 0,
+  tokens_in bigint not null default 0,
+  tokens_out bigint not null default 0,
+  primary key (day, provider)
+);
+alter table public.ai_provider_usage enable row level security; -- no policies: server only
+create or replace function public.log_ai_provider(p_provider text, p_in integer, p_out integer, p_failed boolean)
+returns void language sql security definer set search_path = public as $$
+  insert into ai_provider_usage(day, provider, calls, failures, tokens_in, tokens_out)
+  values (current_date, p_provider, case when p_failed then 0 else 1 end, case when p_failed then 1 else 0 end, greatest(p_in,0), greatest(p_out,0))
+  on conflict (day, provider) do update set
+    calls = ai_provider_usage.calls + case when p_failed then 0 else 1 end,
+    failures = ai_provider_usage.failures + case when p_failed then 1 else 0 end,
+    tokens_in = ai_provider_usage.tokens_in + greatest(p_in,0),
+    tokens_out = ai_provider_usage.tokens_out + greatest(p_out,0);
+$$;
+revoke all on function public.log_ai_provider(text, integer, integer, boolean) from public, anon, authenticated;
