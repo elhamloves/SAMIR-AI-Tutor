@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 // Providers that may receive a student's question. Keep this list in step with the server setting AI_PROVIDERS.
-const PROVIDERS = ['IFM (Jais 3)', 'Groq'];
+const PROVIDERS = ['Groq'];
 
 const COPY = {
   en: {
@@ -21,7 +21,7 @@ const COPY = {
         'The app owner and the technical team can see stored data when managing the service.',
       ]],
       ['Which AI companies get your questions', [
-        'To answer you, the app sends your question and the few most relevant lesson passages to an AI company. Right now the services we use are: ' + PROVIDERS.join(' and ') + '. If one is busy, the next one answers.',
+        'To answer you, the app sends your question and the few most relevant lesson passages to an AI company. Right now the service we use is: ' + PROVIDERS.join(' and ') + '.',
         'We choose services that say they do not train their models on customer questions. Each company has its own privacy terms, and we do not control how they handle data.',
         'Please do not type passwords, ID numbers or private details about other people in the chat.',
       ]],
