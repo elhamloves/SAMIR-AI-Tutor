@@ -580,6 +580,7 @@ const App = () => {
     // --- Core App State ---
     const [mode, setMode] = useState('home');
     const [navDropdownOpen, setNavDropdownOpen] = useState(false); 
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -5568,6 +5569,31 @@ ${documentText}
                     </nav>
                     <div className="flex items-center gap-2 flex-shrink-0">
                         <span className="samir-chip">🪙 {samirCoins}</span>
+                        {(!userId || String(userId).startsWith('guest-')) ? (
+                            <button type="button" onClick={() => setMode('account')} className="samir-btn-gold rounded-xl px-3 h-9 text-xs font-bold whitespace-nowrap" aria-label={lang === 'ar' ? 'تسجيل الدخول / إنشاء حساب' : 'Sign in / Sign up'}>
+                                {lang === 'ar' ? 'دخول / تسجيل' : 'Sign in'}
+                            </button>
+                        ) : (
+                            <div className="relative">
+                                <button type="button" aria-label={lang === 'ar' ? 'حسابي' : 'My account'} aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(o => !o)}
+                                    className="w-9 h-9 rounded-full font-extrabold text-sm flex items-center justify-center" style={{ background: '#fcd34d', color: '#0f172a', border: '2px solid rgba(255,255,255,0.7)' }}>
+                                    {String((profile?.name && !/^guest/i.test(profile.name)) ? profile.name : (accountEmail || '?')).trim().charAt(0).toUpperCase()}
+                                </button>
+                                {userMenuOpen && (
+                                    <>
+                                        <div className="fixed inset-0 z-[10001]" onClick={() => setUserMenuOpen(false)} />
+                                        <div role="menu" className="samir-sheet absolute z-[10002] mt-2 w-60 rounded-2xl p-3 text-sm" style={{ right: 0 }}>
+                                            <div className="px-2 pb-2 mb-2 border-b border-white/15">
+                                                <div className="font-bold text-white truncate">{(profile?.name && !/^guest/i.test(profile.name)) ? profile.name : (lang === 'ar' ? 'حسابي' : 'My account')}</div>
+                                                <div className="text-xs text-white/60 truncate" dir="ltr">{accountEmail || ''}</div>
+                                            </div>
+                                            <button type="button" role="menuitem" className="w-full text-start samir-card rounded-xl px-3 py-2 text-white mb-2" onClick={() => { setUserMenuOpen(false); setMode('account'); }}>👤 {lang === 'ar' ? 'الملف الشخصي' : 'Profile'}</button>
+                                            <button type="button" role="menuitem" className="w-full text-start samir-btn-ghost rounded-xl px-3 py-2 font-semibold" onClick={() => { setUserMenuOpen(false); handleLogout(); }}>{t('sign_out')}</button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
                         <button type="button" aria-label="Menu" onClick={() => setNavDropdownOpen(!navDropdownOpen)} className="samir-icon-btn">☰</button>
                     </div>
                 </div>
