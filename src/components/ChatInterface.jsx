@@ -25,6 +25,7 @@ const ChatInterface = ({
     const [isDragging, setIsDragging] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
     const fileInputRef = useRef(null);
+    const photoInputRef = useRef(null);
     
     useEffect(() => {
         if (!chatContainerRef?.current) return;
@@ -97,7 +98,15 @@ const ChatInterface = ({
                             ref={fileInputRef}
                             type="file"
                             className="hidden"
-                            accept=".pdf,.txt,.md,.csv,.markdown,.png,.jpg,.jpeg,.gif"
+                            accept=".pdf,application/pdf,.txt,text/plain,.md,.markdown,text/markdown,.csv,text/csv"
+                            onChange={handleChatFileUpload}
+                            disabled={isLoading}
+                        />
+                        <input
+                            ref={photoInputRef}
+                            type="file"
+                            className="hidden"
+                            accept="image/*"
                             onChange={handleChatFileUpload}
                             disabled={isLoading}
                         />
@@ -108,7 +117,10 @@ const ChatInterface = ({
                                 </svg>
                             </div>
                             <p className="text-sm text-sky-200/90 group-hover:text-white mb-1 transition-colors">Drag & drop or click to upload</p>
-                            <p className="text-xs text-sky-300/70 group-hover:text-white/80 transition-colors">PDF, TXT, MD, Images</p>
+                            <p className="text-xs text-sky-300/70 group-hover:text-white/80 transition-colors">PDF, TXT, MD</p>
+                        </button>
+                        <button type="button" onClick={() => photoInputRef.current?.click()} disabled={isLoading} className="mt-4 w-full rounded-xl border border-sky-400/30 py-3 text-sm text-sky-200 hover:text-white">
+                            📷 Photo or scan of a page &nbsp;|&nbsp; صورة أو سكان
                         </button>
                     </div>
                 )}

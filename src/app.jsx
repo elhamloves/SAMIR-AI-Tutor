@@ -366,6 +366,39 @@ const ProfileEditorModal = ({
 
 // --- Authentication Screen Component (Supabase) ---
 
+
+// --- Locked PDFs: pdf.js stops with "No password given" when a PDF needs a password to open. ---
+// We ask the user for it (3 tries) and reuse it for every step. Scanned (image-only) PDFs are a different case: they open fine and go to OCR.
+let PDF_PASSWORD = '';
+async function ensurePdfPassword(pdfjsLib, arrayBuffer, lang) {
+    PDF_PASSWORD = '';
+    for (let attempt = 0; attempt < 4; attempt++) {
+        let task;
+        try {
+            task = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
+            const doc = await task.promise;
+            try { doc.destroy(); } catch (e) { /* ignore */ }
+            return;
+        } catch (e) {
+            const isPwd = e && (e.name === 'PasswordException' || /password/i.test(e.message || ''));
+            if (!isPwd) throw e;
+            if (attempt === 3) break;
+            const wrong = e.code === 2 || attempt > 0;
+            const msg = lang === 'ar'
+                ? (wrong ? 'كلمة السر غلط. اكتبيها تاني:' : 'الملف ده عليه كلمة سر. اكتبي كلمة السر عشان أفتحه:')
+                : (wrong ? 'Wrong password. Try again:' : 'This PDF is locked with a password. Enter it to open the file:');
+            const entered = typeof window !== 'undefined' ? window.prompt(msg) : null;
+            if (entered === null || entered === '') break;
+            PDF_PASSWORD = entered;
+        }
+    }
+    const err = new Error(lang === 'ar'
+        ? 'الملف ده محمي بكلمة سر ومقدرتش أفتحه. اكتبي كلمة السر الصح، أو احفظي نسخة من الملف من غير كلمة سر وارفعيها.'
+        : 'This PDF is protected by a password and could not be opened. Enter the right password, or save a copy without a password and upload that.');
+    err.name = 'PdfLockedError';
+    throw err;
+}
+
 const AuthScreen = ({ setIsAuthReady, setLoading, setUserId }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -528,6 +561,9 @@ const App = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+    // Upload/reading progress shown as a visible card: { name, label, pct }
+    const [upl, setUpl] = useState(null);
+    const setUp = (labelEn, labelAr, pct) => setUpl((prev) => ({ name: prev?.name || '', label: { en: labelEn, ar: labelAr }, pct: Math.max(0, Math.min(100, Math.round(pct))) }));
     
     // --- WebLLM State ---
     const [webllmReady, setWebllmReady] = useState(false);
@@ -1446,8 +1482,9 @@ const App = () => {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
             }
             
+            await ensurePdfPassword(pdfjsLib, arrayBuffer, lang);
             // Load PDF to check if it's image-only
-            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, verbosity: 0 });
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
             const pdf = await loadingTask.promise;
             const totalPages = Math.min(pdf.numPages, 50);
             
@@ -1486,6 +1523,7 @@ const App = () => {
                 
                 for (let i = 1; i <= totalPages; i++) {
                     try {
+                        setUp(`Reading scanned page ${i} of ${totalPages} (OCR)`, `قراءة الصفحة ${i} من ${totalPages} (OCR)`, 10 + 85 * (i - 1) / totalPages);
                         const page = await pdf.getPage(i);
                         const viewport = page.getViewport({ scale: 3.0 }); // High quality for OCR
                         const canvas = document.createElement('canvas');
@@ -1499,7 +1537,11 @@ const App = () => {
                         if (blob) {
                             try {
                                 const { data: { text: ocrText } } = await Tesseract.recognize(blob, 'eng+ara', {
-                                    logger: () => {}
+                                    logger: (m) => {
+                                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                                            setUp(`Reading scanned page ${i} of ${totalPages} (OCR) ${Math.round(m.progress * 100)}%`, `قراءة الصفحة ${i} من ${totalPages} (OCR) ${Math.round(m.progress * 100)}%`, 10 + 85 * ((i - 1) + m.progress) / totalPages);
+                                        }
+                                    }
                                 });
                                 
                                 if (ocrText && ocrText.trim().length > 0) {
@@ -1636,7 +1678,7 @@ ${ocrFullText}`;
                         const metadataWorkerUrl = URL.createObjectURL(metadataWorkerBlob);
                         pdfjsLib.GlobalWorkerOptions.workerSrc = metadataWorkerUrl;
                         
-                        const metadataLoadingTask = pdfjsLib.getDocument({ data: arrayBuffer, verbosity: 0 });
+                        const metadataLoadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
                         const metadataPdf = await metadataLoadingTask.promise;
                         const pdfMetadata = await metadataPdf.getMetadata();
                     
@@ -1699,7 +1741,7 @@ ${ocrFullText}`;
                     textPdfjsLib.GlobalWorkerOptions.workerSrc = textWorkerUrl;
                 }
                 
-                const textLoadingTask = textPdfjsLib.getDocument({ data: arrayBuffer, verbosity: 0 });
+                const textLoadingTask = textPdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
                 textPdf = await textLoadingTask.promise;
             } else {
                 // Reuse the PDF we already loaded
@@ -1854,6 +1896,7 @@ ${ocrFullText}`;
                         // - Publisher names in logos
                         // - Text in headers/footers
                         // - Any text missed by native extraction
+                        setUp('Checking the first page (OCR)', 'فحص الصفحة الأولى (OCR)', 70);
                         const viewportOCR = page.getViewport({ scale: 2.5 }); // Higher scale for better OCR quality
                         const canvas = document.createElement('canvas');
                         const context = canvas.getContext('2d');
@@ -2026,7 +2069,7 @@ ${ocrFullText}`;
                     pdfjsLib2.GlobalWorkerOptions.workerSrc = workerUrl2;
                 }
                 
-                const loadingTask2 = pdfjsLib2.getDocument({ data: arrayBuffer, verbosity: 0 });
+                const loadingTask2 = pdfjsLib2.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
                 const pdf2 = await loadingTask2.promise;
                 
                 let ocrFullText = '';
@@ -2290,7 +2333,7 @@ ${fullTextFromPDF}
                     pdfjsLib3.GlobalWorkerOptions.workerSrc = workerUrl3;
                 }
                 
-                const loadingTask3 = pdfjsLib3.getDocument({ data: arrayBuffer, verbosity: 0 });
+                const loadingTask3 = pdfjsLib3.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
                 const pdf3 = await loadingTask3.promise;
                 const totalPages = Math.min(pdf3.numPages, 50); // Limit to 50 pages for performance
                 
@@ -2350,6 +2393,7 @@ ${fullTextFromPDF}
         } catch (error) {
             // Better error handling
             const errorMsg = error?.message || error?.toString() || 'Unknown error occurred';
+            if (error && (error.name === 'PdfLockedError' || error.name === 'PasswordException')) throw error;
             const detailedError = `PDF processing failed: ${errorMsg}`;
             console.error('PDF extraction error:', error);
             throw new Error(detailedError);
@@ -2932,11 +2976,12 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
             // REMOVED PDF SUPPORT - Too many worker errors
             // Users should convert PDFs to CSV/MD/TXT first
             
-            if (file.type === 'application/pdf') {
+            if (file.type === 'application/pdf' || fileName.endsWith('.pdf')) {
                 // PDF Processing - Use Python backend (PyMuPDF + pytesseract)
                 try {
                     setError('');
                     setSuccessMessage('Processing PDF with backend... Extracting text, metadata, and performing OCR (this may take a minute for large files).');
+                    setUp('Opening the PDF', 'فتح ملف الـPDF', 8);
                     
                     // Check if backend is available
                     const backendAvailable = await checkBackendHealth();
@@ -3097,6 +3142,11 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                         }
                     }
                 } catch (pdfError) {
+                    if (pdfError && (pdfError.name === 'PdfLockedError' || pdfError.name === 'PasswordException')) {
+                        setError(pdfError.name === 'PdfLockedError' ? pdfError.message : (lang === 'ar' ? 'الملف ده محمي بكلمة سر.' : 'This PDF is protected by a password.'));
+                        setLoading(false);
+                        return;
+                    }
                     console.error('❌ PDF processing error:', pdfError);
                     const errorMsg = pdfError?.message || pdfError?.toString() || 'Unknown error occurred';
                     
@@ -3142,7 +3192,7 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                             pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
                         }
                         
-                        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, verbosity: 0 });
+                        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
                         const pdf = await loadingTask.promise;
                         const maxPages = Math.min(pdf.numPages, 30);
                         
@@ -3233,8 +3283,8 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                 try {
                     const { data: { text: ocrText } } = await Tesseract.recognize(file, 'eng', {
                         logger: (m) => {
-                            if (m.status === 'recognizing text') {
-                                // Optional: show progress
+                            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                                setUp(`Reading the image (OCR) ${Math.round(m.progress * 100)}%`, `قراءة الصورة (OCR) ${Math.round(m.progress * 100)}%`, 20 + 75 * m.progress);
                             }
                         }
                     });
@@ -4501,7 +4551,8 @@ ${documentText}
     const handleChatFileUpload = useCallback(async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
-        
+        // Show progress right away, before any heavy work starts
+        setUpl({ name: file.name, label: { en: 'File received, preparing...', ar: 'اتسلّم الملف، بجهّزه...' }, pct: 3 });
         try {
             // Create a synthetic event object for uploadFile
             const syntheticEvent = { target: { files: [file] } };
@@ -4516,6 +4567,10 @@ ${documentText}
                 setError(`Failed to upload file: ${errorMessage}. Please try again.`);
             }
             setLoading(false);
+        } finally {
+            setUp('Done', 'تم', 100);
+            setTimeout(() => setUpl(null), 700);
+            try { if (event.target) event.target.value = ''; } catch (e) { /* ignore */ }
         }
     }, [uploadFile, setError, setLoading]);
     
@@ -5416,6 +5471,20 @@ ${documentText}
         <div className="min-h-screen flex flex-col bg-[#071a24] text-white font-['Cairo',sans-serif] selection:bg-purple-500/30 relative overflow-x-hidden" style={{ flexDirection: 'column' }}>
             {/* --- Global Status Messages --- */}
             
+            {upl && (
+                <div className="fixed bottom-24 inset-x-3 z-[60] mx-auto max-w-md rounded-2xl border border-amber-300/50 bg-[#0b2533] p-4 shadow-2xl" role="status" aria-live="polite" dir={isRTL ? 'rtl' : 'ltr'}>
+                    <div className="flex items-center justify-between gap-3 text-sm text-white">
+                        <span className="font-bold truncate">{upl.name || (lang === 'ar' ? 'الملف' : 'File')}</span>
+                        <span className="text-amber-300 font-bold">{upl.pct}%</span>
+                    </div>
+                    <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full rounded-full bg-amber-300 transition-all duration-300" style={{ width: `${upl.pct}%` }} />
+                    </div>
+                    <p className="mt-2 text-sm text-white/85">{upl.label?.[lang] || upl.label?.en}</p>
+                    {upl.pct < 100 && <p className="mt-1 text-xs text-white/55">{lang === 'ar' ? 'لا تقفلي الصفحة. الملفات الطويلة ممكن تاخد دقايق.' : 'Please keep this page open. Long files can take a few minutes.'}</p>}
+                </div>
+            )}
+
             {successMessage && (
                 <div className="fixed top-16 left-1/2 transform -translate-x-1/2 max-w-[90vw] text-sm bg-green-100 border border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-xl transition duration-500 z-50">
                     <strong className="font-bold">Success!</strong>

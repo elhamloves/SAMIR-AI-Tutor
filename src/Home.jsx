@@ -6,7 +6,7 @@ const COPY = {
     hello: 'Hello', tag: 'Your personal tutor',
     title: 'Study smarter with Samir',
     sub: 'Upload your file, ask anything, and get clear answers taken only from your own material.',
-    upload: 'Upload a file (PDF)', ask: 'Ask Samir', coins: 'Samir coins',
+    upload: 'Upload a file (PDF, TXT, MD)', photo: 'Photo or scan of a page', ask: 'Ask Samir', coins: 'Samir coins',
     features: 'What Samir can do',
     f: [
       ['tutor', '📖', 'Tutor', 'Clear explanations from your lesson'],
@@ -22,7 +22,7 @@ const COPY = {
     hello: 'أهلاً', tag: 'معلمك الخصوصي',
     title: 'ذاكر بذكاء مع سمير',
     sub: 'ارفع ملفك واسأل عن أي حاجة، وهتاخد إجابات واضحة من مادتك إنت بس.',
-    upload: 'ارفع ملف (PDF)', ask: 'اسأل سمير', coins: 'عملات سمير',
+    upload: 'ارفع ملف (PDF, TXT, MD)', photo: 'صورة أو سكان لصفحة', ask: 'اسأل سمير', coins: 'عملات سمير',
     features: 'سمير يقدر يعمل إيه',
     f: [
       ['tutor', '📖', 'المعلم', 'شرح واضح من درسك'],
@@ -39,6 +39,7 @@ const COPY = {
 export default function Home({ lang, setMode, coins, name, onFile }) {
   const c = COPY[lang] || COPY.en;
   const fileRef = React.useRef(null);
+  const photoRef = React.useRef(null);
   return (
     <div className="samir-home w-full max-w-xl mx-auto pb-4">
       <section className="samir-hero relative overflow-hidden rounded-3xl">
@@ -57,7 +58,11 @@ export default function Home({ lang, setMode, coins, name, onFile }) {
         <button type="button" onClick={() => fileRef.current && fileRef.current.click()} className="samir-btn-gold rounded-2xl py-3.5 font-bold text-sm">📄 {c.upload}</button>
         <button type="button" onClick={() => setMode('tutor')} className="samir-btn-ghost rounded-2xl py-3.5 font-bold text-sm">💬 {c.ask}</button>
       </div>
-      <input ref={fileRef} type="file" accept="application/pdf,image/*,.txt" className="hidden"
+      <button type="button" onClick={() => photoRef.current && photoRef.current.click()} className="samir-btn-ghost rounded-2xl py-3 font-bold text-sm w-full mt-3">📷 {c.photo}</button>
+      {/* Documents only (no image/* here) so Android opens the Files picker, not just Camera/Photos */}
+      <input ref={fileRef} type="file" accept=".pdf,application/pdf,.txt,text/plain,.md,.markdown,text/markdown,.csv,text/csv" className="hidden"
+        onChange={(e) => { onFile && onFile(e); setMode('tutor'); }} />
+      <input ref={photoRef} type="file" accept="image/*" className="hidden"
         onChange={(e) => { onFile && onFile(e); setMode('tutor'); }} />
 
       <div className="mt-4"><GoalCard lang={lang} /></div>
