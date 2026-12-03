@@ -3954,8 +3954,16 @@ But:
                 userMessage = `❌ Model not found: ${HF_MODEL}\n\n💡 Solution:\n1. Check if the model name is correct\n2. Make sure you've accepted the license at https://huggingface.co/${HF_MODEL}\n3. Use a different model or check your API key`;
             } else if (errorMessage.includes('timeout')) {
                 userMessage = `❌ Request timed out. The API is slow or unavailable.\n\n💡 Solution: Try again in a few moments or check your internet connection.`;
+            } else if (/401|Unauthorized|sign in/i.test(errorMessage)) {
+                userMessage = '❌ You are not signed in, so the AI tutor cannot answer. Please sign in and try again. | لازم تسجلي دخول عشان سمير يرد. سجلي دخول وجربي تاني.';
+            } else if (/413|too large|too long|context/i.test(errorMessage)) {
+                userMessage = '❌ The book is too big to send in one question. Ask about a smaller part (a lesson or page numbers). | الكتاب كبير على سؤال واحد. اسألي عن جزء أصغر (درس أو أرقام صفحات).';
+            } else if (/429|Rate limit|limit reached|busy|503/i.test(errorMessage)) {
+                userMessage = '❌ The AI tutor is busy or the daily limit was reached. Please try again in a minute. | سمير مشغول أو خلص الحد اليومي. جربي بعد دقيقة.';
+            } else if (/Failed to fetch|NetworkError|Load failed/i.test(errorMessage)) {
+                userMessage = '❌ Could not reach the server. Check your internet connection and try again. | مقدرتش أوصل للسيرفر. اتأكدي من النت وجربي تاني.';
             } else {
-                userMessage = '❌ Something went wrong. Check your internet connection and try again.';
+                userMessage = '❌ Something went wrong. Try again. | حصلت مشكلة. جربي تاني. (' + String(errorMessage).slice(0, 80) + ')';
             }
             
             setError(userMessage);
