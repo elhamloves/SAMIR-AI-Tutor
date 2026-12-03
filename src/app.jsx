@@ -104,7 +104,8 @@ const translations = {
             error_file_processing: "Error processing file: {error}",
             error_unsupported_file: "Unsupported file type. Please upload a PDF or text file.",
             error_empty_file: "The uploaded file appears to be empty.",
-            error_file_too_large: "File is too large. Maximum file size is 60 MB. Please use a smaller file or compress your PDF.",
+            error_file_too_large: "File is too large. Maximum file size is 100 MB, and files over 60 MB need the fast PDF server. | الملف كبير. الحد الأقصى ١٠٠ ميجا.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
             file_processed_success: "File '{fileName}' processed successfully!",
             file_loaded_message: "File '{fileName}' ({fileSize} KB) has been loaded. You can now ask questions about it.",
             mode_label: "Mode",
@@ -160,7 +161,8 @@ const translations = {
             error_file_processing: "خطأ في معالجة الملف: {error}",
             error_unsupported_file: "نوع الملف غير مدعوم. يرجى تحميل ملف PDF أو ملف نصي.",
             error_empty_file: "يبدو أن الملف المرفوع فارغ.",
-            error_file_too_large: "الملف كبير جداً. الحد الأقصى لحجم الملف هو 60 ميجابايت. يرجى استخدام ملف أصغر أو ضغط ملف PDF الخاص بك.",
+            error_file_too_large: "الملف كبير جداً. الحد الأقصى لحجم الملف هو 100 ميجابايت.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
             file_processed_success: "تم معالجة الملف '{fileName}' بنجاح!",
             file_loaded_message: "تم تحميل الملف '{fileName}' ({fileSize} KB). يمكنك الآن طرح الأسئلة حوله.",
             mode_label: "الوضع",
@@ -216,7 +218,8 @@ const translations = {
             error_file_processing: "Error al procesar el archivo: {error}",
             error_unsupported_file: "Tipo de archivo no compatible. Por favor, sube un archivo PDF o de texto.",
             error_empty_file: "El archivo subido parece estar vacío.",
-            error_file_too_large: "El archivo es demasiado grande. El tamaño máximo del archivo es de 60 MB. Por favor, usa un archivo más pequeño o comprime tu PDF.",
+            error_file_too_large: "El archivo es demasiado grande. El tamaño máximo es de 100 MB.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
             file_processed_success: "¡Archivo '{fileName}' procesado con éxito!",
             file_loaded_message: "El archivo '{fileName}' ({fileSize} KB) ha sido cargado. Ahora puedes hacer preguntas sobre él.",
             mode_label: "Modo",
@@ -2976,11 +2979,21 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
         const file = event.target.files[0];
         if (!file) return;
 
-        // File size validation (60 MB limit for better performance)
-        const MAX_FILE_SIZE = 60 * 1024 * 1024; // 60 MB in bytes
+        // File size validation: up to 100 MB when the fast PDF server does the work (the browser only streams the file to it);
+        // over 60 MB is refused for in-browser reading because it keeps several copies of the file in memory.
+        const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
+        const MAX_BROWSER_SIZE = 60 * 1024 * 1024; // 60 MB
         if (file.size > MAX_FILE_SIZE) {
             setError(t('error_file_too_large'));
             return;
+        }
+        if (file.size > MAX_BROWSER_SIZE) {
+            const isPdfFile = file.type === 'application/pdf' || (file.name || '').toLowerCase().endsWith('.pdf');
+            const serverOk = isPdfFile ? await checkBackendHealth() : false;
+            if (!serverOk) {
+                setError(t('error_file_needs_server'));
+                return;
+            }
         }
 
         setLoading(true);
