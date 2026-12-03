@@ -15,7 +15,8 @@ import Refund from './Refund.jsx';
 import Account from './Account.jsx';
 import Exam from './Exam.jsx';
 import { pagesFor, bottomTabsFor } from './accountTypes.js';
-import { processPDFWithBackend, checkBackendHealth } from './lib/pdfBackendService';
+import { processPDFWithBackend, checkBackendHealth, getBackendUrl, hasCustomBackendUrl } from './lib/pdfBackendService';
+import { ocrBlob, ocrWorkerCount, cacheGet, cacheSet } from './lib/ocrPool';
 import { storePDFMetadata, getPDFMetadata } from './lib/pdfMetadataService';
 import LoadingState from './components/LoadingState';
 import StatCard from './components/StatCard';
@@ -397,6 +398,25 @@ async function ensurePdfPassword(pdfjsLib, arrayBuffer, lang) {
         : 'This PDF is protected by a password and could not be opened. Enter the right password, or save a copy without a password and upload that.');
     err.name = 'PdfLockedError';
     throw err;
+}
+
+// Big books: ask which pages to read (default first 50). Stored for the OCR / text steps.
+let PDF_RANGE = { from: 1, to: 50 };
+function askPdfRange(total, lang) {
+    PDF_RANGE = { from: 1, to: Math.min(total, 50) };
+    if (total <= 50 || typeof window === 'undefined') { PDF_RANGE.to = total; return PDF_RANGE; }
+    const msg = lang === 'ar'
+        ? `الملف ده ${total} صفحة. اكتبي الصفحات اللي عايزة أقراها (مثلا 1-50 أو 120-200) أو اكتبي "الكل". القراءة بتاخد وقت على الموبايل.`
+        : `This file has ${total} pages. Which pages should I read (for example 1-50 or 120-200)? Type "all" for everything. Reading takes time on a phone.`;
+    const v = (window.prompt(msg, `1-${Math.min(total, 50)}`) || '').trim().toLowerCase();
+    if (v === 'all' || v === 'الكل') { PDF_RANGE = { from: 1, to: total }; return PDF_RANGE; }
+    const m = v.match(/^(\d+)\s*[-–]\s*(\d+)$/) || v.match(/^(\d+)$/);
+    if (m) {
+        const a = Math.max(1, Math.min(total, parseInt(m[1], 10)));
+        const b = Math.max(a, Math.min(total, parseInt(m[2] || m[1], 10)));
+        PDF_RANGE = { from: a, to: b };
+    }
+    return PDF_RANGE;
 }
 
 const AuthScreen = ({ setIsAuthReady, setLoading, setUserId }) => {
@@ -1486,7 +1506,8 @@ const App = () => {
             // Load PDF to check if it's image-only
             const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: PDF_PASSWORD || undefined, verbosity: 0 });
             const pdf = await loadingTask.promise;
-            const totalPages = Math.min(pdf.numPages, 50);
+            const totalPages = pdf.numPages;
+            const rangeSel = askPdfRange(pdf.numPages, lang);
             
             // Quick check: Try to extract text from first 3 pages
             let hasTextLayer = false;
@@ -1521,68 +1542,66 @@ const App = () => {
                 const lessonPages = []; // Store lesson page numbers
                 const pageStructure = []; // Store page structure info
                 
-                for (let i = 1; i <= totalPages; i++) {
-                    try {
-                        setUp(`Reading scanned page ${i} of ${totalPages} (OCR)`, `قراءة الصفحة ${i} من ${totalPages} (OCR)`, 10 + 85 * (i - 1) / totalPages);
+                const fileKey = `${file.name}|${file.size}`;
+                const pageTexts = {};
+                const queue = [];
+                for (let i = rangeSel.from; i <= rangeSel.to; i++) queue.push(i);
+                const rangeCount = queue.length;
+                let doneCount = 0;
+                let fromCache = 0;
+                const report = () => setUp(
+                    `Reading scanned pages: ${doneCount} of ${rangeCount} done (OCR)`,
+                    `قراءة الصفحات الممسوحة: ${doneCount} من ${rangeCount} خلصت (OCR)`,
+                    10 + 85 * doneCount / rangeCount);
+                report();
+                const runPage = async (i) => {
+                    const ck = `${fileKey}|${i}`;
+                    let t = await cacheGet(ck);
+                    if (typeof t === 'string') { fromCache++; }
+                    else {
                         const page = await pdf.getPage(i);
-                        const viewport = page.getViewport({ scale: 3.0 }); // High quality for OCR
+                        const viewport = page.getViewport({ scale: 2.0 }); // ~150 dpi: faster than 3.0, still good for OCR
                         const canvas = document.createElement('canvas');
                         const context = canvas.getContext('2d');
                         canvas.height = viewport.height;
                         canvas.width = viewport.width;
-                        
                         await page.render({ canvasContext: context, viewport: viewport }).promise;
                         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                        
-                        if (blob) {
-                            try {
-                                const { data: { text: ocrText } } = await Tesseract.recognize(blob, 'eng+ara', {
-                                    logger: (m) => {
-                                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-                                            setUp(`Reading scanned page ${i} of ${totalPages} (OCR) ${Math.round(m.progress * 100)}%`, `قراءة الصفحة ${i} من ${totalPages} (OCR) ${Math.round(m.progress * 100)}%`, 10 + 85 * ((i - 1) + m.progress) / totalPages);
-                                        }
-                                    }
-                                });
-                                
-                                if (ocrText && ocrText.trim().length > 0) {
-                                    ocrFullText += `--- Page ${i} (OCR) ---\n${ocrText.trim()}\n\n`;
-                                    
-                                    // Detect lesson markers on this page
-                                    const lessonPatterns = [
-                                        /الدرس\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|\d+)/i,
-                                        /الوحدة\s*(?:الأولى|الثانية|الثالثة|الرابعة|الخامسة|\d+)/i,
-                                        /Unit\s+\d+/i,
-                                        /Chapter\s+\d+/i,
-                                        /Lesson\s+\d+/i
-                                    ];
-                                    
-                                    for (const pattern of lessonPatterns) {
-                                        if (pattern.test(ocrText)) {
-                                            const match = ocrText.match(pattern);
-                                            lessonPages.push({ page: i, marker: match[0], text: ocrText.substring(0, 200) });
-                                            console.log(`📌 Found lesson marker on page ${i}:`, match[0]);
-                                            break;
-                                        }
-                                    }
-                                    
-                                    // Store page structure
-                                    pageStructure.push({
-                                        page: i,
-                                        hasText: true,
-                                        textLength: ocrText.length,
-                                        preview: ocrText.substring(0, 100)
-                                    });
-                                }
-                            } catch (ocrError) {
-                                console.warn(`OCR failed for page ${i}:`, ocrError);
+                        canvas.width = 0; canvas.height = 0;
+                        page.cleanup();
+                        t = blob ? await ocrBlob(blob, 'eng+ara') : '';
+                        await cacheSet(ck, t || '');
+                    }
+                    pageTexts[i] = t || '';
+                    doneCount++;
+                    report();
+                };
+                await Promise.all(Array.from({ length: ocrWorkerCount() }, async () => {
+                    while (queue.length) {
+                        const i = queue.shift();
+                        try { await runPage(i); } catch (pageError) { console.warn(`Page ${i} OCR failed:`, pageError); doneCount++; report(); }
+                    }
+                }));
+                if (fromCache > 0) console.log(`Resumed ${fromCache} pages from the saved cache`);
+                const lessonPatterns = [
+                    /الدرس\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|\d+)/i,
+                    /الوحدة\s*(?:الأولى|الثانية|الثالثة|الرابعة|الخامسة|\d+)/i,
+                    /Unit\s+\d+/i,
+                    /Chapter\s+\d+/i,
+                    /Lesson\s+\d+/i
+                ];
+                for (let i = rangeSel.from; i <= rangeSel.to; i++) {
+                    const ocrText = pageTexts[i];
+                    if (ocrText && ocrText.trim().length > 0) {
+                        ocrFullText += `--- Page ${i} (OCR) ---\n${ocrText.trim()}\n\n`;
+                        for (const pattern of lessonPatterns) {
+                            if (pattern.test(ocrText)) {
+                                const match = ocrText.match(pattern);
+                                lessonPages.push({ page: i, marker: match[0], text: ocrText.substring(0, 200) });
+                                break;
                             }
                         }
-                        
-                        canvas.width = 0;
-                        canvas.height = 0;
-                        page.cleanup();
-                    } catch (pageError) {
-                        console.warn(`Page ${i} OCR failed:`, pageError);
+                        pageStructure.push({ page: i, hasText: true, textLength: ocrText.length, preview: ocrText.substring(0, 100) });
                     }
                 }
                 
@@ -1748,7 +1767,7 @@ ${ocrFullText}`;
                 textPdf = pdf;
             }
             
-            const maxPages = Math.min(textPdf.numPages, 30);
+            const maxPages = Math.min(textPdf.numPages, Math.max(30, PDF_RANGE.to));
             
             let page1Text = '';
             let restOfDocumentText = '';
@@ -2987,6 +3006,9 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                     const backendAvailable = await checkBackendHealth();
                     if (!backendAvailable) {
                         console.warn('Backend not available, falling back to client-side processing');
+                        if (hasCustomBackendUrl()) {
+                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | مقدرتش أوصل للسيرفر السريع بتاعك. تأكدي إنه شغال والرابط شغال. هقرا من المتصفح وده أبطأ.`);
+                        }
                         // Fallback to client-side processing
                         // FOLLOWING USER'S PATTERN: extractPDFText() → if empty → performOCR()
                         text = await extractTextFromPDF(file);

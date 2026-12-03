@@ -3,7 +3,37 @@
  * Communicates with Python backend for PDF processing
  */
 
-const PDF_BACKEND_URL = import.meta.env.VITE_PDF_BACKEND_URL || 'http://localhost:5001';
+const STORE_KEY = 'samir_pdf_backend_url';
+const DEFAULT_URL = import.meta.env.VITE_PDF_BACKEND_URL || '';
+
+// The fast PDF server (Python, PyMuPDF + pytesseract). Set from the app (saved in this browser),
+// or with VITE_PDF_BACKEND_URL at build time. On a computer running the app locally, localhost:5001 is tried.
+export function getBackendUrl() {
+    let u = '';
+    try { u = (localStorage.getItem(STORE_KEY) || '').trim(); } catch (e) { /* ignore */ }
+    if (!u) u = DEFAULT_URL;
+    if (!u && typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) u = 'http://localhost:5001';
+    return u.replace(/\/+$/, '');
+}
+export function hasCustomBackendUrl() {
+    try { return !!(localStorage.getItem(STORE_KEY) || '').trim(); } catch (e) { return false; }
+}
+export function setBackendUrl(u) {
+    try { if (u) localStorage.setItem(STORE_KEY, u.trim()); else localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+}
+export function configureBackendUrl(lang) {
+    const cur = getBackendUrl();
+    const msg = lang === 'ar'
+        ? 'عنوان السيرفر السريع (مثلا https://xxxx.trycloudflare.com). سيبيه فاضي لو مش عايزة تستخدميه:'
+        : 'Fast PDF server address (for example https://xxxx.trycloudflare.com). Leave empty to turn it off:';
+    const v = window.prompt(msg, cur);
+    if (v === null) return null;
+    const t = v.trim();
+    if (t && !/^https?:\/\//i.test(t)) { window.alert(lang === 'ar' ? 'العنوان لازم يبدأ بـ http:// أو https://' : 'The address must start with http:// or https://'); return null; }
+    setBackendUrl(t);
+    return t;
+}
+const PDF_BACKEND_URL_GETTER = getBackendUrl;
 
 /**
  * Process PDF using Python backend
@@ -18,7 +48,7 @@ export async function processPDFWithBackend(file) {
 
         console.log(`📤 Sending PDF to backend: ${file.name} (${file.size} bytes)`);
 
-        const response = await fetch(`${PDF_BACKEND_URL}/process-pdf`, {
+        const response = await fetch(`${PDF_BACKEND_URL_GETTER()}/process-pdf`, {
             method: 'POST',
             body: formData
         });
@@ -54,8 +84,9 @@ export async function processPDFWithBackend(file) {
  * @returns {Promise<boolean>}
  */
 export async function checkBackendHealth() {
+    if (!getBackendUrl()) return false;
     try {
-        const response = await fetch(`${PDF_BACKEND_URL}/health`, {
+        const response = await fetch(`${PDF_BACKEND_URL_GETTER()}/health`, {
             method: 'GET',
             signal: AbortSignal.timeout(3000) // 3 second timeout
         });

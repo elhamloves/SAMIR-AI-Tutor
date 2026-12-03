@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { configureBackendUrl, getBackendUrl } from '../lib/pdfBackendService';
 
 function isArabic(text) {
     if (!text || typeof text !== 'string') return false;
@@ -26,6 +27,7 @@ const ChatInterface = ({
     const [isInputFocused, setIsInputFocused] = useState(false);
     const fileInputRef = useRef(null);
     const photoInputRef = useRef(null);
+    const [backendTick, setBackendTick] = useState(0);
     
     useEffect(() => {
         if (!chatContainerRef?.current) return;
@@ -121,6 +123,9 @@ const ChatInterface = ({
                         </button>
                         <button type="button" onClick={() => photoInputRef.current?.click()} disabled={isLoading} className="mt-4 w-full rounded-xl border border-sky-400/30 py-3 text-sm text-sky-200 hover:text-white">
                             📷 Photo or scan of a page &nbsp;|&nbsp; صورة أو سكان
+                        </button>
+                        <button type="button" onClick={() => { configureBackendUrl('ar'); setBackendTick(t => t + 1); }} className="mt-3 w-full text-center text-xs text-sky-300/70 hover:text-white underline">
+                            ⚙ Fast PDF server (optional) &nbsp;|&nbsp; سيرفر PDF سريع (اختياري){backendTick >= 0 && getBackendUrl() ? ` ✓ ${getBackendUrl()}` : ''}
                         </button>
                     </div>
                 )}
