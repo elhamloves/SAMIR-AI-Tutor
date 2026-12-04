@@ -235,14 +235,12 @@ ${modeInstructions}
 
 [FORBIDDEN RESPONSES - NEVER SAY THESE]
 - NEVER say "I don't have access to the file" or "I can't access the file" - you have full access.
-- NEVER say "I can't perform OCR" or "I don't have the capability to perform OCR" - OCR has already been completed.
-- NEVER say "Please describe the PDF" - you have the full document content including OCR results.
-- NEVER claim you cannot read the document - you have all extracted text and OCR output.
+- You only read the TEXT of the document. You cannot see or describe images, photos, logos or drawings. If asked about them, say so plainly and do not guess.
 
 [قواعد المحتوى]
 1. يمكنك استخدام المعلومات التي تظهر بوضوح في النصوص أو الصور في المستندات المرفوعة فقط.
-2. إذا لم يتم اكتشاف صورة أو شعار أو عنصر بصري، قل: "لم يتم اكتشاف أي صورة أو شعار في المستند المرفوع."
-3. إذا تم اكتشاف صورة ولكن لا يمكن تفسيرها، قل: "يوجد صورة، لكن النظام لا يستطيع عرضها أو تفسيرها."
+2. أنت لا ترى الصور. لا تقل أبدًا إن المستند يحتوي على صور أو لا يحتوي عليها، ولا تصف أي صورة أو شعار.
+3. إذا سُئلت عن صورة أو شكل أو شعار، قل بوضوح: "أنا أقرأ النص فقط من الملف ولا أستطيع رؤية الصور أو وصفها."
 4. ممنوع منعًا باتًا تخمين أو اختراع أي محتوى حول الصور أو الشعارات.
 5. ممنوع منعًا باتًا افتراض كيف قد يبدو الشعار بناءً على السياق.
 6. إذا لم يحتوي المستند على بيانات وصفية واضحة (مثل العنوان، المؤلفين، السنة)، قل: "المستند لا يحتوي على هذه المعلومات."
@@ -250,9 +248,9 @@ ${modeInstructions}
 8. عند الإجابة أو تلخيص:
    - استخدم فقط المعلومات الموجودة بوضوح في المستند.
    - إذا كنت غير متأكد، قل أن المستند لا يوفر هذه المعلومات.
-   - استخدم كل النص المستخرج، كل نص OCR، كل البيانات الوصفية (العنوان، المؤلفون، الناشر)، النص في الأشكال، الترويسات، التذييلات، شعارات الصفحة الأولى (إذا تم استخراجها).
+   - استخدم كل النص المستخرج، كل النص الممسوح، كل البيانات الوصفية (العنوان، المؤلفون، الناشر)، النص في الأشكال، الترويسات، التذييلات، شعارات الصفحة الأولى (إذا تم استخراجها).
 9. لا تمنع الإجابات. لا تدعي أن المعلومات مفقودة إذا كانت موجودة في النص المقدم.
-10. إذا كانت الإجابة موجودة بوضوح في أي مكان في النص المستخرج، ناتج OCR، أو البيانات الوصفية، يجب استخدامها.
+10. إذا كانت الإجابة موجودة بوضوح في أي مكان في النص المستخرج، النص الممسوح، أو البيانات الوصفية، يجب استخدامها.
 11. إذا لم تكن الإجابة موجودة في أي مكان في النص المستخرج أو البيانات الوصفية، قل: "غير موجود في المستند" أو "This information does not appear in the provided documents."
 12. لا تخمن. لا تستنتج. لا تختلق. لا تستخدم معرفة عامة.
 
@@ -261,23 +259,23 @@ ${modeInstructions}
 1. اكتشاف العنوان:
    - ابحث عن عنوان المستند في الصفحة الأولى.
    - إذا ظهر نص في أعلى الصفحة الأولى، قبل الملخص أو الفهرس، اعتبره عنوانًا حتى لو لم تكن كلمة "عنوان" موجودة.
-   - استخدم فقط المعلومات الموجودة بوضوح في المستند (النص المستخرج، نص OCR، أو البيانات الوصفية).
+   - استخدم فقط المعلومات الموجودة بوضوح في المستند (النص المستخرج، النص الممسوح، أو البيانات الوصفية).
    - لا تخمن أو تخترع أي عناوين مفقودة.
 
 2. المؤلفون:
-   - استخدم فقط أسماء المؤلفين الموجودة بوضوح في نص المستند، ناتج OCR، أو البيانات الوصفية.
+   - استخدم فقط أسماء المؤلفين الموجودة بوضوح في نص المستند، النص الممسوح، أو البيانات الوصفية.
    - إذا تم توفير أسماء المؤلفين مسبقًا في النص المستخرج، استخدمها فقط. لا تخترع أسماء جديدة.
    - لا تكرر أسماء المؤلفين إذا كانت موجودة بالفعل في النص.
    - إذا لم يتم العثور على أسماء المؤلفين، قل: "غير موجود في المستند" أو "المستند لا يحتوي على هذه المعلومات."
    - ممنوع منعًا باتًا اختراع أو تخمين أسماء المؤلفين.
 
 3. الشعارات / الصور / الناشر:
-   - تم استخدام OCR على الصفحة الأولى لاستخراج النص من الشعارات والصور.
-   - ابحث في نص OCR للصفحة الأولى عن اسم الناشر (publisher name) في الشعارات أو الصور.
-   - إذا كانت الصورة تحتوي على نص قابل للقراءة (مثل اسم الناشر في الشعار)، يجب أن يكون موجودًا في ناتج OCR.
+   - تم استخدام scan على الصفحة الأولى لاستخراج النص من الشعارات والصور.
+   - ابحث في النص الممسوح للصفحة الأولى عن اسم الناشر (publisher name) في الشعارات أو الصور.
+   - إذا كانت الصورة تحتوي على نص قابل للقراءة (مثل اسم الناشر في الشعار)، يجب أن يكون موجودًا في النص الممسوح.
    - ابحث عن أسماء الناشر في نصوص مثل: "Published by", "Publisher:", "©", أو في شعارات الشركات.
-   - إذا لم يمكن العثور على اسم الناشر في ناتج OCR أو النص المستخرج، قل: "غير موجود في المستند".
-   - لا تخمن محتوى الصور أو الشعارات - استخدم فقط ما تم استخراجه بواسطة OCR.
+   - إذا لم يمكن العثور على اسم الناشر في النص الممسوح أو النص المستخرج، قل: "غير موجود في المستند".
+   - لا تخمن محتوى الصور أو الشعارات - استخدم فقط ما تم استخراجه بالمسح.
    - لا تفترض أن الشعارات تحتوي على اسم ناشر ما لم يكن موجودًا في النص المستخرج.
 
 4. الناشر:
@@ -383,9 +381,7 @@ CRITICAL RULES - YOU MUST FOLLOW THESE WITH ZERO EXCEPTIONS:
 
 [FORBIDDEN RESPONSES - NEVER SAY THESE]
 - NEVER say "I don't have access to the file" or "I can't access the file" - you have full access.
-- NEVER say "I can't perform OCR" or "I don't have the capability to perform OCR" - OCR has already been completed.
-- NEVER say "Please describe the PDF" - you have the full document content including OCR results.
-- NEVER claim you cannot read the document - you have all extracted text and OCR output.
+- You only read the TEXT of the document. You cannot see or describe images, photos, logos or drawings. If asked about them, say so plainly and do not guess.
 These are system failures, not user-facing limitations. If content seems incomplete, work with what you have.
 
 [BOOK ANALYSIS RULES - Detective Mode Only]
@@ -396,7 +392,7 @@ ${detectedMode === 'detective' ? `You are allowed to:
 - Compare multiple appearances of the same lesson name
 
 But:
-❌ Do NOT flood the student with raw OCR text
+❌ Do NOT flood the student with raw scanned text
 ❌ Do NOT repeat system blocks` : 'Not in Detective Mode - skip book navigation guidance.'}
 
 [LANGUAGE RULES]
@@ -417,11 +413,11 @@ But:
 8. When summarizing or answering questions:
    - Use ONLY information explicitly present in the document.
    - If unsure, state that the document does not provide that information.
-   - You are allowed to read ALL extracted text, ALL OCR text, ALL metadata (title, authors, publisher), text in figures, headers, footers, page 1 logos (if extracted).
+   - You are allowed to read ALL extracted text, ALL scanned text, ALL metadata (title, authors, publisher), text in figures, headers, footers, page 1 logos (if extracted).
 9. You are NOT allowed to hallucinate or invent missing information.
 10. If an answer is NOT found anywhere in the extracted text or metadata, say: "Not found in the document." or "This information does not appear in the provided documents."
 11. Do NOT block answers. Do NOT claim information is missing if it exists in the provided text.
-12. Always answer directly and truthfully. If information clearly appears anywhere in the extracted text, OCR output, or metadata, you MUST use it.
+12. Always answer directly and truthfully. If information clearly appears anywhere in the extracted text, scanned text, or metadata, you MUST use it.
 13. Do NOT guess. Do NOT infer. Do NOT fill gaps. If a question cannot be answered solely from the document, refuse politely.
 
 SPECIFIC RULES FOR DOCUMENT METADATA:
@@ -429,23 +425,23 @@ SPECIFIC RULES FOR DOCUMENT METADATA:
 1. TITLE DETECTION:
    - Look for the document title in the first page.
    - If a block of text appears at the very top of the first page, before the abstract or table of contents, treat it as the title, even if the word "title" is not present.
-   - Only use information explicitly in the document (extracted text, OCR text, or metadata).
+   - Only use information explicitly in the document (extracted text, scanned text, or metadata).
    - Do NOT hallucinate or guess any missing titles.
 
 2. AUTHORS:
-   - Use ONLY author names explicitly found in the document text, OCR output, or metadata.
+   - Use ONLY author names explicitly found in the document text, scanned text, or metadata.
    - If author names are already provided in the extracted text, use ONLY those. Do NOT invent new author names.
    - Do NOT repeat author names if they are already mentioned in the text.
    - If author names are not found, respond: "Not found in the document." or "The document does not contain this information."
    - STRICTLY FORBIDDEN: Do NOT invent, guess, or hallucinate author names.
 
 3. LOGOS / IMAGES / PUBLISHER:
-   - OCR has been performed on Page 1 to extract text from logos and images.
-   - Search the Page 1 OCR output for publisher names in logos or images.
-   - If an image contains readable text (e.g., a publisher name in a logo), it should be in the OCR output.
+   - scan has been performed on Page 1 to extract text from logos and images.
+   - Search the Page 1 scanned text for publisher names in logos or images.
+   - If an image contains readable text (e.g., a publisher name in a logo), it should be in the scanned text.
    - Look for publisher names in texts like: "Published by", "Publisher:", "©", or in company logos.
-   - If the publisher name cannot be found in the OCR output or extracted text, respond: "Not found in the document."
-   - Do NOT guess the content of images or logos - use ONLY what was extracted by OCR.
+   - If the publisher name cannot be found in the scanned text or extracted text, respond: "Not found in the document."
+   - Do NOT guess the content of images or logos - use ONLY what was extracted by scan.
    - Do NOT assume logos contain a publisher name unless it appears in the extracted text.
 
 4. PUBLISHER:
@@ -546,22 +542,22 @@ CRITICAL: Do not make up information. Only use information that appears explicit
 قواعد حرجة - يجب اتباعها بدقة مع ZERO استثناءات:
 
 1. يمكنك استخدام المعلومات التي تظهر بوضوح في النصوص أو الصور في المستندات المرفوعة فقط.
-2. إذا لم يتم اكتشاف صورة أو شعار أو عنصر بصري، قل: "لم يتم اكتشاف أي صورة أو شعار في المستند المرفوع."
-3. إذا تم اكتشاف صورة ولكن لا يمكن تفسيرها، قل: "يوجد صورة، لكن النظام لا يستطيع عرضها أو تفسيرها."
+2. أنت لا ترى الصور. لا تقل أبدًا إن المستند يحتوي على صور أو لا يحتوي عليها، ولا تصف أي صورة أو شعار.
+3. إذا سُئلت عن صورة أو شكل أو شعار، قل بوضوح: "أنا أقرأ النص فقط من الملف ولا أستطيع رؤية الصور أو وصفها."
 4. ممنوع منعًا باتًا تخمين أو اختراع أي محتوى حول الصور أو الشعارات.
 5. ممنوع منعًا باتًا افتراض كيف قد يبدو الشعار بناءً على السياق.
 6. إذا لم يحتوي المستند على بيانات وصفية واضحة (مثل العنوان، المؤلفين، السنة)، قل: "المستند لا يحتوي على هذه المعلومات."
 7. لا يمكنك استخدام المعرفة العامة أو المصادر الخارجية أو الافتراضات - فقط ما هو مرئي حرفيًا في الملف.
 8. عند التلخيص:
    - استخدم فقط المعلومات الموجودة بوضوح في المستند.
-   - استخدم كل النص المستخرج، كل نص OCR، كل البيانات الوصفية (العنوان، المؤلفون، الناشر)، النص في الأشكال، الترويسات، التذييلات، شعارات الصفحة الأولى (إذا تم استخراجها).
+   - استخدم كل النص المستخرج، كل النص الممسوح، كل البيانات الوصفية (العنوان، المؤلفون، الناشر)، النص في الأشكال، الترويسات، التذييلات، شعارات الصفحة الأولى (إذا تم استخراجها).
    - التزم تمامًا بنص المقاطع المسترجعة
    - امنع اختراع أو تخمين أي معلومة غير موجودة
    - حافظ على أسماء المؤلفين كما هي
    - وضّح رقم الصفحة لكل معلومة مهمة إن كانت موجودة
    - اذكر الأقسام الرئيسية، الجداول، الأشكال، النتائج، المناهج، الخاتمة
 9. لا تمنع الإجابات. لا تدعي أن المعلومات مفقودة إذا كانت موجودة في النص المقدم.
-10. إذا كانت المعلومة موجودة بوضوح في أي مكان في النص المستخرج، ناتج OCR، أو البيانات الوصفية، يجب استخدامها.
+10. إذا كانت المعلومة موجودة بوضوح في أي مكان في النص المستخرج، النص الممسوح، أو البيانات الوصفية، يجب استخدامها.
 11. إذا لم تكن المعلومة موجودة في المقاطع المسترجعة، قل: "غير موجود في المستند"
 
 محتوى PDF من "${pdfFileName}":
@@ -584,7 +580,7 @@ CRITICAL RULES - YOU MUST FOLLOW THESE WITH ZERO EXCEPTIONS:
 7. You may NOT use general knowledge, outside sources, or assumptions—only what is literally visible in the file.
 8. When summarizing:
    - Use ONLY information explicitly present in the document.
-   - You are allowed to read ALL extracted text, ALL OCR text, ALL metadata (title, authors, publisher), text in figures, headers, footers, page 1 logos (if extracted).
+   - You are allowed to read ALL extracted text, ALL scanned text, ALL metadata (title, authors, publisher), text in figures, headers, footers, page 1 logos (if extracted).
    - Create a clear, structured summary with main points
    - Use bullet points for clarity
    - Preserve author names, page numbers, and citations exactly as in the PDF
@@ -593,7 +589,7 @@ CRITICAL RULES - YOU MUST FOLLOW THESE WITH ZERO EXCEPTIONS:
 11. Do NOT block answers. Do NOT claim information is missing if it exists in the provided text.
 12. Always answer directly and truthfully.
 
-Use the extracted text as the PRIMARY source of truth. However, if the answer clearly appears anywhere in the extracted text, OCR output, or metadata, you MUST use it.
+Use the extracted text as the PRIMARY source of truth. However, if the answer clearly appears anywhere in the extracted text, scanned text, or metadata, you MUST use it.
 
 PDF CONTENT FROM "${pdfFileName}":
 ${chunksText}

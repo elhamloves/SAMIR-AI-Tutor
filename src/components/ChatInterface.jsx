@@ -21,7 +21,10 @@ const ChatInterface = ({
     chatInputRef,
     input,
     setInput,
-    chatEndRef
+    chatEndRef,
+    lang = 'en',
+    onBack,
+    onNewChat
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -69,28 +72,32 @@ const ChatInterface = ({
     return (
         <div className="relative w-full mx-auto">
             <div className="flex flex-col h-full w-full mx-auto rounded-2xl overflow-hidden relative z-0 bg-white/[0.03] shadow-2xl" style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.4)' }}>
-            {/* Minimal Header Strip */}
-            <div className={`px-6 py-2 flex-shrink-0 ${detectiveMode 
-                ? 'bg-gradient-to-r from-rose-600/10 via-pink-500/10 to-violet-600/10' 
-                : 'bg-gradient-to-r from-[#7c3aed]/10 via-violet-500/10 to-[#2563eb]/10'} backdrop-blur-sm`}>
+            {/* Chat bar: back and new chat */}
+            <div className="px-3 py-2 flex items-center justify-between gap-2 flex-shrink-0 bg-white/[0.04]">
+                <button type="button" onClick={onBack} className="h-10 px-3 rounded-xl text-sm text-white/90 border border-white/10 flex items-center gap-1" aria-label={lang === 'ar' ? 'رجوع' : 'Back'}>
+                    <span aria-hidden="true">{lang === 'ar' ? '→' : '←'}</span> {lang === 'ar' ? 'رجوع' : 'Back'}
+                </button>
+                <button type="button" onClick={onNewChat} className="h-10 px-3 rounded-xl text-sm font-bold text-white samir-btn-gold flex items-center gap-1" aria-label={lang === 'ar' ? 'محادثة جديدة' : 'New chat'}>
+                    <span aria-hidden="true">＋</span> {lang === 'ar' ? 'محادثة جديدة' : 'New chat'}
+                </button>
             </div>
             
             {/* Chat Messages Area */}
             <div 
                 ref={chatContainerRef}
-                className="flex-1 overflow-y-auto p-6 chat-scroll-area"
+                className="flex-1 overflow-y-auto p-3 md:p-6 chat-scroll-area"
                 style={{ 
                     scrollBehavior: 'smooth',
                     minHeight: 0,
                     overscrollBehavior: 'contain',
-                    maxHeight: 'calc(100vh - 280px)',
+                    maxHeight: 'calc(100dvh - 250px)',
                     background: 'transparent'
                 }}
             >
                 {/* Upload Zone - lighter blue (twilight), white on hover */}
                 {!fileContent && (
                     <div 
-                        className="mb-8 p-12 rounded-2xl transition-all duration-300 border border-dashed border-[#3b82f6]/20 hover:border-[#3b82f6]/40 group"
+                        className="mb-4 p-5 md:p-12 rounded-2xl transition-all duration-300 border border-dashed border-[#3b82f6]/20 hover:border-[#3b82f6]/40 group"
                         style={{ background: isDragging ? 'rgba(30, 58, 138, 0.25)' : 'rgba(30, 58, 138, 0.15)' }}
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
@@ -158,14 +165,14 @@ const ChatInterface = ({
                 )}
                 
                 {/* Chat Bubbles - واسعة مع مساحة تنفس */}
-                <div className="flex flex-col gap-10">
+                <div className="flex flex-col gap-5 md:gap-10">
                     {isChatLoaded && chatHistory.map((msg, index) => (
                         <div 
                             key={index} 
                             className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} w-full`}
                         >
                             <div 
-                                className={`min-w-0 p-6 ${
+                                className={`min-w-0 p-4 md:p-6 ${
                                     msg.role === 'user' 
                                         ? 'max-w-[95%] md:max-w-[90%] rounded-[20px] rounded-tr-none bg-gradient-to-br from-[#6366f1] to-[#a855f7] text-white shadow-[0_10px_30px_-10px_rgba(99,102,241,0.5)]' 
                                         : 'max-w-[90%] md:max-w-[85%] rounded-[20px] rounded-tl-none bg-slate-900/60 backdrop-blur-md border border-white/[0.03] shadow-2xl'

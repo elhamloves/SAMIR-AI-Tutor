@@ -1565,7 +1565,7 @@ const App = () => {
             
             if (isImageOnlyPDF) {
                 console.log('📸 Detected image-only PDF. Running OCR on all pages FIRST...');
-                setSuccessMessage('Detected scanned PDF. Running OCR on all pages (this may take several minutes)...');
+                setSuccessMessage('This file is scanned. Reading all pages (this may take several minutes)...');
                 
                 // Run OCR on ALL pages first
                 let ocrFullText = '';
@@ -1580,8 +1580,8 @@ const App = () => {
                 let doneCount = 0;
                 let fromCache = 0;
                 const report = () => setUp(
-                    `Reading scanned pages: ${doneCount} of ${rangeCount} done (OCR)`,
-                    `قراءة الصفحات الممسوحة: ${doneCount} من ${rangeCount} خلصت (OCR)`,
+                    `Reading scanned pages: ${doneCount} of ${rangeCount} done`,
+                    `قراءة الصفحات الممسوحة: ${doneCount} من ${rangeCount} خلصت`,
                     10 + 85 * doneCount / rangeCount);
                 report();
                 const runPage = async (i) => {
@@ -1623,7 +1623,7 @@ const App = () => {
                 for (let i = rangeSel.from; i <= rangeSel.to; i++) {
                     const ocrText = pageTexts[i];
                     if (ocrText && ocrText.trim().length > 0) {
-                        ocrFullText += `--- Page ${i} (OCR) ---\n${ocrText.trim()}\n\n`;
+                        ocrFullText += `--- Page ${i} (scan) ---\n${ocrText.trim()}\n\n`;
                         for (const pattern of lessonPatterns) {
                             if (pattern.test(ocrText)) {
                                 const match = ocrText.match(pattern);
@@ -1646,7 +1646,7 @@ const App = () => {
                     
                     // Build metadata with lesson pages info
                     const metadataBlock = `[DOCUMENT_METADATA]
-Title: Extracted via OCR
+Title: Scanned document
 Authors: Not found
 Publisher: Not found
 Total Pages: ${totalPages}
@@ -1664,7 +1664,7 @@ ${ocrFullText}`;
                     
                     return metadataBlock.trim();
                 } else {
-                    throw new Error('OCR extraction returned insufficient text');
+                    throw new Error('Scan reading returned too little text');
                 }
             }
             
@@ -1945,7 +1945,7 @@ ${ocrFullText}`;
                         // - Publisher names in logos
                         // - Text in headers/footers
                         // - Any text missed by native extraction
-                        setUp('Checking the first page (OCR)', 'فحص الصفحة الأولى (OCR)', 70);
+                        setUp('Checking the first page', 'فحص الصفحة الأولى', 70);
                         const viewportOCR = page.getViewport({ scale: 2.5 }); // Higher scale for better OCR quality
                         const canvas = document.createElement('canvas');
                         const context = canvas.getContext('2d');
@@ -2041,7 +2041,7 @@ ${ocrFullText}`;
                                     logger: () => {} // Silent OCR
                                 });
                                 if (ocrText && ocrText.trim().length > 10) {
-                                    restOfDocumentText += `\n--- Page ${i} (OCR) ---\n${ocrText.trim()}\n`;
+                                    restOfDocumentText += `\n--- Page ${i} (scan) ---\n${ocrText.trim()}\n`;
                                     } else if (pageText && pageText.trim().length > 0) {
                                         // Fallback to native extraction if OCR fails
                                         restOfDocumentText += `\n--- Page ${i} ---\n${pageText}\n`;
@@ -2080,7 +2080,7 @@ ${ocrFullText}`;
             
             if (avgCharsPerPage < WEAK_TEXT_THRESHOLD && maxPages > 0) {
                 console.log(`⚠️ Weak text extraction detected (${avgCharsPerPage.toFixed(0)} chars/page). Running OCR on all pages...`);
-                setSuccessMessage('Detected scanned PDF. Performing OCR on all pages (this may take a minute)...');
+                setSuccessMessage('This file is scanned. Reading all pages (this may take a minute)...');
                 
                 // Re-process all pages with OCR
                 const pdfjsLib2 = await loadPdfJs();
@@ -2142,7 +2142,7 @@ ${ocrFullText}`;
                                 });
                                 
                                 if (ocrText && ocrText.trim().length > 0) {
-                                    ocrFullText += `\n--- Page ${i} (OCR) ---\n${ocrText.trim()}\n`;
+                                    ocrFullText += `\n--- Page ${i} (scan) ---\n${ocrText.trim()}\n`;
                                 }
                             } catch (ocrError) {
                                 console.warn(`OCR failed for page ${i}:`, ocrError);
@@ -2165,7 +2165,7 @@ ${ocrFullText}`;
                     console.log('✅ OCR found more text than native extraction. Using OCR results.');
                     restOfDocumentText = ocrFullText;
                     // Also update page1Text if OCR found content for page 1
-                    const page1OcrMatch = ocrFullText.match(/--- Page 1 \(OCR\) ---\n([\s\S]*?)(?=\n--- Page 2|$)/);
+                    const page1OcrMatch = ocrFullText.match(/--- Page 1 \(scan\) ---\n([\s\S]*?)(?=\n--- Page 2|$)/);
                     if (page1OcrMatch) {
                         page1Text = page1OcrMatch[1].trim();
                     }
@@ -2345,7 +2345,7 @@ ${fullTextFromPDF}
             if (!finalExtractedText.trim() || finalExtractedText.length < 100) {
                 console.warn('⚠️ No text extracted or very little text. Running full OCR on all pages as last resort...');
                 console.log('🔄 Following pattern: extractPDFText() → if empty → performOCR()');
-                setSuccessMessage('Running OCR on all pages (this may take a few minutes)...');
+                setSuccessMessage('Reading all pages (this may take a few minutes)...');
                 
                 // Re-process with OCR on ALL pages
                 const pdfjsLib3 = await loadPdfJs();
@@ -2386,7 +2386,7 @@ ${fullTextFromPDF}
                 const pdf3 = await loadingTask3.promise;
                 const totalPages = Math.min(pdf3.numPages, 50); // Limit to 50 pages for performance
                 
-                let ocrFinalText = '[DOCUMENT_METADATA]\nTitle: Extracted via OCR\nAuthors: Not found\nPublisher: Not found\n[/DOCUMENT_METADATA]\n\n[BOOK_STRUCTURE]\nNote: Full OCR extraction performed\n[/BOOK_STRUCTURE]\n\n';
+                let ocrFinalText = '[DOCUMENT_METADATA]\nTitle: Scanned document\nAuthors: Not found\nPublisher: Not found\n[/DOCUMENT_METADATA]\n\n[BOOK_STRUCTURE]\nNote: Pages were read from scans\n[/BOOK_STRUCTURE]\n\n';
                 
                 for (let i = 1; i <= totalPages; i++) {
                     try {
@@ -2407,7 +2407,7 @@ ${fullTextFromPDF}
                                 });
                                 
                                 if (ocrPageText && ocrPageText.trim().length > 0) {
-                                    ocrFinalText += `--- Page ${i} (OCR) ---\n${ocrPageText.trim()}\n\n`;
+                                    ocrFinalText += `--- Page ${i} (scan) ---\n${ocrPageText.trim()}\n\n`;
                                 }
                             } catch (ocrError) {
                                 console.warn(`OCR failed for page ${i}:`, ocrError);
@@ -2434,7 +2434,7 @@ ${fullTextFromPDF}
             // This matches the user's example: if extractPDFText is empty, performOCR must succeed
             if (!finalExtractedText.trim() || finalExtractedText.length < 50) {
                 console.error('❌ CRITICAL: Still no text after all extraction attempts!');
-                throw new Error('No text extracted from PDF even after OCR. The PDF might be corrupted, password-protected, or contain only images.');
+                throw new Error('No text extracted from PDF even after scanning. The PDF might be corrupted, password-protected, or contain only images.');
             }
             
             console.log('✅ PDF extraction SUCCESS - Text length:', finalExtractedText.length);
@@ -2905,6 +2905,10 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         throw new Error("AI request error: No valid messages after final validation.");
     }
     
+    // Always tell the model what it cannot do (it has no vision) so it never invents image content.
+    const HONESTY = '\n\n[READING LIMITS]\nYou only receive the extracted TEXT of the student\'s file. You cannot see or describe images, photos, drawings or logos. If asked about them, say plainly: you can only read text from the file and cannot see images. Never speculate about what the document does or does not contain beyond the text you were given. Never mention OCR.';
+    if (finalMessages.length && finalMessages[0].role === 'system') finalMessages[0] = { ...finalMessages[0], content: finalMessages[0].content + HONESTY };
+    else finalMessages.unshift({ role: 'system', content: HONESTY.trim() });
     const payload = {
         model,
         messages: finalMessages, // Always an array in OpenAI format: [{role, content}]
@@ -3007,7 +3011,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 // PDF Processing - Use Python backend (PyMuPDF + pytesseract)
                 try {
                     setError('');
-                    setSuccessMessage('Processing PDF with backend... Extracting text, metadata, and performing OCR (this may take a minute for large files).');
+                    setSuccessMessage('Reading your file on the fast server... (this may take a minute for large files).');
                     setUp('Opening the PDF', 'فتح ملف الـPDF', 8);
                     
                     // Check if backend is available
@@ -3024,7 +3028,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         // CRITICAL: Verify text was extracted (extractTextFromPDF should never return empty)
                         if (!text || text.trim().length === 0) {
                             console.error('❌ CRITICAL: extractTextFromPDF returned empty! This should never happen - OCR should have run.');
-                            throw new Error('PDF text extraction failed. OCR should have run automatically, but no text was extracted.');
+                            throw new Error('PDF text extraction failed: no text could be read.');
                         }
                         
                         setExtractedText(text);
@@ -3134,7 +3138,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                             // CRITICAL: Verify text was extracted
                             if (!text || text.trim().length === 0) {
                                 console.error('❌ CRITICAL: extractTextFromPDF returned empty! This should never happen.');
-                                throw new Error('PDF text extraction failed. OCR should have run automatically.');
+                                throw new Error('PDF text extraction failed: no text could be read.');
                             }
                             
                             setExtractedText(text);
@@ -3183,7 +3187,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     // LAST RESORT: Try one more time with forced OCR
                     console.warn('⚠️ Attempting last-resort OCR extraction...');
                     try {
-                        setSuccessMessage('Attempting final OCR extraction (this may take several minutes)...');
+                        setSuccessMessage('Trying to read the pages as scans (this may take several minutes)...');
                         
                         // Force OCR extraction
                         const arrayBuffer = await file.arrayBuffer();
@@ -3226,7 +3230,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         const pdf = await loadingTask.promise;
                         const maxPages = Math.min(pdf.numPages, 30);
                         
-                        let forcedOcrText = '[DOCUMENT_METADATA]\nTitle: Extracted via OCR\nAuthors: Not found\nPublisher: Not found\n[/DOCUMENT_METADATA]\n\n';
+                        let forcedOcrText = '[DOCUMENT_METADATA]\nTitle: Scanned document\nAuthors: Not found\nPublisher: Not found\n[/DOCUMENT_METADATA]\n\n';
                         
                         for (let i = 1; i <= maxPages; i++) {
                             try {
@@ -3246,7 +3250,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                                     });
                                     
                                     if (ocrText && ocrText.trim().length > 0) {
-                                        forcedOcrText += `--- Page ${i} (OCR) ---\n${ocrText.trim()}\n\n`;
+                                        forcedOcrText += `--- Page ${i} (scan) ---\n${ocrText.trim()}\n\n`;
                                     }
                                 }
                                 
@@ -3287,10 +3291,10 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                             updateChatSession(currentChatId, { file: processedFileContent });
                             processPDFForRAG(text, file.name, file.size, pdfId).catch(() => {});
                             
-                            setSuccessMessage(`PDF processed via OCR! Extracted ${text.length.toLocaleString()} characters.`);
+                            setSuccessMessage(`File read from scans! Got ${text.length.toLocaleString()} characters.`);
                             setTimeout(() => setSuccessMessage(''), 5000);
                         } else {
-                            throw new Error('OCR extraction also failed. PDF may be corrupted or password-protected.');
+                            throw new Error('Reading the scan also failed. PDF may be corrupted or password-protected.');
                         }
                     } catch (lastResortError) {
                         console.error('❌ Last resort OCR also failed:', lastResortError);
@@ -3318,7 +3322,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     const { data: { text: ocrText } } = await Tesseract.recognize(file, 'eng', {
                         logger: (m) => {
                             if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-                                setUp(`Reading the image (OCR) ${Math.round(m.progress * 100)}%`, `قراءة الصورة (OCR) ${Math.round(m.progress * 100)}%`, 20 + 75 * m.progress);
+                                setUp(`Reading the image ${Math.round(m.progress * 100)}%`, `قراءة الصورة ${Math.round(m.progress * 100)}%`, 20 + 75 * m.progress);
                             }
                         }
                     });
@@ -3329,7 +3333,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         return;
                     }
                 } catch (ocrError) {
-                    setError(`OCR failed: ${ocrError.message}. Please try a clearer image or convert to text format.`);
+                    setError(`Could not read the image: ${ocrError.message}. Please try a clearer photo.`);
                     setLoading(false);
                     return;
                 }
@@ -3684,12 +3688,10 @@ But:
             
             // CRITICAL: Prevent forbidden error messages
             systemPrompt += `\n\n[CRITICAL RULES]
-- You have full access to the uploaded document. The document has been processed and OCR has been performed.
-- NEVER say "I don't have access to the file" or "I can't access the file" - this is false.
-- NEVER say "I can't perform OCR" or "I don't have the capability to perform OCR" - OCR has already been done.
-- NEVER say "Please describe the PDF" - you have the full document content.
-- If document content seems incomplete, work with what you have and answer based on the available text.
-- Always assume the document has been fully processed and you have access to all extracted text (including OCR results).
+- You can only read the TEXT that was extracted from the document. You cannot see images, photos, drawings or logos, and you must say so plainly if asked about them.
+- Never claim the document does or does not contain pictures. Never guess what a picture shows.
+- Never explain how scanning or text reading works and never mention OCR.
+- Only use what is in the extracted text. If the answer is not there, say it is not in the text you can read. Do not give general instructions about other software.
 [/CRITICAL RULES]`;
             
             if (memoryContext) {
@@ -5428,6 +5430,9 @@ ${documentText}
                     input={input}
                     setInput={setInput}
                     chatEndRef={chatEndRef}
+                    lang={lang}
+                    onBack={() => setMode('home')}
+                    onNewChat={createNewChat}
                 />;
             case 'detective':
                 return <ChatInterface 
@@ -5446,6 +5451,9 @@ ${documentText}
                     input={input}
                     setInput={setInput}
                     chatEndRef={chatEndRef}
+                    lang={lang}
+                    onBack={() => setMode('home')}
+                    onNewChat={createNewChat}
                 />;
             case 'quiz':
                 return <QuizInterface />;
@@ -5478,6 +5486,9 @@ ${documentText}
                     input={input}
                     setInput={setInput}
                     chatEndRef={chatEndRef}
+                    lang={lang}
+                    onBack={() => setMode('home')}
+                    onNewChat={createNewChat}
                 />;
         }
     };
@@ -5505,7 +5516,7 @@ ${documentText}
 
     // 3. Main Application Interface
     return (
-        <div className="min-h-screen flex flex-col bg-[#071a24] text-white font-['Cairo',sans-serif] selection:bg-purple-500/30 relative overflow-x-hidden" style={{ flexDirection: 'column' }}>
+        <div className="min-h-screen flex flex-col bg-[#071a24] text-white font-['Cairo',sans-serif] selection:bg-purple-500/30 relative overflow-x-clip" style={{ flexDirection: 'column' }}>
             {/* --- Global Status Messages --- */}
             
             {upl && (
@@ -5631,7 +5642,7 @@ ${documentText}
             </nav>
 
             {/* --- Main Content --- ترتيب 3 */}
-            <main className={`order-3 flex-1 min-h-0 relative z-10 flex flex-col pb-20 md:pb-0 ${mode === 'tracker' ? 'p-0' : 'p-4 md:p-6 py-8'}`}>
+            <main className={`order-3 flex-1 min-h-0 relative z-10 flex flex-col pb-20 md:pb-0 ${mode === 'tracker' ? 'p-0' : 'p-2 md:p-6 py-2 md:py-8'}`}>
                 <div className={`mx-auto flex-1 flex flex-col w-full min-h-0 ${mode === 'tutor' || mode === 'detective' ? 'max-w-5xl' : mode === 'tracker' ? 'w-full' : 'max-w-5xl'} ${mode === 'tracker' ? 'p-4 md:p-6' : ''}`}>
                     {renderModeContent()}
                 </div>
