@@ -8,9 +8,11 @@ export default defineConfig({
   // Force resolve pdfjs-dist to v4 (prevent v5 from being bundled)
   resolve: {
     dedupe: ['pdfjs-dist'],
-    alias: {
-      'pdfjs-dist': 'pdfjs-dist/build/pdf.min.mjs'
-    }
+    // Exact match only: a plain string alias would also rewrite deep imports such as
+    // 'pdfjs-dist/build/pdf.worker.min.mjs?url'.
+    alias: [
+      { find: /^pdfjs-dist$/, replacement: 'pdfjs-dist/build/pdf.min.mjs' }
+    ]
   },
   
   // Optimize worker file handling
@@ -24,12 +26,10 @@ export default defineConfig({
   // Copy worker file from node_modules to public during build
   build: {
     rollupOptions: {
-      // Don't bundle worker files - serve them as static assets
-      external: (id) => id.includes('pdf.worker'),
       output: {
-        // Keep the PDF reader chunk at one fixed path. With a hashed name, a tab left open
-        // across a deploy asks for a file the new deployment no longer has and the upload fails.
-        chunkFileNames: (chunk) => (chunk.name === 'pdf.min' ? 'assets/pdf.min.js' : 'assets/[name]-[hash].js'),
+        // Fixed names for lazily loaded chunks. A hashed name from an older deploy no longer
+        // exists on the new one, which is how the PDF upload broke on an open tab.
+        chunkFileNames: 'assets/[name].js',
       }
     }
   },

@@ -23,6 +23,33 @@ import StatCard from './components/StatCard';
 import SummaryCard from './components/SummaryCard';
 import AboutMode from './components/AboutMode';
 import ChatInterface from './components/ChatInterface';
+// The PDF reader's worker comes from our own build, so its address always matches the files in the
+// deployment that is serving the page. A stable copy in public/ is the fallback.
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+
+const PDF_WORKER_URL = pdfWorkerUrl;
+const PDF_WORKER_FALLBACK = '/pdf.worker.min.mjs';
+
+// Load the PDF reader. One failed import (a flaky network or a deploy landing mid-upload) is retried
+// once instead of failing the upload.
+let pdfJsLoadPromise = null;
+const loadPdfJs = async () => {
+    if (!pdfJsLoadPromise) {
+        pdfJsLoadPromise = (async () => {
+            let lib;
+            try {
+                lib = await import('pdfjs-dist');
+            } catch (firstError) {
+                console.warn('PDF reader import failed once, retrying:', firstError?.message || firstError);
+                await new Promise((resolve) => setTimeout(resolve, 500));
+                lib = await import('pdfjs-dist');
+            }
+            if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
+            return lib;
+        })().catch((e) => { pdfJsLoadPromise = null; throw e; });
+    }
+    return pdfJsLoadPromise;
+};
 
 // --- GLOBAL ERROR HANDLERS (Force all errors to show in console) ---
 window.onerror = function (msg, url, line, col, error) {
@@ -1469,14 +1496,14 @@ const App = () => {
             console.log('📄 Starting PDF extraction - will detect if image-only and run OCR first if needed');
             
             // Step 1: Quick check - try to load PDF and check if it has text layers
-            let pdfjsLib = await import('pdfjs-dist');
+            let pdfjsLib = await loadPdfJs();
             const pdfjsVersion = pdfjsLib.version || '4.4.168';
             
             // Fetch worker with error handling
             let workerCode;
             let workerUrl = null;
             try {
-                const response = await fetch(`https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`, {
+                const response = await fetch(PDF_WORKER_URL, {
                     signal: AbortSignal.timeout(10000)
                 });
                 if (response.ok) {
@@ -1495,7 +1522,7 @@ const App = () => {
                     }
                 } catch (fallbackError) {
                     console.error('All worker fetch attempts failed');
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`;
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                 }
             }
             
@@ -1666,13 +1693,13 @@ ${ocrFullText}`;
                 console.warn('Could not extract metadata with pdf-lib, trying pdfjs-dist:', metadataError);
                 // Fallback: Try pdfjs-dist metadata
                 try {
-                    const pdfjsLib = await import('pdfjs-dist');
+                    const pdfjsLib = await loadPdfJs();
                     const pdfjsVersion = pdfjsLib.version || '4.4.168';
                     
                     // Fetch worker with error handling
                     let workerCode;
                     try {
-                        const response = await fetch(`https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`, {
+                        const response = await fetch(PDF_WORKER_URL, {
                             signal: AbortSignal.timeout(10000)
                         });
                         if (response.ok) {
@@ -1691,7 +1718,7 @@ ${ocrFullText}`;
                             }
                         } catch (fallbackError) {
                             console.error('All worker fetch attempts failed');
-                            pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`;
+                            pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                         }
                     }
                     
@@ -1724,7 +1751,7 @@ ${ocrFullText}`;
             
             if (!pdf) {
                 // Need to load PDF for text extraction
-                textPdfjsLib = await import('pdfjs-dist');
+                textPdfjsLib = await loadPdfJs();
                 const textPdfjsVersion = textPdfjsLib.version || '4.4.168';
                 
                 // Fetch worker with retry logic and error handling
@@ -1753,7 +1780,7 @@ ${ocrFullText}`;
                         }
                     } catch (fallbackError) {
                         console.error('All worker fetch attempts failed');
-                        textPdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${textPdfjsVersion}/build/pdf.worker.min.mjs`;
+                        textPdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                     }
                 }
                 
@@ -2056,13 +2083,13 @@ ${ocrFullText}`;
                 setSuccessMessage('Detected scanned PDF. Performing OCR on all pages (this may take a minute)...');
                 
                 // Re-process all pages with OCR
-                const pdfjsLib2 = await import('pdfjs-dist');
+                const pdfjsLib2 = await loadPdfJs();
                 const pdfjsVersion2 = pdfjsLib2.version || '4.4.168';
                 
                 // Fetch worker with error handling
                 let workerCode2;
                 try {
-                    const response = await fetch(`https://unpkg.com/pdfjs-dist@${pdfjsVersion2}/build/pdf.worker.min.mjs`, {
+                    const response = await fetch(PDF_WORKER_URL, {
                         signal: AbortSignal.timeout(10000)
                     });
                     if (response.ok) {
@@ -2081,7 +2108,7 @@ ${ocrFullText}`;
                         }
                     } catch (fallbackError) {
                         console.error('All worker fetch attempts failed');
-                        pdfjsLib2.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsVersion2}/build/pdf.worker.min.mjs`;
+                        pdfjsLib2.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                     }
                 }
                 
@@ -2321,12 +2348,12 @@ ${fullTextFromPDF}
                 setSuccessMessage('Running OCR on all pages (this may take a few minutes)...');
                 
                 // Re-process with OCR on ALL pages
-                const pdfjsLib3 = await import('pdfjs-dist');
+                const pdfjsLib3 = await loadPdfJs();
                 const pdfjsVersion3 = pdfjsLib3.version || '4.4.168';
                 // Fetch worker with error handling
                 let workerCode3;
                 try {
-                    const response = await fetch(`https://unpkg.com/pdfjs-dist@${pdfjsVersion3}/build/pdf.worker.min.mjs`, {
+                    const response = await fetch(PDF_WORKER_URL, {
                         signal: AbortSignal.timeout(10000)
                     });
                     if (response.ok) {
@@ -2345,7 +2372,7 @@ ${fullTextFromPDF}
                         }
                     } catch (fallbackError) {
                         console.error('All worker fetch attempts failed');
-                        pdfjsLib3.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsVersion3}/build/pdf.worker.min.mjs`;
+                        pdfjsLib3.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                     }
                 }
                 
@@ -3160,13 +3187,13 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         
                         // Force OCR extraction
                         const arrayBuffer = await file.arrayBuffer();
-                        const pdfjsLib = await import('pdfjs-dist');
+                        const pdfjsLib = await loadPdfJs();
                         const pdfjsVersion = pdfjsLib.version || '4.4.168';
                         
                         // Fetch worker with error handling
                         let workerCode;
                         try {
-                            const response = await fetch(`https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`, {
+                            const response = await fetch(PDF_WORKER_URL, {
                                 signal: AbortSignal.timeout(10000)
                             });
                             if (response.ok) {
@@ -3185,7 +3212,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                                 }
                             } catch (fallbackError) {
                                 console.error('All worker fetch attempts failed');
-                                pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`;
+                                pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_FALLBACK;
                             }
                         }
                         
