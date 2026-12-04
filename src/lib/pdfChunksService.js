@@ -157,10 +157,19 @@ async function retrievePDFChunksLocal(pdfId, limit) {
     try {
         const dbName = 'samir_pdf_chunks';
         const request = indexedDB.open(dbName, 1);
+        // If this read runs before any save, create the store here too (an empty database without it breaks later saves).
+        request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains('chunks')) {
+                const objectStore = db.createObjectStore('chunks', { keyPath: ['pdfId', 'chunkId'] });
+                objectStore.createIndex('pdfId', 'pdfId', { unique: false });
+            }
+        };
         
         return new Promise((resolve, reject) => {
             request.onsuccess = (event) => {
                 const db = event.target.result;
+                if (!db.objectStoreNames.contains('chunks')) { db.close(); resolve([]); return; }
                 const transaction = db.transaction(['chunks'], 'readonly');
                 const store = transaction.objectStore('chunks');
                 const index = store.index('pdfId');

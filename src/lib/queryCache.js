@@ -163,6 +163,7 @@ async function setCachedQueryLocal(pdfId, query, response) {
             const db = event.target.result;
             if (!db.objectStoreNames.contains('cache')) {
                 const objectStore = db.createObjectStore('cache', { keyPath: ['pdfId', 'queryHash'] });
+                objectStore.createIndex('pdfId', 'pdfId', { unique: false });
                 objectStore.createIndex('expiresAt', 'expiresAt', { unique: false });
             }
         };
