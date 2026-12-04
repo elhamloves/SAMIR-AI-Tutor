@@ -25,7 +25,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // Don't bundle worker files - serve them as static assets
-      external: (id) => id.includes('pdf.worker')
+      external: (id) => id.includes('pdf.worker'),
+      output: {
+        // Keep the PDF reader chunk at one fixed path. With a hashed name, a tab left open
+        // across a deploy asks for a file the new deployment no longer has and the upload fails.
+        chunkFileNames: (chunk) => (chunk.name === 'pdf.min' ? 'assets/pdf.min.js' : 'assets/[name]-[hash].js'),
+      }
     }
   },
   

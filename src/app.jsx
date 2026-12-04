@@ -3267,7 +3267,11 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         }
                     } catch (lastResortError) {
                         console.error('❌ Last resort OCR also failed:', lastResortError);
-                        setError(`PDF processing failed completely: ${errorMsg}. The PDF might be corrupted, password-protected, or contain only images.`);
+                        // A module that cannot be fetched is a site problem, not a problem with her file.
+                        const moduleFailed = /dynamically imported module|Importing a module script failed|module script failed/i.test(String(errorMsg));
+                        setError(moduleFailed
+                            ? 'The PDF reader could not load. This happens when the site is updated while the page is open. Reload the page and upload the file again. | قارئ ملفات PDF مش اتحمل. ده بيحصل لما الموقع يتحدث والصفحة مفتوحة. اعملي تحديث للصفحة وارفعي الملف تاني.'
+                            : `PDF processing failed completely: ${errorMsg}. The PDF might be corrupted, password-protected, or contain only images.`);
                     setLoading(false);
                     return;
                     }
@@ -3844,13 +3848,8 @@ But:
                 }
                 
                 // Use the server AI
-                setSuccessMessage('🔄 Working on your answer... This may take 10-30 seconds.');
-                setTimeout(() => setSuccessMessage(''), 3000);
-                
+                // The typing dots in the chat already show that Samir is working, so no banner here.
                 const timeoutDuration = 90000; // 90 seconds
-                
-                // Add UI feedback
-                setSuccessMessage('📡 Samir is answering your question...');
                 
                 // Log messages format for debugging
                 console.log(`📤 Sending to the AI: ${validMessages.length} messages`, validMessages.map(m => ({ role: m.role, contentLength: m.content?.length || 0 })));
