@@ -41,11 +41,10 @@ window.onunhandledrejection = function (e) {
 
 // Ollama Model and Host (set VITE_OLLAMA_MODEL and VITE_OLLAMA_HOST in .env)
 // AI calls go through the secure server function (ai-chat). No key lives in the browser.
-const HF_API_KEY = 'server-side';
-// Default model: meta-llama/Llama-3.1-8B-Instruct (note: lowercase 'llama' matches router endpoint format)
-// Support both Meta-Llama-3-8B-Instruct (Llama 3) and Llama-3.1-8B-Instruct (Llama 3.1)
-const HF_LLAMA3_MODEL = import.meta.env.VITE_HF_LLAMA3_MODEL || 'meta-llama/Llama-3.1-8B-Instruct';
-const HF_JAIS_MODEL = import.meta.env.VITE_HF_JAIS_MODEL || 'jais-ai/jais-30b-chat-v3';
+const SERVER_AI_READY = true; // AI runs on our secure server function; no key in the browser
+// Model names the server knows about. The server picks the real model from its own settings.
+const AI_MODEL_EN = 'meta-llama/Llama-3.1-8B-Instruct';
+const AI_MODEL_AR = 'jais-ai/jais-30b-chat-v3';
 
 // --- Ollama API Configuration ---
 // GEMINI_MODEL is no longer used
@@ -97,7 +96,7 @@ const translations = {
             send: "Send",
             of: "of",
             quiz_ready_message: "A new structured quiz is ready! Head over to the **Quiz** tab to begin your test.",
-            error_ai_communication: "Error communicating with the AI. Please ensure your Hugging Face API key is correct.",
+            error_ai_communication: "Error communicating with the AI. Please try again in a moment.",
             error_quiz_json_fail: "Quiz generation failed: Invalid JSON structure returned by AI. Raw text: ",
             error_quiz_empty: "Quiz generation failed: AI returned an empty or unexpected JSON array.",
             error_quiz_invalid_response: "Failed to generate quiz: The AI returned an invalid response. Please try again or simplify your document content.",
@@ -154,7 +153,7 @@ const translations = {
             send: "إرسال",
             of: "من",
             quiz_ready_message: "اختبار منظم جديد جاهز! انتقل إلى علامة التبويب **الاختبار المنظم** لبدء الاختبار.",
-            error_ai_communication: "خطأ في الاتصال بالذكاء الاصطناعي. يرجى التأكد من صحة مفتاح API الخاص بـ Hugging Face.",
+            error_ai_communication: "خطأ في الاتصال بالذكاء الاصطناعي. جربي تاني بعد لحظة.",
             error_quiz_json_fail: "فشل إنشاء الاختبار: هيكل JSON غير صالح تم إرجاعه بواسطة الذكاء الاصطناعي. النص الخام: ",
             error_quiz_empty: "فشل إنشاء الاختبار: أرجع الذكاء الاصطناعي مصفوفة JSON فارغة أو غير متوقعة.",
             error_quiz_invalid_response: "فشل إنشاء الاختبار: أرجع الذكاء الاصطناعي استجابة غير صالحة. يرجى المحاولة مرة أخرى أو تبسيط محتوى المستند.",
@@ -211,7 +210,7 @@ const translations = {
             send: "Enviar",
             of: "de",
             quiz_ready_message: "¡Un nuevo cuestionario estructurado está listo! Dirígete a la pestaña **Cuestionario Estructurado** para comenzar tu prueba.",
-            error_ai_communication: "Error de comunicación con la IA. Asegúrate de que tu clave API de Hugging Face sea correcta.",
+            error_ai_communication: "Error de comunicación con la IA. Inténtalo de nuevo en un momento.",
             error_quiz_json_fail: "Fallo en la generación del cuestionario: la IA devolvió una estructura JSON no válida. Texto sin procesar: ",
             error_quiz_empty: "Fallo en la generación del cuestionario: la IA devolvió una matriz JSON vacía o inesperada.",
             error_quiz_invalid_response: "Fallo en la generación del cuestionario: la IA devolvió una respuesta no válida. Inténtalo de nuevo o simplifica el contenido de tu documento.",
@@ -2677,7 +2676,7 @@ ${fullTextFromPDF}
         return chunks.filter(chunk => chunk.length > 0);
     };
     
-    // Store in component for use in hfFetch
+    // Store in component for use in serverAiFetch
     const chunkText = chunkTextHelper;
     
     // --- Estimate Token Count (rough: 1 token ≈ 4 chars for English, 2-3 for Arabic) ---
@@ -2722,18 +2721,14 @@ ${fullTextFromPDF}
         setTimeout(() => setSuccessMessage(''), 3000);
     };
 
-/** Fetches from Hugging Face API using OpenAI-compatible router endpoint. */
-const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = null, parseUserQuestionFn = null) => {
+/** Calls our server function, which talks to the AI provider for us. */
+const serverAiFetch = async (model, messages, retries = 3, extractRelevantContentFn = null, parseUserQuestionFn = null) => {
     if (!backendConfigured) {
         throw new Error('AI is not connected yet (preview mode).');
     }
-        if (!HF_API_KEY) {
-        throw new Error("Hugging Face API Key is not configured. Please set VITE_HF_API_KEY in your .env file.");
-    }
-    
     // CRITICAL: Ensure messages is always an array in the correct format
     if (!Array.isArray(messages)) {
-        throw new Error(`HuggingFace API Error: messages must be an array. Received: ${typeof messages}. Expected format: [{ role: "system", content: "..." }, { role: "user", content: "..." }]`);
+        throw new Error(`AI request error: messages must be an array. Received: ${typeof messages}. Expected format: [{ role: "system", content: "..." }, { role: "user", content: "..." }]`);
     }
     
     // Validate message format
@@ -2744,28 +2739,19 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
         } else if (msg && typeof msg === 'object') {
             // Ensure role and content exist
             if (!msg.role || !msg.content) {
-                throw new Error(`HuggingFace API Error: Invalid message format at index ${idx}. Each message must have 'role' and 'content' properties.`);
+                throw new Error(`AI request error: Invalid message format at index ${idx}. Each message must have 'role' and 'content' properties.`);
             }
             return { role: msg.role, content: String(msg.content) };
         } else {
-            throw new Error(`HuggingFace API Error: Invalid message type at index ${idx}. Expected string or object with role/content.`);
+            throw new Error(`AI request error: Invalid message type at index ${idx}. Expected string or object with role/content.`);
         }
     });
     
     if (validMessages.length === 0) {
-        throw new Error("HuggingFace API Error: messages array is empty. At least one message is required.");
+        throw new Error("AI request error: messages array is empty. At least one message is required.");
     }
     
-    // Use OpenAI-compatible format: router.huggingface.co/v1/chat/completions
-    // Model format: meta-llama/Llama-3.1-8B-Instruct (optional provider like :novita)
-    // Option 1: Use Hugging Face default (FREE) - just use model name
-    // Option 2: Use provider (may have cost) - add :provider suffix
-    // Set USE_PROVIDER=false in .env to disable provider and use free Hugging Face inference
-    const useProvider = import.meta.env.VITE_USE_HF_PROVIDER !== 'false';
-    const modelWithProvider = model.includes(':') 
-        ? model 
-        : (useProvider ? `${model}:novita` : model);
-    // Dev: use Vite proxy. Prod: call HuggingFace directly (works on Vercel, Hostinger, etc.)
+    // Every AI call goes through our own server function, which holds the provider keys.
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session: aiSession } = {} } = await supabase.auth.getSession();
     const aiToken = aiSession?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -2871,16 +2857,16 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
     
     // CRITICAL: Final validation - ensure messages is definitely an array
     if (!Array.isArray(validMessages)) {
-        throw new Error(`HuggingFace API Error: validMessages must be an array. Got: ${typeof validMessages}`);
+        throw new Error(`AI request error: validMessages must be an array. Got: ${typeof validMessages}`);
     }
     
     // Ensure messages array contains valid objects
     const finalMessages = validMessages.map((msg, idx) => {
         if (!msg || typeof msg !== 'object') {
-            throw new Error(`HuggingFace API Error: Message at index ${idx} is not an object: ${typeof msg}`);
+            throw new Error(`AI request error: Message at index ${idx} is not an object: ${typeof msg}`);
         }
         if (!msg.role || typeof msg.content === 'undefined') {
-            throw new Error(`HuggingFace API Error: Message at index ${idx} missing role or content: ${JSON.stringify(msg)}`);
+            throw new Error(`AI request error: Message at index ${idx} missing role or content: ${JSON.stringify(msg)}`);
         }
         return {
             role: String(msg.role),
@@ -2889,11 +2875,11 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
     });
     
     if (finalMessages.length === 0) {
-        throw new Error("HuggingFace API Error: No valid messages after final validation.");
+        throw new Error("AI request error: No valid messages after final validation.");
     }
     
     const payload = {
-        model: modelWithProvider,
+        model,
         messages: finalMessages, // Always an array in OpenAI format: [{role, content}]
         max_tokens: maxTokens,
         temperature: 0.7,
@@ -2901,10 +2887,10 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
     
     // Final validation before sending
     if (!Array.isArray(payload.messages)) {
-        throw new Error(`HuggingFace API Error: payload.messages is not an array! Type: ${typeof payload.messages}`);
+        throw new Error(`AI request error: payload.messages is not an array! Type: ${typeof payload.messages}`);
     }
     
-    console.log(`📤 HuggingFace API Request:`, {
+    console.log(`📤 AI request:`, {
         model: payload.model,
         messagesCount: payload.messages.length,
         messageRoles: payload.messages.map(m => m.role),
@@ -2938,34 +2924,15 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                 if (response.status === 401) {
                     throw new Error(`Unauthorized (401): Please sign in again.`);
                 } else if (response.status === 403) {
-                    throw new Error(`Forbidden (403): Access denied. Make sure your API token has permission to use this model.`);
+                    throw new Error(`Access denied (403). ${errorMessage}`);
                 } else if (response.status === 404) {
-                    // Check if this is a Meta Llama model that requires license agreement
-                    const isLlamaModel = model.toLowerCase().includes('llama') || model.toLowerCase().includes('meta-llama');
-                    const licenseNote = isLlamaModel 
-                        ? `\n\n⚠️ IMPORTANT: Meta Llama models require license agreement acceptance!` +
-                          `\n1. Visit: https://huggingface.co/${model}` +
-                          `\n2. Click "Agree and access repository"` +
-                          `\n3. Accept the Llama Community License Agreement` +
-                          `\n4. Wait for approval (may take time)` +
-                          `\n5. Make sure your API token is from the account that accepted the license` +
-                          `\n\n💡 Alternative: Try a different model like "mistralai/Mistral-7B-Instruct-v0.2" (no license required)`
-                        : '';
-                    
-                    throw new Error(
-                        `Model "${model}" not found (404).` +
-                        `\n\nError details: ${errorMessage}` +
-                        `\n\n💡 Possible fixes:` +
-                        `\n- Check if model name is correct: ${model}` +
-                        `\n- Try: "meta-llama/Llama-3.1-8B-Instruct" or "mistralai/Mistral-7B-Instruct-v0.2"` +
-                        licenseNote
-                    );
+                    throw new Error(`The AI service did not find that model (404). ${errorMessage}`);
                 } else if (response.status === 429) {
                     throw new Error(`Rate limit exceeded (429). Please wait a moment and try again.`);
                 } else if (response.status >= 500) {
-                    throw new Error(`HuggingFace server error (${response.status}): ${errorMessage}. Please try again later.`);
+                    throw new Error(`AI server error (${response.status}): ${errorMessage}. Please try again later.`);
                 }
-                throw new Error(`Hugging Face API Error (${response.status}): ${errorMessage}`);
+                throw new Error(`AI request error (${response.status}): ${errorMessage}`);
             }
             return response;
         } catch (error) {
@@ -3462,19 +3429,19 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
     
     const handleSendMessage = async (e) => {
         e.preventDefault();
-        const HF_MODEL = lang === 'ar' ? HF_JAIS_MODEL : HF_LLAMA3_MODEL; // Re-define model based on current lang
+        const AI_MODEL = lang === 'ar' ? AI_MODEL_AR : AI_MODEL_EN; // Re-define model based on current lang
         if (!input.trim() || isLoading || !isChatLoaded) return; // Removed isOnline check for local-first app
 
         // Use WebLLM if ready, otherwise fallback to API
         const shouldUseWebLLM = useWebLLM && webllmReady;
         
         // If WebLLM is not ready, check if we have API fallback
-        if (!shouldUseWebLLM && !HF_API_KEY) {
+        if (!shouldUseWebLLM && !SERVER_AI_READY) {
             setIsLoading(false);
             if (webllmLoading) {
                 setError('⏳ Local AI model is still loading... Please wait (this happens once on first load).');
             } else {
-                setError('⚠️ No AI available. WebLLM failed to load and no API key configured. Please wait for WebLLM to load or set VITE_HF_API_KEY in .env for API fallback.');
+                setError('⚠️ The AI tutor is not available right now. Please try again in a moment.');
             }
             return;
         }
@@ -3484,7 +3451,7 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
         setIsLoading(true);
         setError('');
         
-        console.log('Sending message:', currentInput, 'Model:', HF_MODEL, 'Has API Key:', !!HF_API_KEY);
+        console.log('Sending message:', currentInput, 'Model:', AI_MODEL, 'Has API Key:', !!SERVER_AI_READY);
 
         const userMessage = { role: 'user', parts: [{ text: currentInput }] };
         const updatedHistory = [...chatHistory, userMessage];
@@ -3574,7 +3541,7 @@ const hfFetch = async (model, messages, retries = 3, extractRelevantContentFn = 
                 
                 // Get strict PDF prompt (PDF content is PRIMARY and ONLY source)
                 // Determine model type for token limits
-                const modelType = shouldUseWebLLM ? 'webllm' : 'huggingface';
+                const modelType = shouldUseWebLLM ? 'webllm' : 'server';
                 
                 const strictPrompt = await getStrictPDFPrompt(
                     userId,
@@ -3754,7 +3721,7 @@ But:
             
             // Check browser cache (for API responses)
             if (!shouldUseWebLLM) {
-                const cacheKey = JSON.stringify({ model: HF_MODEL, messages, fileContent: fileContent?.name });
+                const cacheKey = JSON.stringify({ model: AI_MODEL, messages, fileContent: fileContent?.name });
                 const cached = await getCachedResponse(cacheKey);
                 if (cached) {
                     text = cached.choices?.[0]?.message?.content?.trim() || 
@@ -3812,21 +3779,21 @@ But:
                     console.error('❌ WebLLM error:', webllmError);
                     
                     // If WebLLM fails and we have API key, fallback to API
-                    if (HF_API_KEY) {
-                        console.log('⚠️ WebLLM failed, falling back to HuggingFace API...');
+                    if (SERVER_AI_READY) {
+                        console.log('⚠️ WebLLM failed, falling back to the server AI...');
                         setUseWebLLM(false); // Disable WebLLM for future requests
                         // Continue with API fallback below - don't return, let it fall through
                     } else {
                         // No API key, show error
                         setIsLoading(false);
-                        setError(`Local AI error: ${webllmError.message}. Please configure VITE_HF_API_KEY for API fallback.`);
+                        setError(`Local AI error: ${webllmError.message}. Please try again.`);
                         return;
                     }
                 }
             }
             
-            // USE HUGGINGFACE API
-            if (!useWebLLMSuccess && HF_API_KEY) {
+            // USE THE SERVER AI
+            if (!useWebLLMSuccess && SERVER_AI_READY) {
                 // CRITICAL: Validate messages is an array before calling API
                 if (!Array.isArray(messages)) {
                     console.error('❌ ERROR: messages is not an array!', typeof messages, messages);
@@ -3876,19 +3843,19 @@ But:
                     return;
                 }
                 
-                // Use HuggingFace API
-                setSuccessMessage(`🔄 Processing with ${HF_MODEL}... This may take 10-30 seconds.`);
+                // Use the server AI
+                setSuccessMessage('🔄 Working on your answer... This may take 10-30 seconds.');
                 setTimeout(() => setSuccessMessage(''), 3000);
                 
                 const timeoutDuration = 90000; // 90 seconds
                 
                 // Add UI feedback
-                setSuccessMessage(`📡 Connecting to HuggingFace API...`);
+                setSuccessMessage('📡 Samir is answering your question...');
                 
                 // Log messages format for debugging
-                console.log(`📤 Sending to HuggingFace API: ${validMessages.length} messages`, validMessages.map(m => ({ role: m.role, contentLength: m.content?.length || 0 })));
+                console.log(`📤 Sending to the AI: ${validMessages.length} messages`, validMessages.map(m => ({ role: m.role, contentLength: m.content?.length || 0 })));
                 
-                const fetchPromise = hfFetch(HF_MODEL, validMessages, 3, extractRelevantContent, parseUserQuestion);
+                const fetchPromise = serverAiFetch(AI_MODEL, validMessages, 3, extractRelevantContent, parseUserQuestion);
                 const timeoutPromise = new Promise((_, reject) => 
                     setTimeout(() => reject(new Error(`API request timed out after ${timeoutDuration/1000} seconds.`)), timeoutDuration)
                 );
@@ -3916,7 +3883,7 @@ But:
                 }
                 
                 // Cache the API response
-                const cacheKey = JSON.stringify({ model: HF_MODEL, messages, fileContent: fileContent?.name });
+                const cacheKey = JSON.stringify({ model: AI_MODEL, messages, fileContent: fileContent?.name });
                 await setCachedResponse(cacheKey, result);
             }
 
@@ -3952,7 +3919,7 @@ But:
             if (errorMessage.includes('API Key')) {
                 userMessage = '❌ The AI service is not available right now. Please sign in and try again in a moment.';
             } else if (errorMessage.includes('404') || errorMessage.includes('not found')) {
-                userMessage = `❌ Model not found: ${HF_MODEL}\n\n💡 Solution:\n1. Check if the model name is correct\n2. Make sure you've accepted the license at https://huggingface.co/${HF_MODEL}\n3. Use a different model or check your API key`;
+                userMessage = '❌ The AI service could not handle that request. Please try again in a moment. | خدمة الذكاء الاصطناعي مش قادرة ترد دلوقتي. جربي تاني بعد لحظة.';
             } else if (errorMessage.includes('timeout')) {
                 userMessage = `❌ Request timed out. The API is slow or unavailable.\n\n💡 Solution: Try again in a few moments or check your internet connection.`;
             } else if (/401|Unauthorized|sign in/i.test(errorMessage)) {
@@ -3973,9 +3940,9 @@ But:
             console.error("Chat Error:", {
                 message: errorMessage,
                 error: e,
-                hasApiKey: !!HF_API_KEY,
-                model: HF_MODEL,
-                apiKeyLength: HF_API_KEY ? HF_API_KEY.length : 0
+                hasApiKey: !!SERVER_AI_READY,
+                model: AI_MODEL,
+                apiKeyLength: SERVER_AI_READY ? SERVER_AI_READY.length : 0
             });
             
             // If API fails, remove the loading state and show error
@@ -4061,14 +4028,14 @@ But:
     // --- Quiz Generation and Handling (Supabase persistence) ---
 
     const generateQuiz = async () => {
-        const HF_MODEL = lang === 'ar' ? HF_JAIS_MODEL : HF_LLAMA3_MODEL; // Re-define model based on current lang
+        const AI_MODEL = lang === 'ar' ? AI_MODEL_AR : AI_MODEL_EN; // Re-define model based on current lang
         if (!fileContent || isLoading) return; // Removed isOnline check
         
         // Check if API key is available
-        if (!HF_API_KEY) {
+        if (!SERVER_AI_READY) {
             const errorMsg = '❌ The AI service is not available right now. Please try again.';
             console.error('❌ QUIZ GENERATION FAILED: No API Key');
-            console.error('❌ HF_API_KEY value:', HF_API_KEY);
+            console.error('❌ SERVER_AI_READY value:', SERVER_AI_READY);
             console.error(errorMsg);
             setError(errorMsg);
             setIsLoading(false);
@@ -4092,7 +4059,7 @@ But:
         try {
             console.log('🎯 Starting quiz generation...');
             console.log('📄 File:', fileContent.name, 'Size:', fileContent.text?.length || 0, 'chars');
-            console.log('🔑 API Key configured:', !!HF_API_KEY, 'Length:', HF_API_KEY?.length || 0);
+            console.log('🔑 API Key configured:', !!SERVER_AI_READY, 'Length:', SERVER_AI_READY?.length || 0);
             console.log('🌐 Online status:', isOnline);
             
             // Include actual document content in quiz generation
@@ -4103,7 +4070,7 @@ But:
             
             console.log('📝 Document text length:', documentText.length);
             
-            // Format messages correctly for OpenAI-compatible HuggingFace API
+            // Format the messages for the AI request
             const systemPrompt = `You are a quiz generator. Based *only* on the provided document content below, generate a short, fun, 3-question multiple-choice quiz about the core concepts. The output must be a valid JSON array of objects. The quiz questions and options should be in ${lang === 'ar' ? 'Arabic' : lang === 'es' ? 'Spanish' : 'English'}.
 
 [DOCUMENT CONTENT]
@@ -4113,23 +4080,23 @@ ${documentText}
             
             const userPrompt = `Generate the quiz now. The JSON structure must be: [{"question": "...", "options": ["...", "...", "..."], "correctAnswer": "..."}]`;
             
-            // Format messages as array for OpenAI-compatible API
+            // Format the messages as an array
             const messages = [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: userPrompt }
             ];
 
-            console.log('📤 Sending quiz request to HuggingFace API...');
-            console.log('🤖 Model:', HF_MODEL, 'Language:', lang);
+            console.log('📤 Sending quiz request...');
+            console.log('🤖 Model:', AI_MODEL, 'Language:', lang);
             console.log('📨 Messages count:', messages.length);
             console.log('📨 Messages structure:', JSON.stringify(messages.map(m => ({ role: m.role, contentLength: m.content?.length || 0 })), null, 2));
             
             let response;
             try {
-                response = await hfFetch(lang === 'ar' ? HF_JAIS_MODEL : HF_LLAMA3_MODEL, messages, 3, extractRelevantContent, parseUserQuestion);
+                response = await serverAiFetch(lang === 'ar' ? AI_MODEL_AR : AI_MODEL_EN, messages, 3, extractRelevantContent, parseUserQuestion);
                 console.log('✅ Received response from API. Status:', response.status, response.statusText);
             } catch (fetchError) {
-                console.error('❌❌❌ HF_FETCH ERROR ❌❌❌');
+                console.error('❌❌❌ AI FETCH ERROR ❌❌❌');
                 console.error('❌ Error type:', fetchError.constructor.name);
                 console.error('❌ Error message:', fetchError.message);
                 console.error('❌ Error stack:', fetchError.stack);
@@ -4177,7 +4144,7 @@ ${documentText}
                 firstLevelKeys: result.choices?.[0] ? Object.keys(result.choices[0]) : 'N/A'
             });
             
-            // Extract text from HuggingFace OpenAI-compatible response
+            // Extract text from the AI response
             const text = result.choices?.[0]?.message?.content?.trim() || 
                         result[0]?.generated_text?.trim() || 
                         result.generated_text?.trim() ||

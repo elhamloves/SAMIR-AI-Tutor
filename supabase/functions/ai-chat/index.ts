@@ -1,4 +1,4 @@
-// Secure AI proxy: the Hugging Face key stays here (secret HF_TOKEN), never in the website.
+// Secure AI proxy: the provider keys stay here (server secrets), never in the website.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -15,7 +15,8 @@ type Provider = { name: string; base_url: string; api_key: string; model?: strin
 // [{"name":"ifm","base_url":"https://api.ifm.ai/v1","api_key":"...","model":"IFM/Jais-3-MoVA-36B-A4B"},
 //  {"name":"groq","base_url":"https://api.groq.com/openai/v1","api_key":"...","model":"openai/gpt-oss-120b"}]
 // One account per provider. Only add providers that do not train on prompts (these are students' questions).
-// If AI_PROVIDERS is not set, the old single-provider settings (AI_API_KEY or HF_TOKEN, AI_BASE_URL, AI_MODEL) are used.
+// AI_PROVIDERS is the only source of providers. If it is missing or invalid the function answers
+// "AI is not configured" instead of quietly switching to some other provider.
 function loadProviders(): Provider[] {
   const raw = Deno.env.get("AI_PROVIDERS");
   if (raw) {
@@ -25,9 +26,7 @@ function loadProviders(): Provider[] {
     } catch (_) { /* fall through */ }
     return [];
   }
-  const key = Deno.env.get("AI_API_KEY") ?? Deno.env.get("HF_TOKEN");
-  if (!key) return [];
-  return [{ name: "default", base_url: Deno.env.get("AI_BASE_URL") ?? "https://router.huggingface.co/v1", api_key: key, model: Deno.env.get("AI_MODEL") ?? undefined }];
+  return [];
 }
 const forcedModel = Deno.env.get("AI_MODEL");
 const ALLOWED_MODEL_PREFIXES = ["meta-llama/", "jais-ai/", "Qwen/", "google/", "mistralai/", "deepseek-ai/"];

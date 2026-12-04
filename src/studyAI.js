@@ -14,7 +14,7 @@ export async function aiChat(messages, { arabic = false, max = 1200, temp = 0.2 
   const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
-    body: JSON.stringify({ model: model.includes(':') ? model : `${model}:novita`, messages, max_tokens: max, temperature: temp }),
+    body: JSON.stringify({ model, messages, max_tokens: max, temperature: temp }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j?.error?.message || j?.error || `AI error ${r.status}`);
