@@ -3517,7 +3517,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             try {
                 const { data: { session: vs } = {} } = await supabase.auth.getSession();
                 if (!vs?.access_token) { const e0 = new Error('Unauthorized (401)'); throw e0; }
-                const { images, pages } = await renderForQuestion(lastUploadedFile, currentInput, loadPdfJs);
+                const { images, pages } = await renderForQuestion(lastUploadedFile, currentInput, loadPdfJs, PDF_WORKER_URL);
                 const lookingMsg = { role: 'model', parts: [{ text: `${noteBase} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')})...` }] };
                 setChatHistory([...updatedHistory, lookingMsg]);
                 const answer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang });

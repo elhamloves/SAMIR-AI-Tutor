@@ -32,11 +32,13 @@ const imageFileToDataUrl = async (file) => {
 };
 
 // Returns { images: [dataUrl], pages: [n] } for a PDF or image file.
-export const renderForQuestion = async (file, question, loadPdfJs) => {
+export const renderForQuestion = async (file, question, loadPdfJs, workerUrl) => {
     if (file.type && file.type.startsWith('image/')) {
         return { images: [await imageFileToDataUrl(file)], pages: [1] };
     }
     const pdfjs = await loadPdfJs();
+    // Other reader code may have left a one-time (already released) worker address on the shared library: reset it.
+    if (workerUrl) pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
     const buf = await file.arrayBuffer();
     const pdf = await pdfjs.getDocument({ data: buf }).promise;
     try {
