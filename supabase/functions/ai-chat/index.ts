@@ -10,7 +10,7 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? "300");
-type Provider = { name: string; base_url: string; api_key: string; model?: string; timeout_ms?: number };
+type Provider = { name: string; base_url: string; api_key: string; model?: string; vision_model?: string; timeout_ms?: number };
 // Provider chain from the server setting AI_PROVIDERS (JSON array, first = preferred), for example:
 // [{"name":"ifm","base_url":"https://api.ifm.ai/v1","api_key":"...","model":"IFM/Jais-3-MoVA-36B-A4B"},
 //  {"name":"groq","base_url":"https://api.groq.com/openai/v1","api_key":"...","model":"openai/gpt-oss-120b"}]
@@ -49,6 +49,10 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const { model, messages, max_tokens, temperature } = body ?? {};
+  // Vision requests (page images) go to the vision model. Hard caps: 3 images, 1024 output tokens.
+  const vision = body?.vision === true;
+  const VISION_MODEL = Deno.env.get("AI_VISION_MODEL") ?? "qwen/qwen3.8-27b";
+  const MAX_IMAGES = 3;
   // Each provider uses its own model from the server settings; the model sent by the website is ignored
   // when AI_PROVIDERS is set. In the old single-provider mode it must still look like a known model.
   if (!Deno.env.get("AI_PROVIDERS") && !Deno.env.get("AI_MODEL") &&
@@ -56,8 +60,30 @@ Deno.serve(async (req) => {
     return json({ error: "Model not allowed" }, 400);
   }
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) return json({ error: "Bad messages" }, 400);
-  const size = JSON.stringify(messages).length;
-  if (size > 120000) return json({ error: "Message too large" }, 413);
+  let providersToUse = providers;
+  if (vision) {
+    let images = 0;
+    for (const m of messages) {
+      if (m?.role === "user" && Array.isArray(m.content)) {
+        for (const part of m.content) {
+          if (part?.type === "image_url") {
+            const u = part?.image_url?.url;
+            if (typeof u !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(u)) return json({ error: "Bad image" }, 400);
+            images++;
+          } else if (part?.type !== "text" || typeof part.text !== "string") return json({ error: "Bad messages" }, 400);
+        }
+      } else if (typeof m?.content !== "string") return json({ error: "Bad messages" }, 400);
+    }
+    if (images < 1 || images > MAX_IMAGES) return json({ error: "Between 1 and 3 images are allowed" }, 400);
+    if (JSON.stringify(messages).length > 3500000) return json({ error: "Message too large" }, 413);
+    // Only providers that can run the vision model: a provider with vision_model set, or groq.
+    providersToUse = providers.filter((p) => p.vision_model || p.name === "groq");
+    if (providersToUse.length === 0) return json({ error: "Vision is not configured" }, 503);
+  } else {
+    if (messages.some((m: any) => typeof m?.content !== "string")) return json({ error: "Bad messages" }, 400);
+    const size = JSON.stringify(messages).length;
+    if (size > 120000) return json({ error: "Message too large" }, 413);
+  }
 
   const admin = createClient(url, service);
 
@@ -95,7 +121,7 @@ Deno.serve(async (req) => {
   const reqBody = (m: string) => JSON.stringify({
     model: m,
     messages,
-    max_tokens: Math.min(Number(max_tokens) || 1024, 2048),
+    max_tokens: Math.min(Number(max_tokens) || 1024, vision ? 1024 : 2048),
     temperature: typeof temperature === "number" ? temperature : 0.2,
     stream: false,
   });
@@ -105,14 +131,14 @@ Deno.serve(async (req) => {
   // A bad request (400, 413, 422) is our problem, not the provider's: return it, do not try others.
   const SKIP = new Set([401, 402, 403, 404, 408, 425, 429]);
   let lastStatus = 503;
-  for (const p of providers) {
+  for (const p of providersToUse) {
     let r: Response | null = null;
     let text = "";
     try {
       r = await fetch(`${p.base_url.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
         headers: { Authorization: `Bearer ${p.api_key}`, "Content-Type": "application/json" },
-        body: reqBody(p.model ?? forcedModel ?? model),
+        body: reqBody(vision ? ((p as any).vision_model ?? VISION_MODEL) : (p.model ?? forcedModel ?? model)),
         signal: AbortSignal.timeout(p.timeout_ms ?? 50000),
       });
       text = await r.text();
@@ -127,9 +153,9 @@ Deno.serve(async (req) => {
       } catch (_) { /* ignore */ }
       try {
         if (pin || pout) await admin.rpc("log_ai_tokens", { p_user: u.user.id, p_in: pin, p_out: pout });
-        await admin.rpc("log_ai_provider", { p_provider: p.name, p_in: pin, p_out: pout, p_failed: false });
+        await admin.rpc("log_ai_provider", { p_provider: vision ? p.name + "-vision" : p.name, p_in: pin, p_out: pout, p_failed: false });
       } catch (_) { /* counting must never break an answer */ }
-      return new Response(text, { status: 200, headers: { ...cors, "Content-Type": "application/json", "X-AI-Provider": p.name } });
+      return new Response(text, { status: 200, headers: { ...cors, "Content-Type": "application/json", "X-AI-Provider": vision ? p.name + "-vision" : p.name } });
     }
     const status = r ? r.status : 503;
     lastStatus = status;

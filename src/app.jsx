@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
 import { supabase, backendConfigured } from './lib/supabaseClient';
+import { wantsImages, renderForQuestion, askVision, MAX_VISION_PAGES } from './lib/visionService';
+
+// The original uploaded file stays in memory (not saved) so page images can be rendered for picture questions.
+let lastUploadedFile = null;
 import { webllmService } from './lib/webllmService';
 import { embeddingsService } from './lib/embeddingsService';
 import { splitIntoChunks, storePDFChunks, searchPDFChunks } from './lib/pdfChunksService';
@@ -736,6 +740,7 @@ const App = () => {
         const { data: sub } = supabase.auth.onAuthStateChange(() => { refreshCoins(); });
         return () => sub?.subscription?.unsubscribe?.();
     }, [refreshCoins]);
+    useEffect(() => { if (!error) return; const id = setTimeout(() => setError(''), 9000); return () => clearTimeout(id); }, [error]);
     useEffect(() => { if (!successMessage) return; const id = setTimeout(() => setSuccessMessage(''), 3000); return () => clearTimeout(id); }, [successMessage]);
     const addCoins = useCallback(async (amount) => {
         let signedIn = false;
@@ -2953,7 +2958,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 
                 // More detailed error handling
                 if (response.status === 401) {
-                    throw new Error(`Unauthorized (401): Please sign in again.`);
+                    { const e401 = new Error(`Unauthorized (401): Please sign in again.`); e401.noRetry = true; throw e401; }
                 } else if (response.status === 403) {
                     throw new Error(`Access denied (403). ${errorMessage}`);
                 } else if (response.status === 404) {
@@ -2967,7 +2972,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             }
             return response;
         } catch (error) {
-            if (i === retries - 1) throw error;
+            if (error?.noRetry || i === retries - 1) throw error;
             await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
         }
     }
@@ -2977,6 +2982,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         // This now uploads to the current chat session
         const file = event.target.files[0];
         if (!file) return;
+        lastUploadedFile = file;
 
         // File size validation: up to 100 MB when the fast PDF server does the work (the browser only streams the file to it);
         // over 60 MB is refused for in-browser reading because it keeps several copies of the file in memory.
@@ -3503,6 +3509,38 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         
         // Save to Supabase (with localStorage fallback)
         await insertMessage(userId, 'user', currentInput);
+
+        // --- Picture questions: look at page images with the vision model (max pages per question) ---
+        if (fileContent && lastUploadedFile && lastUploadedFile.name === fileContent.name && wantsImages(currentInput)) {
+            const ar = lang === 'ar' || /[\u0600-\u06FF]/.test(currentInput);
+            const noteBase = ar ? 'بصّ على صور الصفحات دلوقتي' : 'I am looking at the page images now';
+            try {
+                const { data: { session: vs } = {} } = await supabase.auth.getSession();
+                if (!vs?.access_token) { const e0 = new Error('Unauthorized (401)'); throw e0; }
+                const { images, pages } = await renderForQuestion(lastUploadedFile, currentInput, loadPdfJs);
+                const lookingMsg = { role: 'model', parts: [{ text: `${noteBase} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')})...` }] };
+                setChatHistory([...updatedHistory, lookingMsg]);
+                const answer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang });
+                const finalText = `${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`;
+                const finalHist = [...updatedHistory, { role: 'model', parts: [{ text: finalText }] }];
+                setChatHistory(finalHist);
+                updateChatSession(currentChatId, { messages: finalHist });
+                localStorage.setItem(localHistoryKey, JSON.stringify(finalHist));
+                if (userId && !userId.startsWith('guest-')) insertMessage(userId, 'model', finalText).catch(() => {});
+            } catch (ve) {
+                console.error('Vision error:', ve);
+                setChatHistory(chatHistory);
+                const m = String(ve?.message || '');
+                setError(/401|Unauthorized|sign in/i.test(m)
+                    ? 'You are not signed in, so the AI tutor cannot answer. Please sign in and try again. | لازم تسجلي دخول عشان سمير يرد.'
+                    : /429|busy|limit/i.test(m)
+                        ? 'The AI tutor is busy or the daily limit was reached. Try again in a minute. | سمير مشغول أو خلص الحد اليومي. جربي بعد دقيقة.'
+                        : 'I could not look at the page images this time. Please try again. | معرفتش أبص على صور الصفحات المرة دي. جربي تاني.');
+            } finally {
+                setIsLoading(false);
+            }
+            return;
+        }
 
         // --- 1. Prepare Memory Context for AI ---
         let memoryContext = '';
@@ -5533,17 +5571,17 @@ ${documentText}
                 </div>
             )}
 
-            {successMessage && (
-                <div className="fixed top-16 left-1/2 transform -translate-x-1/2 max-w-[90vw] text-sm bg-green-100 border border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-xl transition duration-500 z-50">
-                    <strong className="font-bold">Success!</strong>
-                    <span className="block sm:inline ml-2">{successMessage}</span>
-                </div>
-            )}
-            
-            {error && (
-                <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-6 py-3 rounded-lg shadow-xl transition duration-500 z-50" role="alert">
-                    <strong className="font-bold">Error!</strong>
-                    <span className="block sm:inline ml-2">{error}</span>
+            {(error || successMessage) && (
+                <div className="fixed left-3 right-3 bottom-24 md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:max-w-md z-50 pointer-events-none flex flex-col gap-2 items-center">
+                    {error && (
+                        <div className="pointer-events-auto w-full text-sm bg-red-100 border border-red-300 text-red-800 pl-3 pr-2 py-2 rounded-xl shadow-lg flex items-start gap-2" role="alert">
+                            <span className="flex-1 leading-snug" style={{ maxHeight: '4.5rem', overflowY: 'auto' }}>{String(error).replace(/^❌\s*/, '')}</span>
+                            <button type="button" onClick={() => setError('')} className="text-red-700 text-lg leading-none px-2" aria-label="Close">×</button>
+                        </div>
+                    )}
+                    {successMessage && (
+                        <div className="pointer-events-auto w-full text-sm bg-green-100 border border-green-300 text-green-800 px-3 py-2 rounded-xl shadow-lg leading-snug">{successMessage}</div>
+                    )}
                 </div>
             )}
             
