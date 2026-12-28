@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* ========== Twilight Glass - Design System 2026 ========== */
+
+:root {
+  /* Twilight Palette */
+  --bg-deep: #020617;
+  --bg-twilight: #1e1b4b;
+  --accent-glow: #7c3aed;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  /* Legacy aliases */
+  --twilight-deep: #020617;
+  --twilight-glow-purple: #1e1b4b;
+  --twilight-glow-blue: #1e3a8a;
+  --twilight-text-primary: #ffffff;
+  --twilight-text-secondary: #94a3b8;
+  
+  font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+  color: var(--text-primary);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: clip;
+  background: radial-gradient(circle at 50% 0%, var(--bg-twilight) 0%, var(--bg-deep) 70%);
+  background-attachment: fixed;
+  color: var(--twilight-text-primary);
+}
+#root {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* خلفية التوهج - للطبقة الثابتة في الخلف */
+.bg-glow {
+  background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #020617 100%);
+}
+
+/* تأثير الزجاج الحقيقي */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --- Hover glow effect --- */
+.hover-glow:hover {
+  text-shadow: 0 0 8px var(--accent-glow);
+  color: #e2d9fd;
+  transition: all 0.3s ease;
+}
+
+/* --- Remove default borders / outlines --- */
+table, td, th, fieldset {
+  border: none;
+}
+input, button, textarea {
+  outline: none;
+}
+
+/* Two Blur Blobs - معطلة مؤقتاً لاختبار النقر */
+/*
+body::before, body::after { content: ''; position: fixed; width: 600px; height: 600px; border-radius: 50%; pointer-events: none !important; z-index: -1; }
+body::before { top: -200px; left: -200px; background: rgba(124, 58, 237, 0.2); filter: blur(100px); }
+body::after { bottom: -200px; right: -200px; background: rgba(37, 99, 235, 0.2); filter: blur(100px); }
+*/
+
+a {
+  font-weight: 500;
+  color: #a78bfa;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #c4b5fd;
+}
+
+h1, h2, h3 {
+  color: var(--twilight-text-primary);
+}
+p {
+  color: var(--twilight-text-secondary);
+}
+
+/* إلغاء أي خلفية رمادية افتراضية للأزرار - ضمان قابلية النقر */
+button {
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  pointer-events: auto;
+}
+button:focus,
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.5);
+}
+
+/* Zero Borders - Chat scroll area */
+.chat-scroll-area {
+  scroll-behavior: smooth;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.chat-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.chat-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Twilight Utility Classes */
+.twilight-heading {
+  color: var(--twilight-text-primary);
+  font-weight: 700;
+}
+.twilight-text-secondary {
+  color: var(--twilight-text-secondary);
+}
+
+/* Purple glow for headings - breaks monotony */
+.heading-glow {
+  color: #c4b5fd;
+  text-shadow: 0 0 20px rgba(196, 181, 253, 0.4);
+}
+
+/* --- Arabic-friendly chat bubbles --- */
+.chat-bubble {
+  text-align: start;
+  line-height: 1.8;
+}
+
+/* --- Ensure clickable elements have pointer cursor --- */
+button,
+a,
+[role="button"],
+.nav-button,
+.menu-button {
+  cursor: pointer;
+}
+
+/* ===== Samir redesign: ink navy + teal + gold ===== */
+:root { --bg-deep:#071a24; --bg-twilight:#0f3a47; }
+html, body { background: radial-gradient(circle at 50% -10%, #11485a 0%, #071a24 65%) fixed; }
+.samir-header { background: rgba(7,26,36,.92); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(245,185,66,.18); }
+.samir-tabbar { background: rgba(7,26,36,.96); backdrop-filter: blur(14px); border-top: 1px solid rgba(245,185,66,.2); padding-bottom: env(safe-area-inset-bottom); }
+.samir-chip { background: rgba(245,185,66,.14); color:#fcd34d; border:1px solid rgba(245,185,66,.35); padding:.3rem .7rem; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap; }
+.samir-icon-btn { width:2.25rem; height:2.25rem; border-radius:.75rem; background:rgba(255,255,255,.08); color:#fff; font-size:1.1rem; }
+.samir-card { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); }
+.samir-sheet { background:#0c2a37; border:1px solid rgba(245,185,66,.2); }
+.samir-btn-gold { background: linear-gradient(135deg,#fcd34d,#f59e0b); color:#2a1a00; }
+.samir-btn-ghost { background: rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.18); }
+.samir-hero-shade { background: linear-gradient(to top, rgba(7,26,36,.95) 5%, rgba(7,26,36,.15) 55%, transparent); }
+.samir-hero { box-shadow: 0 10px 40px rgba(0,0,0,.4); border:1px solid rgba(245,185,66,.25); }
+
+/* ===== Accessibility options ===== */
+html.a11y-dyslexia, html.a11y-dyslexia body, html.a11y-dyslexia * { font-family: 'Lexend', 'Cairo', sans-serif !important; letter-spacing: .03em; word-spacing: .1em; line-height: 1.7; }
+html.a11y-large { font-size: 118%; }
+html.a11y-contrast body { background: #000 !important; }
+html.a11y-contrast .samir-card, html.a11y-contrast .samir-sheet { background: #000 !important; border: 2px solid #fff !important; }
+html.a11y-contrast * { color-scheme: dark; }
+html.a11y-contrast .text-white\/60, html.a11y-contrast .text-white\/70, html.a11y-contrast .text-white\/75, html.a11y-contrast .text-white\/80, html.a11y-contrast .text-white\/50, html.a11y-contrast .text-white\/45 { color: #fff !important; }
+html.a11y-focus footer, html.a11y-focus .samir-hero, html.a11y-focus .samir-chip { display: none !important; }
+html.a11y-focus main { padding-bottom: 1rem !important; }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samir-tutor-sigma.vercel.app/sitemap.xml
