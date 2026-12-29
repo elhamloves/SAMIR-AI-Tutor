@@ -1,5 +1,6 @@
 import React from 'react';
 import { GoalCard } from './Study.jsx';
+import ReportCard from './components/ReportCard.jsx';
 
 const COPY = {
   en: {
@@ -55,7 +56,7 @@ const COPY = {
   },
 };
 
-export default function Home({ lang, setMode, coins, name, onFile, booksPanel = null }) {
+export default function Home({ lang, setMode, coins, name, onFile, booksPanel = null, userId = null }) {
   const c = COPY[lang] || COPY.en;
   const fileRef = React.useRef(null);
   const photoRef = React.useRef(null);
@@ -74,6 +75,7 @@ export default function Home({ lang, setMode, coins, name, onFile, booksPanel = 
       <div className="mt-4">{booksPanel}</div>
 
       <div className="mt-4"><GoalCard lang={lang} /></div>
+      <ReportCard lang={lang} onOpen={setMode} userId={userId} />
       <div className="samir-card rounded-2xl mt-4 px-4 py-3 flex items-center justify-between">
         <span className="text-sm text-white/80">🪙 {c.coins}</span>
         <span className="text-xl font-extrabold text-amber-300">{coins}</span>

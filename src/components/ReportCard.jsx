@@ -1,0 +1,170 @@
+import React, { useEffect, useState } from 'react';
+import { loadReport } from '../lib/dailyReport.js';
+
+// The student's daily report: what they did today, what needs more work, and how long that looks
+// like at their own pace. Every number comes from their own rows; when there is not enough of their
+// data the card says so rather than inventing a figure.
+
+const COPY = {
+  ar: {
+    title: 'تقرير النهارده',
+    sub: 'من مذاكرتك إنت، مش من أرقام عامة.',
+    minutes: 'دقيقة',
+    questions: 'سؤال',
+    pages: 'صفحة',
+    todayLessons: 'اللي ذاكرته النهارده',
+    focus: 'الأولوية بكره',
+    noFocus: 'مفيش حاجة متأخرة عنك. كمّل على نفس اللي إنت فيه.',
+    need: 'محتاجة شغل',
+    est: 'حوالي {h} ساعة على وتيرتك إنت',
+    estShort: 'حوالي {m} دقيقة على وتيرتك إنت',
+    week: 'الأسبوع: {d} أيام مذاكرة · {q} سؤال · {min} دقيقة',
+    thin: 'لسه مفيش بيانات كفاية لعمل تقرير. ابدأ بدرس واحد أو كويز وهتلاقي التقرير هنا.',
+    weak: 'أضعف درس في الكويزات: {tag} ({p}%)',
+    whyPages: 'فتحت {n} صفحة منها',
+    whyFew: 'وسألت {n} سؤال بس',
+    whyStale: 'وبقالك {n} يوم ما رجعتهاش',
+    whyQuiz: 'وجبت {p}% في الكويز',
+    loading: 'بنجهّز التقرير…',
+  },
+  en: {
+    title: "Today's report",
+    sub: 'From your own studying, not from general numbers.',
+    minutes: 'minutes',
+    questions: 'questions',
+    pages: 'pages',
+    todayLessons: 'What you studied today',
+    focus: "Tomorrow's first job",
+    noFocus: 'Nothing is behind. Keep going on what you are on.',
+    need: 'needs work',
+    est: 'about {h}h at your own pace',
+    estShort: 'about {m} min at your own pace',
+    week: 'This week: {d} {dayWord} · {q} {qWord} · {min} {mWord}',
+    thin: 'Not enough data for a report yet. Start one lesson or one quiz and the report appears here.',
+    weak: 'Weakest quiz lesson: {tag} ({p}%)',
+    whyPages: 'you opened {n} pages',
+    whyFew: 'and asked only {n} question(s)',
+    whyStale: 'not touched for {n} days',
+    whyQuiz: 'you scored {p}% on the quiz',
+    loading: 'Preparing your report…',
+  },
+  es: {
+    title: 'Informe de hoy',
+    sub: 'De tu propio estudio, no de cifras generales.',
+    minutes: 'minutos',
+    questions: 'preguntas',
+    pages: 'páginas',
+    todayLessons: 'Lo que estudiaste hoy',
+    focus: 'Primera tarea de mañana',
+    noFocus: 'No hay nada atrasado. Sigue con lo que estás.',
+    need: 'necesita trabajo',
+    est: 'unas {h} h a tu ritmo',
+    estShort: 'unos {m} min a tu ritmo',
+    week: 'Esta semana: {d} días de estudio · {q} preguntas · {min} minutos',
+    thin: 'Aún no hay datos suficientes. Empieza una lección o un cuestionario y el informe aparece aquí.',
+    weak: 'Lección más floja en el cuestionario: {tag} ({p}%)',
+    whyPages: 'abriste {n} páginas',
+    whyFew: 'y preguntaste solo {n}',
+    whyStale: 'sin tocarlo desde hace {n} días',
+    whyQuiz: 'sacaste {p}% en el cuestionario',
+    loading: 'Preparando tu informe…',
+  },
+};
+
+export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
+  const c = COPY[lang] || COPY.en;
+  const [r, setR] = useState(null);
+  const [state, setState] = useState('loading');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const data = await loadReport({ userId, days: 7 });
+        if (!alive) return;
+        setR(data);
+        setState(data ? 'ready' : 'guest');
+      } catch { if (alive) setState('guest'); }
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+
+  if (state === 'guest') return null;
+  if (state === 'loading') {
+    return <div className="samir-card rounded-2xl mt-4 p-4 text-xs text-white/60">{c.loading}</div>;
+  }
+  if (!r || !r.enoughData) {
+    return (
+      <div className="samir-card rounded-2xl mt-4 p-4">
+        <div className="text-sm font-bold text-white">📋 {c.title}</div>
+        <p className="text-xs text-white/60 mt-1 leading-snug">{c.thin}</p>
+      </div>
+    );
+  }
+
+  const f = r.focus;
+  const whys = [];
+  if (f) {
+    for (const w of f.why) {
+      if (w.kind === 'pages') whys.push(c.whyPages.replace('{n}', w.n));
+      if (w.kind === 'fewQuestions') whys.push(c.whyFew.replace('{n}', w.n));
+      if (w.kind === 'stale') whys.push(c.whyStale.replace('{n}', w.n));
+      if (w.kind === 'lowQuiz') whys.push(c.whyQuiz.replace('{p}', Math.round(w.acc * 100)));
+    }
+  }
+
+  return (
+    <div className="samir-card rounded-2xl mt-4 p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-sm font-bold text-white">📋 {c.title}</div>
+        <div className="text-[10px] text-white/40">{r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short' }) : ''}</div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div><div className="text-lg font-extrabold text-white">{r.today.minutes}</div><div className="text-[11px] text-white/60">{r.today.minutes === 1 ? (lang === 'ar' ? 'دقيقة' : lang === 'es' ? 'minuto' : 'minute') : c.minutes}</div></div>
+        <div><div className="text-lg font-extrabold text-white">{r.today.questions}</div><div className="text-[11px] text-white/60">{r.today.questions === 1 ? (lang === 'ar' ? 'سؤال' : lang === 'es' ? 'pregunta' : 'question') : c.questions}</div></div>
+        <div><div className="text-lg font-extrabold text-white">{r.today.pages}</div><div className="text-[11px] text-white/60">{c.pages}</div></div>
+      </div>
+
+      {r.today.lessons.length > 0 && (
+        <div className="mt-2 text-[11px] text-white/55 leading-snug">
+          {c.todayLessons}: {r.today.lessons.join(' · ')}
+        </div>
+      )}
+
+      <div className="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/5 p-3">
+        <div className="text-[11px] font-bold text-amber-300">{c.focus}</div>
+        {f ? (
+          <>
+            <div className="text-sm font-bold text-white mt-1 leading-snug">{f.label}</div>
+            <div className="text-[11px] text-white/70 mt-1 leading-snug">{whys.join(' · ')}</div>
+            {r.estimateHours && (
+              <div className="text-[11px] text-emerald-200/90 mt-1">
+                {r.estimateHours >= 1
+                  ? c.est.replace('{h}', r.estimateHours.toFixed(1))
+                  : c.estShort.replace('{m}', Math.round(r.estimateHours * 60))}
+              </div>
+            )}
+            {onOpen && (
+              <button type="button" onClick={() => onOpen('study')} className="samir-btn-gold rounded-lg px-3 py-1.5 text-[11px] font-bold mt-2">
+                {lang === 'ar' ? 'افتح أدوات المذاكرة' : lang === 'es' ? 'Abrir herramientas' : 'Open study tools'}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-[11px] text-white/70 mt-1">{c.noFocus}</p>
+        )}
+      </div>
+
+      {r.weakest && (
+        <div className="text-[11px] text-white/55 mt-2">
+          {c.weak.replace('{tag}', r.weakest.tag).replace('{p}', Math.round(r.weakest.acc * 100))}
+        </div>
+      )}
+
+      <div className="text-[10px] text-white/40 mt-2 border-t border-white/10 pt-2">
+        {c.week.replace('{d}', r.daysActive).replace('{q}', r.week.questions).replace('{qWord}', r.week.questions === 1 ? (lang === 'ar' ? 'سؤال' : lang === 'es' ? 'pregunta' : 'question') : (lang === 'ar' ? 'أسئلة' : lang === 'es' ? 'preguntas' : 'questions')).replace('{min}', r.week.minutes).replace('{mWord}', r.week.minutes === 1 ? (lang === 'ar' ? 'دقيقة' : lang === 'es' ? 'minuto' : 'minute') : (lang === 'ar' ? 'دقائق' : lang === 'es' ? 'minutos' : 'minutes')).replace('{dayWord}', r.daysActive === 1 ? (lang === 'ar' ? 'يوم' : lang === 'es' ? 'día' : 'day') : (lang === 'ar' ? 'أيام' : lang === 'es' ? 'días' : 'days'))}
+      </div>
+    </div>
+  );
+}

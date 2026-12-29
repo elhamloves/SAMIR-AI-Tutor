@@ -31,8 +31,15 @@ const aiMsg = (lang) => tr(lang, 'AI is not connected yet. This works in basic m
 
 // ---------- goal + streak ----------
 export function GoalCard({ lang }) {
-  const [p, setP] = useState(S.getProgress());
-  useEffect(() => { const f = () => setP(S.getProgress()); window.addEventListener('samir-study-update', f); return () => window.removeEventListener('samir-study-update', f); }, []);
+  const [p, setP] = useState(S.getProgressLocal());
+  useEffect(() => {
+    let alive = true;
+    const load = async () => { const r = await S.getProgress(); if (alive) setP(r); };
+    load();
+    const f = () => load();
+    window.addEventListener('samir-study-update', f);
+    return () => { alive = false; window.removeEventListener('samir-study-update', f); };
+  }, []);
   const pct = Math.min(100, Math.round((p.done / p.goal) * 100));
   return (
     <div className="samir-card rounded-2xl p-4">
@@ -47,7 +54,7 @@ export function GoalCard({ lang }) {
       <div className="flex items-center gap-2 mt-3 text-xs text-white/70">
         {tr(lang, 'Goal:', 'الهدف:', 'Meta:')}
         {[5, 10, 20].map((n) => (
-          <button key={n} type="button" onClick={() => { S.setGoal(n); setP(S.getProgress()); }} className={`px-3 py-1 rounded-lg ${p.goal === n ? 'samir-btn-gold font-bold' : 'samir-btn-ghost'}`}>{n}</button>
+          <button key={n} type="button" onClick={async () => { setP(await S.setGoal(n)); }} className={`px-3 py-1 rounded-lg ${p.goal === n ? 'samir-btn-gold font-bold' : 'samir-btn-ghost'}`}>{n}</button>
         ))}
         {p.reached && <span className="text-emerald-300 font-bold ms-auto">✓ {tr(lang, 'Done today!', 'خلصت هدف النهارده!', '¡Meta de hoy cumplida!')}</span>}
       </div>

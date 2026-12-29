@@ -18,6 +18,8 @@ import { passagesFromBookText, normalizeArabic } from './lib/pageTextSearch';
 import { rewriteQuery } from './lib/queryRewrite';
 import { getStrictPDFPrompt, formatForWebLLM, validatePDFChunksExist, detectMode } from './lib/strictPDFChat';
 import { detectLanguage } from './lib/languageDetector';
+import { logQuestion, logPages, startStudyClock, setStudyClockUser, citedPages } from './lib/studyStats';
+import { setStoreUser } from './studyStore';
 import Tesseract from 'tesseract.js';
 import Privacy from './Privacy.jsx';
 import Pricing from './Pricing.jsx';
@@ -33,6 +35,7 @@ import { readPagesInBatches, readImageText } from './lib/scannedBookRunner';
 import { getCoverage, rebuildBookText, rebuildTrustedBookText, savePageResults, bestPagesForQuery } from './lib/pdfPageState';
 import { storePDFMetadata, getPDFMetadata } from './lib/pdfMetadataService';
 import LoadingState from './components/LoadingState';
+import WeeklySummary from './components/WeeklySummary.jsx';
 import StatCard from './components/StatCard';
 import SummaryCard from './components/SummaryCard';
 import AboutMode from './components/AboutMode';
@@ -3983,6 +3986,14 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         // Save to Supabase (with localStorage fallback)
         await insertMessage(userId, 'user', currentInput);
 
+        // Today's report counts this question and the file it was about. Fire and forget: a counter
+        // must never hold up or break the answer.
+        logQuestion({
+            userId,
+            fileKey: fileContent?.name || lastUploadedFile?.name || null,
+            label: fileContent?.name || lastUploadedFile?.name || null,
+        });
+
         // --- Picture questions: look at page images with the vision model (max pages per question) ---
         // A picture or equation question only goes to the paid model up front when there is no
         // text to read: an uploaded photo, or a file whose text never came through. When the page
@@ -4696,6 +4707,11 @@ The document may contain more than one passage, text, question or exercise, each
                 );
                 
                 const response = await Promise.race([fetchPromise, timeoutPromise]);
+                // The pages this answer pointed at are pages Samir actually showed the student.
+                try {
+                    const shown = citedPages(typeof response === 'string' ? response : (response?.text || ''));
+                    if (shown.length) logPages({ userId, fileKey: fileContent?.name || null, label: fileContent?.name || null, pages: shown });
+                } catch { /* ignore */ }
                 const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1);
                 console.log(`API call completed in ${elapsedTime} seconds`);
                 
@@ -5310,6 +5326,13 @@ ${documentText}
     
     // --- Supabase Tracker Save ---
 
+    // Minutes spent with the app open, written about one minute at a time while it is visible.
+    useEffect(() => {
+        setStudyClockUser(userId);
+        setStoreUser(userId);
+        startStudyClock();
+    }, [userId]);
+
     const saveQuizResult = (finalState, timeTaken) => {
         const score = finalState.results.filter(r => r.correct).length;
         try {
@@ -5337,6 +5360,7 @@ ${documentText}
                 supabase.from('quiz_results').insert([newResult]).then(({ error: qErr }) => { if (qErr) console.warn('Could not save quiz result to database', qErr); });
             }
 
+            logQuestion({ userId, fileKey: fileContent?.name || null, label: fileContent?.name || null });
             addCoins(5); // +5 Samir coins reward for completing quiz
             setSuccessMessage(`Quiz results saved! Score: ${score}/${finalState.questions.length} (+5 Samir coins)`);
             setTimeout(() => setSuccessMessage(''), 5000);
@@ -5601,11 +5625,14 @@ ${documentText}
         if (isTrackerLoading) return <LoadingState />;
         // Don't check isChatLoaded - it's always enabled now
         if (!trackerData || trackerData.quizResults.length === 0) return (
+            <div className="space-y-4">
+            <WeeklySummary lang={lang} userId={userId} />
             <div className="p-6 text-center space-y-4 bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 rounded-xl shadow-2xl h-full flex flex-col items-center justify-center text-white">
                 <h2 className="text-3xl font-bold">{T.noData}</h2>
                 <p className="text-lg text-blue-200">
                     {T.noDataNote}
                 </p>
+            </div>
             </div>
         );
 
@@ -6397,7 +6424,7 @@ ${documentText}
             case 'privacy':
                 return <Privacy lang={lang} onOpenTerms={() => setMode('terms')} onDelete={deleteMyChatHistory} isGuest={!userId || String(userId).startsWith('guest-')} />;
             case 'home':
-                return <Home lang={lang} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} booksPanel={<div className="mb-3"><BooksPanel compact withUpload /></div>} />;
+                return <Home lang={lang} userId={userId} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} booksPanel={<div className="mb-3"><BooksPanel compact withUpload /></div>} />;
             case 'study':
                 return <Study lang={lang} lessonText={fileContent?.text || ''} lessonName={fileContent?.name || ''} setMode={setMode} addCoins={addCoins} />;
             case 'tutor':

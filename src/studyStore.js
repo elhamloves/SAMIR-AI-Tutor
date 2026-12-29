@@ -1,3 +1,5 @@
+import { supabase } from './lib/supabaseClient';
+
 // Device-local study data (works in guest mode; no server needed).
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -7,19 +9,63 @@ export const dayKey = (d = new Date()) => {
 const addDays = (key, n) => { const [y, m, d] = key.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 
 // ---- daily goal + streak ----
+// The goal and the streak belong to the student, not to the device: signed in, they are read from and
+// written to the database through my_study_progress / log_study_action / set_study_goal, so the numbers
+// are the same on any browser. Guests (no account) keep the device-local copy below.
+let storeUser = null;
+export const setStoreUser = (id) => {
+  const next = id && !String(id).startsWith('guest-') ? id : null;
+  if (next === storeUser) return;
+  storeUser = next;
+  // a card already on screen was showing the guest copy; reload it from the account
+  setTimeout(() => { try { window.dispatchEvent(new Event('samir-study-update')); } catch { /* ignore */ } }, 0);
+};
+const bump = () => { try { window.dispatchEvent(new Event('samir-study-update')); } catch { /* ignore */ } };
+const norm = (j) => ({ goal: Number(j?.goal ?? 10), done: Number(j?.done ?? 0), streak: Number(j?.streak ?? 0), reached: !!j?.reached });
+
 export const getGoal = () => read('samir_goal', 10);
-export const setGoal = (n) => write('samir_goal', n);
 export const getActivity = () => read('samir_activity', {}); // { 'YYYY-MM-DD': count }
-export function logActivity(n = 1) {
+export function logActivityLocal(n = 1) {
   const a = getActivity(); const k = dayKey(); a[k] = (a[k] || 0) + n; write('samir_activity', a);
-  window.dispatchEvent(new Event('samir-study-update'));
+  bump();
 }
-export function getProgress() {
+export function getProgressLocal() {
   const goal = getGoal(); const a = getActivity(); const today = dayKey(); const done = a[today] || 0;
   // streak = consecutive days (ending today, or yesterday if today not done yet) that met the goal
   let k = done >= goal ? today : addDays(today, -1); let streak = 0;
   while ((a[k] || 0) >= goal && goal > 0) { streak++; k = addDays(k, -1); }
   return { goal, done, streak, reached: done >= goal };
+}
+
+export async function getProgress() {
+  if (storeUser) {
+    try {
+      const { data, error } = await supabase.rpc('my_study_progress');
+      if (!error && data) return norm(data);
+    } catch { /* fall back to the device copy */ }
+  }
+  return getProgressLocal();
+}
+
+export async function setGoal(n) {
+  if (storeUser) {
+    try {
+      const { data, error } = await supabase.rpc('set_study_goal', { p_goal: n });
+      if (!error && data) { bump(); return norm(data); }
+    } catch { /* fall back */ }
+  }
+  write('samir_goal', n); bump(); return getProgressLocal();
+}
+
+export async function logActivity(n = 1) {
+  if (storeUser) {
+    try {
+      const { data, error } = await supabase.rpc('log_study_action', { p_n: n });
+      if (!error) { bump(); return data ? norm(data) : null; }
+    } catch { /* fall back */ }
+  }
+  logActivityLocal(n);
+  return getProgressLocal();
 }
 
 // ---- mistake notebook ----
