@@ -26,6 +26,12 @@ const COPY = {
     whyStale: 'وبقالك {n} يوم ما رجعتهاش',
     whyQuiz: 'وجبت {p}% في الكويز',
     loading: 'بنجهّز التقرير…',
+    planTitle: 'خطة بكره',
+    planWhyQuiz: 'جبت {p}% في الكويز',
+    planWhyStale: 'بقالك {n} يوم ما رجعتهاش',
+    planWhyFew: 'سألت {n} سؤال بس',
+    planWhyPages: 'فتحت {n} صفحة',
+    nudge: 'هبعتلك تنبيه الساعة {h}، لأنك بتذاكر وقتها.',
   },
   en: {
     title: "Today's report",
@@ -47,6 +53,12 @@ const COPY = {
     whyStale: 'not touched for {n} days',
     whyQuiz: 'you scored {p}% on the quiz',
     loading: 'Preparing your report…',
+    planTitle: "Tomorrow's plan",
+    planWhyQuiz: 'you scored {p}% on the quiz',
+    planWhyStale: 'not opened for {n} days',
+    planWhyFew: 'only {n} question(s)',
+    planWhyPages: 'you opened {n} pages',
+    nudge: "I'll nudge you at {h}, the hour you usually study.",
   },
   es: {
     title: 'Informe de hoy',
@@ -68,6 +80,12 @@ const COPY = {
     whyStale: 'sin tocarlo desde hace {n} días',
     whyQuiz: 'sacaste {p}% en el cuestionario',
     loading: 'Preparando tu informe…',
+    planTitle: 'Plan de mañana',
+    planWhyQuiz: 'sacaste {p}% en el cuestionario',
+    planWhyStale: 'sin abrir desde hace {n} días',
+    planWhyFew: 'solo {n} pregunta(s)',
+    planWhyPages: 'abriste {n} páginas',
+    nudge: 'Te aviso a las {h}, la hora en que sueles estudiar.',
   },
 };
 
@@ -155,6 +173,37 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
           <p className="text-[11px] text-white/70 mt-1">{c.noFocus}</p>
         )}
       </div>
+
+      {Array.isArray(r.plan) && r.plan.length > 0 && (
+        <div className="mt-3 rounded-xl border border-white/10 p-3">
+          <div className="text-[11px] font-bold text-white/80">{c.planTitle}</div>
+          <ol className="mt-1 space-y-1.5">
+            {r.plan.map((it, i) => {
+              const w = it.reason || {};
+              const why = w.kind === 'text' ? w.text
+                : w.kind === 'lowQuiz' ? c.planWhyQuiz.replace('{p}', Math.round((w.acc || 0) * 100))
+                : w.kind === 'stale' ? c.planWhyStale.replace('{n}', w.n)
+                : w.kind === 'fewQuestions' ? c.planWhyFew.replace('{n}', w.n)
+                : w.kind === 'pages' ? c.planWhyPages.replace('{n}', w.n)
+                : '';
+              return (
+                <li key={i} className="flex gap-2 items-start">
+                  <span className="text-[11px] font-bold text-amber-300 mt-[1px]">{i + 1}.</span>
+                  <span className="min-w-0">
+                    <span className="block text-[12px] font-bold text-white leading-snug truncate">{it.label}</span>
+                    {why && <span className="block text-[11px] text-white/60 leading-snug">{why}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {typeof r.nudgeHour === 'number' && (
+            <div className="text-[11px] text-emerald-200/90 mt-2">
+              {c.nudge.replace('{h}', new Date(2020, 0, 1, r.nudgeHour).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB', { hour: 'numeric' }))}
+            </div>
+          )}
+        </div>
+      )}
 
       {r.weakest && (
         <div className="text-[11px] text-white/55 mt-2">

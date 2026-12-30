@@ -100,6 +100,52 @@ export async function loadReport({ userId = null, days = 7 } = {}) {
   }).sort((a, b) => b.score - a.score);
 
   const focus = scored.length && scored[0].score > 0 ? scored[0] : null;
+
+  // Tomorrow's plan: the lessons that need work, strongest reason first, at most three, and only
+  // lessons with a reason. Each item carries one short reason taken from that lesson's own rows.
+  const reasonOf = (l) => {
+    const kinds = (l.why || []).map((w) => w.kind);
+    if (kinds.includes('lowQuiz')) return (l.why.find((w) => w.kind === 'lowQuiz'));
+    if (kinds.includes('stale')) return (l.why.find((w) => w.kind === 'stale'));
+    if (kinds.includes('fewQuestions')) return (l.why.find((w) => w.kind === 'fewQuestions'));
+    if (kinds.includes('pages')) return (l.why.find((w) => w.kind === 'pages'));
+    return null;
+  };
+  const plan = scored
+    .filter((l) => l.score > 0 && reasonOf(l))
+    .slice(0, 3)
+    .map((l) => ({ label: l.label, reason: reasonOf(l), score: Math.round(l.score) }));
+
+  // If Samir has already decided this student's plan on the server (study_plans, written by the
+  // planner from their own mistakes and lessons), that is the plan to show: it is the decision, not a
+  // guess made in the browser. The computed one above stays as the fallback when no plan is stored.
+  let storedPlan = [];
+  let planSource = 'computed';
+  try {
+    const { data: rows } = await withTimeout(
+      supabase.from('study_plans').select('plan_date,items,source').gte('plan_date', today).order('plan_date').limit(1),
+      5000,
+    );
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const items = row && Array.isArray(row.items) ? row.items : [];
+    if (items.length) {
+      storedPlan = items.slice(0, 3).map((it) => ({
+        label: String(it.title || it.detail || '').slice(0, 120),
+        reason: it.reason ? { kind: 'text', text: String(it.reason).slice(0, 140) } : null,
+        kind: it.kind || null,
+        action: it.action || null,
+        date: row.plan_date,
+      })).filter((it) => it.label);
+      if (storedPlan.length) planSource = row.source || 'server';
+    }
+  } catch { /* no stored plan: the computed one is used */ }
+
+  // The hour this student actually studies, from their own last 30 days of activity.
+  let nudgeHour = null;
+  try {
+    const { data: h } = await withTimeout(supabase.rpc('my_nudge_hour'), 4000);
+    if (typeof h === 'number' && h >= 0 && h <= 23) nudgeHour = h;
+  } catch { /* no pattern yet: the card simply does not promise an hour */ }
   const pagesToReview = focus ? Math.min(focus.pages || 0, 12) : 0;
   const estimateHours = focus && minutesPerPage && pagesToReview >= 2
     ? Math.max(0.25, (pagesToReview * minutesPerPage) / 60)
@@ -131,6 +177,9 @@ export async function loadReport({ userId = null, days = 7 } = {}) {
       lessons: lessons.size,
     },
     lessons: scored,
+    plan: storedPlan.length ? storedPlan : plan,
+    planSource,
+    nudgeHour,
     focus,
     estimateHours,
     minutesPerPage,
