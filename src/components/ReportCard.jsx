@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { loadReport } from '../lib/dailyReport.js';
-import { pushState, subscribeToNudges } from '../lib/push.js';
+import { myTelegramLink, openTelegramLink } from '../lib/telegram.js';
 
 // The student's daily report: what they did today, what needs more work, and how long that looks
 // like at their own pace. Every number comes from their own rows; when there is not enough of their
@@ -35,12 +35,13 @@ const COPY = {
     planWhyFew: 'سألت {n} سؤال بس',
     planWhyPages: 'فتحت {n} صفحة',
     nudge: 'بتذاكر عادة الساعة {h}.',
-    pushAsk: 'شغّل تنبيه المذاكرة',
-    pushBusy: 'بنجهّز…',
-    pushOn: 'التنبيه شغال، هيوصلك على الساعة {h}.',
-    pushOnNoHour: 'التنبيه شغال.',
-    pushBlocked: 'الإشعارات مقفولة في المتصفح. افتحها من إعدادات الموقع عشان التنبيه يوصلك.',
-    pushFailed: 'مش قادر أشغّل التنبيه دلوقتي.',
+    tgTitle: 'خطتك على تليجرام',
+    tgBody: 'اربط حسابك مرة واحدة، وخطة بكره بتوصلك على تليجرام في وقت مذاكرتك.',
+    tgBtn: 'اربط تليجرام',
+    tgBusy: 'بنجهّز الكود…',
+    tgLinked: 'تليجرام متوصل. الخطة بتيجي هناك كل يوم.',
+    tgCode: 'لو الصفحة مفتحتش، ابعت للبوت: /start {c}',
+    tgFail: 'مش قادر أجهّز الكود دلوقتي. جرّب تاني.',
   },
   en: {
     title: "Today's report",
@@ -70,12 +71,13 @@ const COPY = {
     planWhyFew: 'only {n} question(s)',
     planWhyPages: 'you opened {n} pages',
     nudge: 'You usually study around {h}.',
-    pushAsk: 'Turn on the study reminder',
-    pushBusy: 'Setting up…',
-    pushOn: 'The reminder is on for {h}.',
-    pushOnNoHour: 'The reminder is on.',
-    pushBlocked: 'Notifications are blocked in this browser. Allow them in the site settings to get the reminder.',
-    pushFailed: "Couldn't turn the reminder on right now.",
+    tgTitle: 'Your plan on Telegram',
+    tgBody: 'Link once, and tomorrow\'s plan arrives on Telegram at your study time.',
+    tgBtn: 'Connect Telegram',
+    tgBusy: 'Making your code…',
+    tgLinked: 'Telegram is connected. The plan arrives there every day.',
+    tgCode: 'If the page did not open, send the bot: /start {c}',
+    tgFail: "Couldn't make a code right now. Try again.",
   },
   es: {
     title: 'Informe de hoy',
@@ -105,12 +107,13 @@ const COPY = {
     planWhyFew: 'solo {n} pregunta(s)',
     planWhyPages: 'abriste {n} páginas',
     nudge: 'Sueles estudiar sobre las {h}.',
-    pushAsk: 'Activar el recordatorio',
-    pushBusy: 'Preparando…',
-    pushOn: 'El recordatorio está activo a las {h}.',
-    pushOnNoHour: 'El recordatorio está activo.',
-    pushBlocked: 'Las notificaciones están bloqueadas en este navegador. Permítelas en los ajustes del sitio.',
-    pushFailed: 'No se pudo activar el recordatorio ahora.',
+    tgTitle: 'Tu plan en Telegram',
+    tgBody: 'Vincula una vez y el plan de mañana llega a Telegram a tu hora de estudio.',
+    tgBtn: 'Conectar Telegram',
+    tgBusy: 'Preparando tu código…',
+    tgLinked: 'Telegram está conectado. El plan llega ahí cada día.',
+    tgCode: 'Si la página no se abrió, envía al bot: /start {c}',
+    tgFail: 'No se pudo crear un código ahora. Inténtalo otra vez.',
   },
 };
 
@@ -118,7 +121,7 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
   const c = COPY[lang] || COPY.en;
   const [r, setR] = useState(null);
   const [state, setState] = useState('loading');
-  const [push, setPush] = useState({ state: pushState(), busy: false, err: '' });
+  const [tg, setTg] = useState({ linked: false, busy: false, code: '', err: '' });
 
   useEffect(() => {
     let alive = true;
@@ -133,30 +136,21 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
     return () => { alive = false; };
   }, [userId]);
 
-  // Permission already given on an earlier visit: make sure this browser still has a live
-  // subscription stored for the student, without asking them anything again.
+  // Whether this student already has Telegram on the same account.
   useEffect(() => {
-    if (!userId || pushState() !== 'on') return undefined;
+    if (!userId) return undefined;
     let alive = true;
-    subscribeToNudges(userId).then((res) => {
-      if (!alive) return;
-      if (!res.ok && res.reason === 'blocked') setPush((p) => ({ ...p, state: 'blocked' }));
-    }).catch(() => {});
+    myTelegramLink().then((res) => { if (alive) setTg((p) => ({ ...p, linked: res.linked })); });
     return () => { alive = false; };
   }, [userId]);
 
-  const turnOnPush = async () => {
-    setPush((p) => ({ ...p, busy: true, err: '' }));
+  const connectTelegram = async () => {
+    setTg((p) => ({ ...p, busy: true, err: '', code: '' }));
     try {
-      const res = await subscribeToNudges(userId);
-      if (res.ok) { setPush({ state: 'on', busy: false, err: '' }); return; }
-      setPush({
-        state: res.reason === 'blocked' ? 'blocked' : pushState(),
-        busy: false,
-        err: res.reason === 'declined' || res.reason === 'unsupported' ? '' : c.pushFailed,
-      });
+      const code = await openTelegramLink();
+      setTg({ linked: false, busy: false, code, err: '' });
     } catch {
-      setPush((p) => ({ ...p, busy: false, err: c.pushFailed }));
+      setTg({ linked: false, busy: false, code: '', err: c.tgFail });
     }
   };
 
@@ -265,25 +259,24 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
         </div>
       )}
 
-      {(hourLabel || push.state === 'on' || push.state === 'ask' || push.state === 'blocked') && (
-        <div className="mt-3 rounded-xl border border-white/10 p-3">
-          {hourLabel && (
-            <div className="text-[11px] text-emerald-200/90">{c.nudge.replace('{h}', hourLabel)}</div>
-          )}
-          {push.state === 'on' ? (
-            <div className="text-[11px] text-emerald-200/90 mt-1">
-              {hourLabel ? c.pushOn.replace('{h}', hourLabel) : c.pushOnNoHour}
-            </div>
-          ) : push.state === 'blocked' || push.state === 'unsupported' ? (
-            <div className="text-[11px] text-white/50 mt-1 leading-snug">{c.pushBlocked}</div>
-          ) : (
-            <button type="button" onClick={turnOnPush} disabled={push.busy} className="samir-btn-gold rounded-lg px-3 py-1.5 text-[11px] font-bold mt-2 disabled:opacity-60">
-              {push.busy ? c.pushBusy : c.pushAsk}
+      <div className="mt-3 rounded-xl border border-white/10 p-3">
+        {hourLabel && (
+          <div className="text-[11px] text-emerald-200/90">{c.nudge.replace('{h}', hourLabel)}</div>
+        )}
+        <div className="text-[11px] font-bold text-white/80 mt-2">{c.tgTitle}</div>
+        {tg.linked ? (
+          <div className="text-[11px] text-emerald-200/90 mt-1 leading-snug">{c.tgLinked}</div>
+        ) : (
+          <>
+            <p className="text-[11px] text-white/55 mt-1 leading-snug">{c.tgBody}</p>
+            <button type="button" onClick={connectTelegram} disabled={tg.busy} className="samir-btn-gold rounded-lg px-3 py-1.5 text-[11px] font-bold mt-2 disabled:opacity-60">
+              {tg.busy ? c.tgBusy : c.tgBtn}
             </button>
-          )}
-          {push.err && <div className="text-[11px] text-amber-300/80 mt-1 leading-snug">{push.err}</div>}
-        </div>
-      )}
+            {tg.code && <div className="text-[11px] text-white/60 mt-1 leading-snug">{c.tgCode.replace('{c}', tg.code)}</div>}
+            {tg.err && <div className="text-[11px] text-amber-300/80 mt-1 leading-snug">{tg.err}</div>}
+          </>
+        )}
+      </div>
 
       {r.weakest && (
         <div className="text-[11px] text-white/55 mt-2">
