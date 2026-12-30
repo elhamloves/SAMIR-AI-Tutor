@@ -33,7 +33,7 @@ const COPY = {
     planWhyStale: 'بقالك {n} يوم ما رجعتهاش',
     planWhyFew: 'سألت {n} سؤال بس',
     planWhyPages: 'فتحت {n} صفحة',
-    nudge: 'هبعتلك تنبيه الساعة {h}، لأنك بتذاكر وقتها.',
+    nudge: 'بتذاكر عادة الساعة {h}.',
   },
   en: {
     title: "Today's report",
@@ -62,7 +62,7 @@ const COPY = {
     planWhyStale: 'not opened for {n} days',
     planWhyFew: 'only {n} question(s)',
     planWhyPages: 'you opened {n} pages',
-    nudge: "I'll nudge you at {h}, the hour you usually study.",
+    nudge: 'You usually study around {h}.',
   },
   es: {
     title: 'Informe de hoy',
@@ -91,7 +91,7 @@ const COPY = {
     planWhyStale: 'sin abrir desde hace {n} días',
     planWhyFew: 'solo {n} pregunta(s)',
     planWhyPages: 'abriste {n} páginas',
-    nudge: 'Te aviso a las {h}, la hora en que sueles estudiar.',
+    nudge: 'Sueles estudiar sobre las {h}.',
   },
 };
 
