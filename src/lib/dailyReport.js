@@ -134,6 +134,7 @@ export async function loadReport({ userId = null, days = 7 } = {}) {
         reason: it.reason ? { kind: 'text', text: String(it.reason).slice(0, 140) } : null,
         kind: it.kind || null,
         action: it.action || null,
+        detail: String(it.detail || '').slice(0, 80),
         date: row.plan_date,
       })).filter((it) => it.label);
       if (storedPlan.length) planSource = row.source || 'server';
@@ -144,7 +145,11 @@ export async function loadReport({ userId = null, days = 7 } = {}) {
   let nudgeHour = null;
   try {
     const { data: h } = await withTimeout(supabase.rpc('my_nudge_hour'), 4000);
-    if (typeof h === 'number' && h >= 0 && h <= 23) nudgeHour = h;
+    // The RPC answers with the whole pattern ({"hour": 21, "events": 58, "source": "history"}), and
+    // an older shape is a bare hour, so both are accepted.
+    const raw = typeof h === 'string' ? (() => { try { return JSON.parse(h); } catch { return h; } })() : h;
+    const hour = typeof raw === 'number' ? raw : Number(raw?.hour);
+    if (Number.isFinite(hour) && hour >= 0 && hour <= 23) nudgeHour = Math.round(hour);
   } catch { /* no pattern yet: the card simply does not promise an hour */ }
   const pagesToReview = focus ? Math.min(focus.pages || 0, 12) : 0;
   const estimateHours = focus && minutesPerPage && pagesToReview >= 2

@@ -27,6 +27,8 @@ const COPY = {
     whyQuiz: 'وجبت {p}% في الكويز',
     loading: 'بنجهّز التقرير…',
     planTitle: 'خطة بكره',
+    planMistake: 'غلطة متكررة',
+    planLesson: 'لسه محتاج مراجعة',
     planWhyQuiz: 'جبت {p}% في الكويز',
     planWhyStale: 'بقالك {n} يوم ما رجعتهاش',
     planWhyFew: 'سألت {n} سؤال بس',
@@ -54,6 +56,8 @@ const COPY = {
     whyQuiz: 'you scored {p}% on the quiz',
     loading: 'Preparing your report…',
     planTitle: "Tomorrow's plan",
+    planMistake: 'a repeated mistake',
+    planLesson: 'still needs a review',
     planWhyQuiz: 'you scored {p}% on the quiz',
     planWhyStale: 'not opened for {n} days',
     planWhyFew: 'only {n} question(s)',
@@ -81,6 +85,8 @@ const COPY = {
     whyQuiz: 'sacaste {p}% en el cuestionario',
     loading: 'Preparando tu informe…',
     planTitle: 'Plan de mañana',
+    planMistake: 'un error repetido',
+    planLesson: 'aún necesita repaso',
     planWhyQuiz: 'sacaste {p}% en el cuestionario',
     planWhyStale: 'sin abrir desde hace {n} días',
     planWhyFew: 'solo {n} pregunta(s)',
@@ -150,6 +156,7 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
         </div>
       )}
 
+      {(!Array.isArray(r.plan) || r.plan.length === 0) && (
       <div className="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/5 p-3">
         <div className="text-[11px] font-bold text-amber-300">{c.focus}</div>
         {f ? (
@@ -173,6 +180,7 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
           <p className="text-[11px] text-white/70 mt-1">{c.noFocus}</p>
         )}
       </div>
+      )}
 
       {Array.isArray(r.plan) && r.plan.length > 0 && (
         <div className="mt-3 rounded-xl border border-white/10 p-3">
@@ -180,7 +188,14 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
           <ol className="mt-1 space-y-1.5">
             {r.plan.map((it, i) => {
               const w = it.reason || {};
-              const why = w.kind === 'text' ? w.text
+              const hasArabic = /[\u0600-\u06FF]/.test(String(w.text || ''));
+              const wantArabic = lang === 'ar';
+              const keepText = w.kind === 'text' && String(w.text || '').trim() && (hasArabic === wantArabic);
+              const kindLine = it.kind === 'mistake' ? c.planMistake : it.kind === 'lesson' ? c.planLesson : '';
+              const localLine = kindLine ? (it.detail ? `${kindLine} · ${it.detail}` : kindLine) : '';
+              const why = keepText ? w.text
+                : localLine ? localLine
+                : w.kind === 'text' ? String(w.text || '')
                 : w.kind === 'lowQuiz' ? c.planWhyQuiz.replace('{p}', Math.round((w.acc || 0) * 100))
                 : w.kind === 'stale' ? c.planWhyStale.replace('{n}', w.n)
                 : w.kind === 'fewQuestions' ? c.planWhyFew.replace('{n}', w.n)
