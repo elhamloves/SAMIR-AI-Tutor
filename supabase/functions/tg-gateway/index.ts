@@ -1,12 +1,12 @@
-// Samir on Telegram: the agent's gateway.
+// Samir on Telegram: the agent's gateway, one message a day.
 //
-// Telegram is the one place a student hears from Samir. This function is the daily message: at the
-// student's own learned study hour it sends tomorrow's plan and the hour it will write at, using the
-// same account they signed in with (tg_links.user_id -> auth user, so plan, mistakes and coins match).
+// It goes out at each student's own learned study hour and carries, in order: the numbers they were
+// already getting (today's questions, minutes and pages, the streak, the coins), the plan for
+// tomorrow, and the app's address as a tap. Same account as the site (tg_links.user_id -> auth user),
+// so plan, mistakes and coins are the same rows in both places.
 //
-// It is separate from telegram-report and daily-nudge on purpose: those keep working untouched.
-// Called by pg_cron with the shared secret, or by hand with ?dry=1 to see the exact message without
-// sending anything.
+// Separate from telegram-report (bot conversation, /report on demand) and daily-nudge (browser push,
+// dormant). Nothing here overwrites them.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 type Candidate = {
@@ -22,7 +22,15 @@ type Candidate = {
   plan_items: Array<Record<string, unknown>> | null;
 };
 
-// Every message that tells the student to open the app carries the app's address, as a tap.
+type Report = {
+  lang?: string | null;
+  streak?: number;
+  local_date?: string | null;
+  today?: { questions?: number; minutes?: number; pages?: number };
+  coins?: { balance?: number; today?: number };
+  plan?: { count?: number; items?: Array<Record<string, unknown>> };
+};
+
 const APP_URL = "https://samir-tutor-sigma.vercel.app";
 
 const json = (b: unknown, status = 200) =>
@@ -42,47 +50,111 @@ function hourLabel(hour: number, lang: string) {
   }
 }
 
-function compose(c: Candidate) {
-  const items = Array.isArray(c.plan_items) ? c.plan_items : [];
-  const rawTitles = items
+function dateLabel(day: string | null | undefined, lang: string) {
+  if (!day) return "";
+  const locale = lang === "ar" ? "ar-EG" : lang === "es" ? "es-ES" : "en-GB";
+  try {
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" })
+      .format(new Date(`${day}T12:00:00Z`));
+  } catch {
+    return day;
+  }
+}
+
+function compose(c: Candidate, rep: Report | null) {
+  const planItems = Array.isArray(rep?.plan?.items) && rep!.plan!.items!.length
+    ? rep!.plan!.items!
+    : (Array.isArray(c.plan_items) ? c.plan_items : []);
+  const rawTitles = planItems
     .map((it) => String((it as Record<string, unknown>)?.title ?? (it as Record<string, unknown>)?.detail ?? "").trim())
     .filter(Boolean);
-  // One language in the message: if the plan itself is Arabic, write in Arabic whatever the stored
-  // preference says, because a half-Arabic, half-English message is worse than either.
+
+  // One language in the message: if the plan itself is Arabic, write Arabic whatever is stored.
   const planIsArabic = rawTitles.some((t) => /[\u0600-\u06FF]/.test(t));
-  const lang = planIsArabic ? "ar" : (c.lang ?? "en").toLowerCase();
+  const lang = planIsArabic ? "ar" : (c.lang ?? rep?.lang ?? "en").toLowerCase();
   const ar = lang === "ar";
   const es = lang === "es";
-  const titles = rawTitles.slice(0, 3).map(escapeHtml);
 
-  const head = ar ? "📋 خطة بكره" : es ? "📋 El plan de mañana" : "📋 Tomorrow's plan";
-  const empty = ar
-    ? "لسه مفيش خطة لبكره. افتح سمير وأنا أجهزهالك."
-    : es
-      ? "Todavía no hay plan para mañana. Abre Samir y te lo preparo."
-      : "No plan for tomorrow yet. Open Samir and I'll build it.";
-  const body = titles.length ? titles.map((t, i) => `${i + 1}. ${t}`).join("\n") : empty;
-  // The same floor the app's card uses: an hour from a few days of data is not "your study time".
+  const nf = new Intl.NumberFormat(ar ? "ar-EG" : es ? "es-ES" : "en-GB");
+  const num = (n: number) => {
+    try { return nf.format(n); } catch { return String(n); }
+  };
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+  // Arabic counts in four forms: 1, 2, 3-10, and 0 or 11+.
+  const arWord = (n: number, one: string, two: string, few: string, many: string) => {
+    const m = n % 100;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (m >= 3 && m <= 10) return few;
+    return many;
+  };
+  const countWord = (n: number, arForms: [string, string, string, string], enOne: string, enMany: string, esOne: string, esMany: string) =>
+    ar ? arWord(n, ...arForms) : es ? plural(n, esOne, esMany) : plural(n, enOne, enMany);
+
+  const minutes = Number(rep?.today?.minutes ?? 0);
+  const questions = Number(rep?.today?.questions ?? 0);
+  const pages = Number(rep?.today?.pages ?? 0);
+  const streak = Number(rep?.streak ?? 0);
+  const coins = Number(rep?.coins?.balance ?? 0);
+  const day = dateLabel(rep?.local_date ?? c.plan_day, lang);
+
+  const lines: string[] = [];
+  // 1. The numbers she was already getting.
+  const head = ar ? `📊 تقرير النهارده${day ? ` · ${day}` : ""}` : es ? `📊 Informe de hoy${day ? ` · ${day}` : ""}` : `📊 Today's report${day ? ` · ${day}` : ""}`;
+  lines.push(head);
+  lines.push(
+    ar
+      ? `${num(questions)} ${countWord(questions, ["سؤال", "سؤالين", "أسئلة", "سؤال"], "", "", "", "")} · ${num(minutes)} ${countWord(minutes, ["دقيقة", "دقيقتين", "دقائق", "دقيقة"], "", "", "", "")} · ${num(pages)} ${countWord(pages, ["صفحة", "صفحتين", "صفحات", "صفحة"], "", "", "", "")}`
+      : es
+        ? `${num(questions)} ${plural(questions, "pregunta", "preguntas")} · ${num(minutes)} ${plural(minutes, "minuto", "minutos")} · ${num(pages)} ${plural(pages, "página", "páginas")}`
+        : `${num(questions)} ${plural(questions, "question", "questions")} · ${num(minutes)} ${plural(minutes, "minute", "minutes")} · ${num(pages)} ${plural(pages, "page", "pages")}`,
+  );
+  const badges: string[] = [];
+  if (streak > 0) {
+    badges.push(
+      ar ? `🔥 ${num(streak)} ${countWord(streak, ["يوم", "يومين", "أيام", "يوم"], "", "", "", "")} متتالي`
+        : es ? `🔥 racha de ${num(streak)} ${plural(streak, "día", "días")}`
+        : `🔥 ${num(streak)} ${plural(streak, "day", "days")} streak`,
+    );
+  }
+  badges.push(ar ? `🪙 ${num(coins)} ${countWord(coins, ["عملة", "عملتين", "عملات", "عملة"], "", "", "", "")}` : es ? `🪙 ${num(coins)} ${plural(coins, "moneda", "monedas")}` : `🪙 ${num(coins)} ${plural(coins, "coin", "coins")}`);
+  lines.push(badges.join(" · "));
+
+  // 2. Tomorrow's plan.
+  lines.push("");
+  lines.push(ar ? "📋 خطة بكره" : es ? "📋 El plan de mañana" : "📋 Tomorrow's plan");
+  if (rawTitles.length) {
+    rawTitles.slice(0, 3).forEach((t, i) => lines.push(`${i + 1}. ${escapeHtml(t)}`));
+  } else {
+    lines.push(
+      ar ? "لسه مفيش خطة لبكره. افتح سمير وأنا أجهزهالك."
+        : es ? "Todavía no hay plan para mañana. Abre Samir y te lo preparo."
+        : "No plan for tomorrow yet. Open Samir and I'll build it.",
+    );
+  }
+
+  // 3. The hour, only when it is really theirs, then the door.
   const solid = c.hour_source === "history" && (c.learned_days ?? 0) >= 4;
   const h = hourLabel(c.learned_hour, lang);
-  const foot = solid
-    ? (ar
-      ? `⏰ بتبعتلك هنا الساعة ${h}، وقت مذاكرتك.`
-      : es
-        ? `⏰ Te escribo aquí a las ${h}, tu hora de estudio.`
+  lines.push("");
+  lines.push(
+    solid
+      ? (ar ? `⏰ بتبعتلك هنا الساعة ${h}، وقت مذاكرتك.`
+        : es ? `⏰ Te escribo aquí a las ${h}, tu hora de estudio.`
         : `⏰ I'll send this here at ${h}, your study time.`)
-    : (ar
-      ? "⏰ هبعتلك خطتك هنا كل يوم."
-      : es
-        ? "⏰ Te mando tu plan aquí cada día."
-        : "⏰ I'll send your plan here every day.");
-  // Same place in every variant: the last line, so a student always knows where the door is.
-  const linkLine = ar
-    ? `👉 افتح سمير: <a href="${APP_URL}">${APP_URL.replace("https://", "")}</a>`
-    : es
-      ? `👉 Abre Samir: <a href="${APP_URL}">${APP_URL.replace("https://", "")}</a>`
-      : `👉 Open Samir: <a href="${APP_URL}">${APP_URL.replace("https://", "")}</a>`;
-  return { title: head, text: `${head}\n${body}\n\n${foot}\n${linkLine}` };
+      : (ar ? "⏰ هبعتلك خطتك هنا كل يوم."
+        : es ? "⏰ Te mando tu plan aquí cada día."
+        : "⏰ I'll send your plan here every day."),
+  );
+  const shown = APP_URL.replace("https://", "");
+  lines.push(
+    ar ? `👉 افتح سمير: <a href="${APP_URL}">${shown}</a>`
+      : es ? `👉 Abre Samir: <a href="${APP_URL}">${shown}</a>`
+      : `👉 Open Samir: <a href="${APP_URL}">${shown}</a>`,
+  );
+
+  const title = ar ? "خطة بكره" : es ? "El plan de mañana" : "Tomorrow's plan";
+  return { title, text: lines.join("\n") };
 }
 
 Deno.serve(async (req) => {
@@ -113,10 +185,13 @@ Deno.serve(async (req) => {
         signal: AbortSignal.timeout(15000),
       });
       const j = await r.json().catch(() => ({}));
-      return { ok: r.ok && (j as Record<string, unknown>)?.ok !== false, error: r.ok ? undefined : String((j as Record<string, unknown>)?.description ?? r.status) };
+      return {
+        ok: r.ok && (j as Record<string, unknown>)?.ok !== false,
+        error: r.ok ? undefined : String((j as Record<string, unknown>)?.description ?? r.status),
+      };
     } catch (e) {
       // A network failure must never leave a row saying "sending".
-      return { ok: false, error: String((e as Error)?.name === "TimeoutError" ? "timeout" : (e as Error)?.message ?? e) };
+      return { ok: false, error: (e as Error)?.name === "TimeoutError" ? "timeout" : String((e as Error)?.message ?? e) };
     }
   };
 
@@ -127,23 +202,25 @@ Deno.serve(async (req) => {
 
   const results: Array<Record<string, unknown>> = [];
   for (const c of candidates) {
-    const copy = compose(c);
+    const { data: rep } = await db.rpc("tg_report", { p_user: c.user_id, p_lang: c.lang ?? null });
+    const copy = compose(c, (rep ?? null) as Report | null);
+
     if (dry) {
-      results.push({ user_id: c.user_id, dry: true, local_hour: c.local_hour, learned_hour: c.learned_hour, hour_source: c.hour_source, text: copy.text });
+      results.push({
+        user_id: c.user_id, dry: true, local_hour: c.local_hour, learned_hour: c.learned_hour,
+        hour_source: c.hour_source, text: copy.text,
+      });
       continue;
     }
+
     // The log is keyed by the student's own local date, not the server's.
     const localDate = new Intl.DateTimeFormat("en-CA", {
       timeZone: c.timezone ?? "UTC", year: "numeric", month: "2-digit", day: "2-digit",
     }).format(new Date());
+
     const { error: claimErr } = await db.from("tg_gateway_log").insert({
-      chat_id: c.chat_id,
-      user_id: c.user_id,
-      local_date: localDate,
-      kind: "plan",
-      ok: false,
-      error: "sending",
-      title: copy.title,
+      chat_id: c.chat_id, user_id: c.user_id, local_date: localDate,
+      kind: "daily", ok: false, error: "sending", title: copy.title,
     });
     if (claimErr) {
       results.push({ user_id: c.user_id, skipped: true, reason: claimErr.message });
