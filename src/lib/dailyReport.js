@@ -149,7 +149,12 @@ export async function loadReport({ userId = null, days = 7 } = {}) {
     // an older shape is a bare hour, so both are accepted.
     const raw = typeof h === 'string' ? (() => { try { return JSON.parse(h); } catch { return h; } })() : h;
     const hour = typeof raw === 'number' ? raw : Number(raw?.hour);
-    if (Number.isFinite(hour) && hour >= 0 && hour <= 23) nudgeHour = Math.round(hour);
+    // Only an hour their own history supports is stated as a fact. A 'default' hour is a guess
+    // (19:00 unless they set one), and three days of data is not "usually", so neither is shown.
+    const fromHistory = typeof raw === 'number' ? true : raw?.source === 'history';
+    const seenDays = typeof raw === 'number' ? null : Number(raw?.days);
+    const solid = fromHistory && (seenDays === null || !Number.isFinite(seenDays) || seenDays >= 4);
+    if (solid && Number.isFinite(hour) && hour >= 0 && hour <= 23) nudgeHour = Math.round(hour);
   } catch { /* no pattern yet: the card simply does not promise an hour */ }
   const pagesToReview = focus ? Math.min(focus.pages || 0, 12) : 0;
   const estimateHours = focus && minutesPerPage && pagesToReview >= 2

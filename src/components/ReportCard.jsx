@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { loadReport } from '../lib/dailyReport.js';
+import { pushState, subscribeToNudges } from '../lib/push.js';
 
 // The student's daily report: what they did today, what needs more work, and how long that looks
 // like at their own pace. Every number comes from their own rows; when there is not enough of their
@@ -34,6 +35,12 @@ const COPY = {
     planWhyFew: 'سألت {n} سؤال بس',
     planWhyPages: 'فتحت {n} صفحة',
     nudge: 'بتذاكر عادة الساعة {h}.',
+    pushAsk: 'شغّل تنبيه المذاكرة',
+    pushBusy: 'بنجهّز…',
+    pushOn: 'التنبيه شغال، هيوصلك على الساعة {h}.',
+    pushOnNoHour: 'التنبيه شغال.',
+    pushBlocked: 'الإشعارات مقفولة في المتصفح. افتحها من إعدادات الموقع عشان التنبيه يوصلك.',
+    pushFailed: 'مش قادر أشغّل التنبيه دلوقتي.',
   },
   en: {
     title: "Today's report",
@@ -63,6 +70,12 @@ const COPY = {
     planWhyFew: 'only {n} question(s)',
     planWhyPages: 'you opened {n} pages',
     nudge: 'You usually study around {h}.',
+    pushAsk: 'Turn on the study reminder',
+    pushBusy: 'Setting up…',
+    pushOn: 'The reminder is on for {h}.',
+    pushOnNoHour: 'The reminder is on.',
+    pushBlocked: 'Notifications are blocked in this browser. Allow them in the site settings to get the reminder.',
+    pushFailed: "Couldn't turn the reminder on right now.",
   },
   es: {
     title: 'Informe de hoy',
@@ -92,6 +105,12 @@ const COPY = {
     planWhyFew: 'solo {n} pregunta(s)',
     planWhyPages: 'abriste {n} páginas',
     nudge: 'Sueles estudiar sobre las {h}.',
+    pushAsk: 'Activar el recordatorio',
+    pushBusy: 'Preparando…',
+    pushOn: 'El recordatorio está activo a las {h}.',
+    pushOnNoHour: 'El recordatorio está activo.',
+    pushBlocked: 'Las notificaciones están bloqueadas en este navegador. Permítelas en los ajustes del sitio.',
+    pushFailed: 'No se pudo activar el recordatorio ahora.',
   },
 };
 
@@ -99,6 +118,7 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
   const c = COPY[lang] || COPY.en;
   const [r, setR] = useState(null);
   const [state, setState] = useState('loading');
+  const [push, setPush] = useState({ state: pushState(), busy: false, err: '' });
 
   useEffect(() => {
     let alive = true;
@@ -113,6 +133,33 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
     return () => { alive = false; };
   }, [userId]);
 
+  // Permission already given on an earlier visit: make sure this browser still has a live
+  // subscription stored for the student, without asking them anything again.
+  useEffect(() => {
+    if (!userId || pushState() !== 'on') return undefined;
+    let alive = true;
+    subscribeToNudges(userId).then((res) => {
+      if (!alive) return;
+      if (!res.ok && res.reason === 'blocked') setPush((p) => ({ ...p, state: 'blocked' }));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [userId]);
+
+  const turnOnPush = async () => {
+    setPush((p) => ({ ...p, busy: true, err: '' }));
+    try {
+      const res = await subscribeToNudges(userId);
+      if (res.ok) { setPush({ state: 'on', busy: false, err: '' }); return; }
+      setPush({
+        state: res.reason === 'blocked' ? 'blocked' : pushState(),
+        busy: false,
+        err: res.reason === 'declined' || res.reason === 'unsupported' ? '' : c.pushFailed,
+      });
+    } catch {
+      setPush((p) => ({ ...p, busy: false, err: c.pushFailed }));
+    }
+  };
+
   if (state === 'guest') return null;
   if (state === 'loading') {
     return <div className="samir-card rounded-2xl mt-4 p-4 text-xs text-white/60">{c.loading}</div>;
@@ -126,6 +173,9 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
     );
   }
 
+  const hourLabel = typeof r.nudgeHour === 'number'
+    ? new Date(2020, 0, 1, r.nudgeHour).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB', { hour: 'numeric' })
+    : null;
   const f = r.focus;
   const whys = [];
   if (f) {
@@ -212,11 +262,26 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
               );
             })}
           </ol>
-          {typeof r.nudgeHour === 'number' && (
-            <div className="text-[11px] text-emerald-200/90 mt-2">
-              {c.nudge.replace('{h}', new Date(2020, 0, 1, r.nudgeHour).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB', { hour: 'numeric' }))}
-            </div>
+        </div>
+      )}
+
+      {(hourLabel || push.state === 'on' || push.state === 'ask' || push.state === 'blocked') && (
+        <div className="mt-3 rounded-xl border border-white/10 p-3">
+          {hourLabel && (
+            <div className="text-[11px] text-emerald-200/90">{c.nudge.replace('{h}', hourLabel)}</div>
           )}
+          {push.state === 'on' ? (
+            <div className="text-[11px] text-emerald-200/90 mt-1">
+              {hourLabel ? c.pushOn.replace('{h}', hourLabel) : c.pushOnNoHour}
+            </div>
+          ) : push.state === 'blocked' || push.state === 'unsupported' ? (
+            <div className="text-[11px] text-white/50 mt-1 leading-snug">{c.pushBlocked}</div>
+          ) : (
+            <button type="button" onClick={turnOnPush} disabled={push.busy} className="samir-btn-gold rounded-lg px-3 py-1.5 text-[11px] font-bold mt-2 disabled:opacity-60">
+              {push.busy ? c.pushBusy : c.pushAsk}
+            </button>
+          )}
+          {push.err && <div className="text-[11px] text-amber-300/80 mt-1 leading-snug">{push.err}</div>}
         </div>
       )}
 
