@@ -100,6 +100,9 @@ const ChatInterface = ({
             {/* Chat Messages Area */}
             <div 
                 ref={chatContainerRef}
+                tabIndex={0}
+                role="log"
+                aria-label="Chat"
                 className="flex-1 overflow-y-auto p-3 md:p-6 chat-scroll-area"
                 style={{ 
                     scrollBehavior: 'smooth',

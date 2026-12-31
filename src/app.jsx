@@ -1120,7 +1120,7 @@ const App = () => {
     useEffect(() => {
         sessionStorage.setItem('fileContent', JSON.stringify(fileContent));
     }, [fileContent]);
-    useEffect(()=>{ localStorage.setItem('samir_lang', lang); document.documentElement.dir = (lang==='ar'?'rtl':'ltr'); },[lang]);
+    useEffect(()=>{ localStorage.setItem('samir_lang', lang); document.documentElement.dir = (lang==='ar'?'rtl':'ltr'); document.documentElement.lang = lang; },[lang]);
     useEffect(()=>{ localStorage.setItem('samir_prefs', JSON.stringify(prefs)); },[prefs]);
 
     // Persist local-only features
@@ -6063,7 +6063,9 @@ ${documentText}
                             <button key={id} role="tab" aria-selected={currentTab === id} onClick={() => { setSubjectTab(id); if (withUpload && id !== 'all' && n === 0) openPicker(); }}
                                 style={currentTab === id
                                     ? { backgroundColor: '#fcd34d', color: '#0f172a', borderColor: '#fcd34d', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }
-                                    : { backgroundColor: 'rgba(252,211,77,0.10)', color: '#fcd34d', borderColor: '#fcd34d' }}
+                                    : (compact
+                                        ? { backgroundColor: 'rgba(252,211,77,0.10)', color: '#fcd34d', borderColor: '#fcd34d' }
+                                        : { backgroundColor: '#fdf6e3', color: '#6b4e00', borderColor: '#c99a00' })}
                                 className={`${tabIds.length === 4 ? (tabIdx >= 3 ? 'col-span-3' : 'col-span-2') : 'col-span-2'} px-2 py-2 text-xs font-bold rounded-full border-2 text-center leading-tight`}>
                                 {id === 'all' ? L.all : subjectLabel(id, lang)} ({n})
                             </button>
@@ -6098,7 +6100,7 @@ ${documentText}
                         ⬆️ {L.uploadFile}
                     </button>
                 )}
-                <div className={`space-y-2 ${compact ? 'max-h-56 overflow-y-auto' : 'overflow-y-auto'}`}>
+                <div tabIndex={0} role="group" aria-label={L.myBooks || (isAr ? 'كتبي' : 'My books')} className={`space-y-2 ${compact ? 'max-h-56 overflow-y-auto' : 'overflow-y-auto'}`}>
                     {threads.length===0 && <p className="text-sm" style={{color:'#d1d5db'}}>{withUpload ? L.noBooks : L.noBooksPlain}</p>}
                     {shown.map(t => (
                         <div key={t.id} style={activeThreadId===t.id ? { backgroundColor: '#eef2ff', borderColor: '#6366f1' } : { backgroundColor: '#ffffff', borderColor: '#e5e7eb' }} className="p-2 rounded border">
@@ -6752,6 +6754,7 @@ ${documentText}
 
             {/* --- Main Content --- ترتيب 3 */}
             <main className={`order-3 flex-1 min-h-0 relative z-10 flex flex-col pb-20 md:pb-0 ${mode === 'tracker' ? 'p-0' : 'p-2 md:p-6 py-2 md:py-8'}`}>
+                <h1 className="sr-only">{lang === 'ar' ? 'سمير — معلمك الخصوصي' : lang === 'es' ? 'Samir — tu tutor personal' : 'Samir — your own tutor'}</h1>
                 <div className={`mx-auto flex-1 flex flex-col w-full min-h-0 ${mode === 'tutor' || mode === 'detective' ? 'max-w-5xl' : mode === 'tracker' ? 'w-full' : 'max-w-5xl'} ${mode === 'tracker' ? 'p-4 md:p-6' : ''}`}>
                     {renderModeContent()}
                 </div>
