@@ -156,6 +156,41 @@ export const splitBeyond = (text) => {
     return { text: raw.split(BEYOND_MARK).join('').trim(), beyond };
 };
 
+// A second, separate call whose only job is the numbers. The photo reader once wrote
+// «3x = 15, so x = 3» and called the answer correct; a verdict built on that must not be shown.
+// It runs only when the answer actually contains an equation, so ordinary answers pay nothing.
+const HAS_MATH = /\d\s*[xX]\b|[xX]\s*=|=\s*-?\d/i;
+
+export const containsMath = (t) => HAS_MATH.test(String(t || ''));
+
+export const verifyNumbers = async ({ answer, question }) => {
+    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
+    const { data: { session } = {} } = await supabase.auth.getSession();
+    const token = session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
+    if (!token) return { ok: true, skipped: 'no token' };
+    const system = 'You check arithmetic and algebra only. You are given a tutor reply and the question it answers. '
+        + 'Recompute every equation, every substitution and every final value yourself, step by step. '
+        + 'Reply with exactly one line and nothing else: "VERIFIED" if every number in the reply is correct, '
+        + 'or "MISMATCH: <the correct value of the final answer>" if any number is wrong. '
+        + 'Do not comment, do not explain, do not rewrite the answer.';
+    try {
+        const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'x-device-id': SAMIR_DEVICE_ID },
+            body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 60, temperature: 0 }),
+        });
+        if (!res.ok) return { ok: true, skipped: `http ${res.status}` };
+        const j = await res.json();
+        const out = String(j?.choices?.[0]?.message?.content || '').trim();
+        if (/^VERIFIED/i.test(out)) return { ok: true };
+        if (/^MISMATCH/i.test(out)) return { ok: false, detail: out.slice(0, 120) };
+        // An answer that is neither is not evidence of a mistake: leave the reply alone.
+        return { ok: true, skipped: 'unclear' };
+    } catch (e) {
+        return { ok: true, skipped: String(e?.message || 'error') };
+    }
+};
+
 export const askVision = async ({ question, images, pages, fileName, lang, subject, excerpts }) => {
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session } = {} } = await supabase.auth.getSession();

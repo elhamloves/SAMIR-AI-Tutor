@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
 import { supabase, backendConfigured } from './lib/supabaseClient';
-import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
+import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, containsMath, verifyNumbers, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
 import { SUBJECTS, guessSubject, subjectLabel, subjectTabsFor } from './lib/subjectTabs';
 
 // One stable id per browser, so a visitor who is not signed in still gets a per-device daily
@@ -4039,7 +4039,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 } catch (_) { bookExcerpts = []; }
                 const rawAnswer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang, subject: subjectOfCurrentBook(), excerpts: bookExcerpts });
                 const { text: answer, beyond } = splitBeyond(rawAnswer);
-                const chk = { ok: true };
+                const chk = containsMath(answer) ? await verifyNumbers({ answer, question: currentInput }) : { ok: true };
                 const notice = beyond
                     ? (ar
                         ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمج عليها، راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.\n\n'

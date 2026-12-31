@@ -202,8 +202,13 @@ Deno.serve(async (req) => {
 
   const results: Array<Record<string, unknown>> = [];
   for (const c of candidates) {
-    const { data: rep } = await db.rpc("tg_report", { p_user: c.user_id, p_lang: c.lang ?? null });
-    const copy = compose(c, (rep ?? null) as Report | null);
+    // The message follows the language the student actually uses in the app, not the one that was
+    // frozen when the chat was linked. A student who switched to English gets English.
+    const { data: prof } = await db.from("samir_profiles").select("lang").eq("user_id", c.user_id).maybeSingle();
+    const appLang = String((prof as { lang?: string } | null)?.lang ?? "").toLowerCase();
+    const row = (appLang === "ar" || appLang === "es" || appLang === "en") ? { ...c, lang: appLang } : c;
+    const { data: rep } = await db.rpc("tg_report", { p_user: c.user_id, p_lang: row.lang ?? null });
+    const copy = compose(row, (rep ?? null) as Report | null);
 
     if (dry) {
       results.push({

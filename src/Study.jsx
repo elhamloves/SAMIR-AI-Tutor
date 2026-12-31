@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as S from './studyStore.js';
-import { askVision, renderForQuestion, splitBeyond } from './lib/visionService';
+import { askVision, renderForQuestion, splitBeyond, containsMath, verifyNumbers } from './lib/visionService';
 import Visual from './Visual.jsx';
 import { aiReady, aiChat, splitPages, batches, asSource, retrieve, offlineSummary, offlineCards, parseJSONLoose, isArabic } from './studyAI.js';
 import { es } from './lib/es';
@@ -224,7 +224,9 @@ function Ask({ lang, pages, fileName }) {
         const raw = await askVision({ question: q, images, pages: used, fileName: fileName || 'photo', lang, excerpts: hits });
         if (!raw || !String(raw).trim()) throw new Error('empty answer');
         const { text, beyond } = splitBeyond(raw);
-        setAns({ text, beyond });
+        // The numbers get their own check before anything is shown.
+        const chk = containsMath(text) ? await verifyNumbers({ answer: text, question: q }) : { ok: true };
+        setAns(chk.ok ? { text, beyond } : { unverified: true, beyond: true });
         S.logActivity(1);
       } catch (e) {
         const m = String(e?.message || '');
