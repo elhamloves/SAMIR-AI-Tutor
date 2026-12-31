@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as S from './studyStore.js';
-import { askVision, renderForQuestion } from './lib/visionService';
+import { askVision, renderForQuestion, splitBeyond } from './lib/visionService';
 import Visual from './Visual.jsx';
 import { aiReady, aiChat, splitPages, batches, asSource, retrieve, offlineSummary, offlineCards, parseJSONLoose, isArabic } from './studyAI.js';
 import { es } from './lib/es';
@@ -218,9 +218,13 @@ function Ask({ lang, pages, fileName }) {
     if (photo) {
       try {
         const { images, pages: used } = await renderForQuestion(photo.file, q);
-        const out = await askVision({ question: q, images, pages: used, fileName: fileName || 'photo', lang });
-        if (!out || !String(out).trim()) throw new Error('empty answer');
-        setAns({ text: out });
+        // The uploaded lesson is the material a verdict may lean on: search it first and hand the
+        // best pages to the picture model, so a correction can cite the page it came from.
+        const hits = pages && pages.length ? retrieve(pages, q, 3).map((h) => ({ page: h.page, text: h.text })) : [];
+        const raw = await askVision({ question: q, images, pages: used, fileName: fileName || 'photo', lang, excerpts: hits });
+        if (!raw || !String(raw).trim()) throw new Error('empty answer');
+        const { text, beyond } = splitBeyond(raw);
+        setAns({ text, beyond });
         S.logActivity(1);
       } catch (e) {
         const m = String(e?.message || '');
@@ -270,6 +274,12 @@ function Ask({ lang, pages, fileName }) {
       )}
       {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'مش لاقي ده في درسك، فمش هخمّن. جرب كلمات تانية أو اتأكد إنك رفعت الدرس الصح.')}</Note>}
       {ans?.err && <Note>{ans.err}</Note>}
+      {ans?.beyond && (
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Beyond the book', 'خارج حدود الكتاب')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Samir has gone beyond what it was built to do here - check this answer with your teacher or the book before you rely on it.', 'سمير هنا خرج عن حدوده المبرمج عليها — راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.', 'Samir se ha salido de lo que está hecho para hacer: revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.')}</p>
+        </div>
+      )}
       {ans?.text && <div className="samir-card rounded-2xl p-4"><div className="text-sm text-white/90 whitespace-pre-wrap leading-relaxed">{ans.text}</div><div className="mt-3"><ReadAloud text={ans.text} lang={lang} /></div></div>}
       {ans?.basic && (
         <div className="space-y-2">

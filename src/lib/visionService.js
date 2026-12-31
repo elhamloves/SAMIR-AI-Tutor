@@ -111,16 +111,52 @@ const transcribeSystem = (images, pages, fileName) =>
     `Do not solve, do not compute a result, and do not write an equals value that is not printed on the page. ` +
     `Do not add any introduction, comment, answer or explanation.`;
 
-const tutorSystem = (images, pages, fileName) =>
-    `You are Samir, a friendly tutor. You are looking at ${images.length} page image(s) from the student's file "${fileName}" (page${pages.length > 1 ? 's' : ''} ${pages.join(', ')}). ` +
-    `Answer the student's question from what you can actually see in the image(s). If something is unclear or not visible, say so. Do not invent details. ` +
+// Her rule, decided 31 Dec, in three cases. The photo upload stays open and Samir may search
+// for the answer even when it is not in the uploaded book - but then the screen must say so,
+// in the page's language, in its own notice, so a student cannot miss it and a teacher is not
+// alarmed. A verdict with no source behind it is what marked Joudy's answer wrong.
+export const BEYOND_MARK = '[[BEYOND_BOOK]]';
+
+const GRADING_RULE = `ANSWER RULES, in three cases, and they outrank everything else here:
+CASE 1 - the answer is grounded in the student's uploaded book or the teacher's file (the page images or the excerpts below): answer it, cite the page like (p. 12), and mark right or wrong as you normally would.
+CASE 2 - the answer is NOT in that material: you may still reason and give your best answer, but it counts as beyond the book.
+CASE 3 - you genuinely cannot tell: say plainly that you are not sure and do not guess either way.
+Never mark an answer wrong only because it differs from what you would work out yourself. The uploaded material is the source of truth; your own working is not.
+
+FORMAT, and it is not optional: the very first line of your reply is one token on its own, either [GROUNDED] or [BEYOND].
+[GROUNDED] means the correct answer is written in the student's uploaded material and you are citing it.
+[BEYOND] means it is not, so you are reasoning beyond what was uploaded.
+Then a blank line, then the answer itself. Nothing before the token.`;
+
+const tutorSystem = (images, pages, fileName, excerpts) => {
+    const hasBook = Array.isArray(excerpts) && excerpts.length > 0;
+    const bookBlock = hasBook
+        ? `\n\nEXCERPTS FROM THE STUDENT'S OWN UPLOADED BOOK (this is the material you may cite; page numbers are given):\n` +
+          excerpts.map((e) => `[Page ${e.page}] ${String(e.text || '').slice(0, 900)}`).join('\n\n')
+        : `\n\nNo text from the student's uploaded book came through for this question, so the page image(s) are all you have.`;
+    return `You are Samir, a friendly tutor. You are looking at ${images.length} page image(s) from the student's file "${fileName}" (page${pages.length > 1 ? 's' : ''} ${pages.join(', ')}). ` +
+    `Answer the student's question from what you can actually see in the image(s) and in the excerpts. If something is unclear or not visible, say so. Do not invent details. ` +
     `When you use words from the page, quote them exactly as printed: keep every word, and never drop negation such as «لا» or «غير» (if the page says «يجب أن لا يقل عن 180»، your answer must keep the «لا»). ` +
     `Never rename a term: keep «المعكوس الجمعي»، «م.م.أ»، «جيجا بايت» exactly as printed. ` +
     `Keep every symbol in the direction printed on the page: < > ≥ ≤ stay as they are. ` +
     `Write a question's number in parentheses, like «(13)»، and never treat it as a result or an equals value. ` +
-    `Reply in the same language as the question (Egyptian Arabic if the question is Arabic). Keep it short and clear.`;
+    GRADING_RULE + bookBlock + ` ` +
+    `Reply in the same language as the question: Modern Standard Arabic when the question is Arabic, never a dialect. Keep it short and clear.`;
+};
 
-export const askVision = async ({ question, images, pages, fileName, lang, subject }) => {
+export const splitBeyond = (text) => {
+    const raw = String(text || '');
+    const m = raw.match(/^\s*\[\s*(GROUNDED|BEYOND)\s*\]/i);
+    if (m) {
+        return { text: raw.slice(m[0].length).replace(/^[\s:—-]+/, '').trim(), beyond: m[1].toUpperCase() === 'BEYOND' };
+    }
+    // No token: the model did not say where the answer came from, so the honest reading is that it
+    // may have gone beyond the book. A stray trailing marker from an older reply still counts.
+    const beyond = raw.includes(BEYOND_MARK) || !/\[\s*GROUNDED\s*\]/i.test(raw);
+    return { text: raw.split(BEYOND_MARK).join('').trim(), beyond };
+};
+
+export const askVision = async ({ question, images, pages, fileName, lang, subject, excerpts }) => {
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session } = {} } = await supabase.auth.getSession();
     // A visitor who is not signed in still gets the picture read: the function accepts the site's
@@ -130,7 +166,7 @@ export const askVision = async ({ question, images, pages, fileName, lang, subje
     if (!token) { const e = new Error('Unauthorized (401): Please sign in again.'); e.status = 401; throw e; }
     const system = wantsTranscription(question)
         ? transcribeSystem(images, pages, fileName)
-        : tutorSystem(images, pages, fileName);
+        : tutorSystem(images, pages, fileName, excerpts);
     const content = [{ type: 'text', text: question }, ...images.map((u) => ({ type: 'image_url', image_url: { url: u } }))];
     const send = () => fetch(apiUrl, {
         method: 'POST',

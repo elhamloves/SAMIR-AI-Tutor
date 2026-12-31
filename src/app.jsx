@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
 import { supabase, backendConfigured } from './lib/supabaseClient';
-import { wantsImages, wantsPicture, renderForQuestion, askVision, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
+import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
 import { SUBJECTS, guessSubject, subjectLabel, subjectTabsFor } from './lib/subjectTabs';
 
 // One stable id per browser, so a visitor who is not signed in still gets a per-device daily
@@ -4029,8 +4029,24 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 const { images, pages } = await renderForQuestion(lastUploadedFile, currentInput, loadPdfJs, PDF_WORKER_URL, unreadableBook ? { pages: [1, 2, 3] } : {});
                 const lookingMsg = { role: 'model', parts: [{ text: `${noteBase} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')})...` }] };
                 setChatHistory([...updatedHistory, lookingMsg]);
-                const answer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang, subject: subjectOfCurrentBook() });
-                const finalText = `${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`;
+                // The uploaded book's own pages travel with the photo: a verdict must be able to
+                // point at the page that settles it, or it is not given at all.
+                let bookExcerpts = [];
+                try {
+                    if (fileContent && String(fileContent.text || '').trim()) {
+                        bookExcerpts = passagesFromBookText(fileContent.text, currentInput, 4).map((x) => ({ page: x.page, text: x.text }));
+                    }
+                } catch (_) { bookExcerpts = []; }
+                const rawAnswer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang, subject: subjectOfCurrentBook(), excerpts: bookExcerpts });
+                const { text: answer, beyond } = splitBeyond(rawAnswer);
+                const notice = beyond
+                    ? (ar
+                        ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمج عليها، راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.\n\n'
+                        : lang === 'es'
+                            ? '⚠️ Fuera del libro: Samir se ha salido de lo que está hecho para hacer. Revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.\n\n'
+                            : '⚠️ Beyond the book: Samir has gone beyond what it was built to do here. Check this answer with your teacher or the book before you rely on it.\n\n')
+                    : '';
+                const finalText = `${notice}${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`;
                 const finalHist = [...updatedHistory, { role: 'model', parts: [{ text: finalText }] }];
                 setChatHistory(finalHist);
                 updateChatSession(currentChatId, { messages: finalHist });
