@@ -7,7 +7,7 @@ export const ES = {
     'Something went wrong.': 'Algo salió mal.',
     'Saved.': 'Guardado.',
     'My account': 'Mi cuenta',
-    'To change your account type, contact us on +20 109 889 9101.': 'Para cambiar el tipo de cuenta, escríbenos al +20 109 889 9101.',
+    'To change your account type, contact us from the About Samir page.': 'Para cambiar el tipo de cuenta, escríbenos desde la página Sobre Samir.',
     'Choose your account type. You can choose once.': 'Elige tu tipo de cuenta. Solo puedes elegirlo una vez.',
     'Save': 'Guardar',
     'Create your account': 'Crea tu cuenta',

@@ -19,7 +19,7 @@ const SECTIONS = [
     'You can change your plan type when your needs change. The change applies from the next billing period.',
   ]],
   ['Problems with a payment', [
-    'If you were charged by mistake or twice, contact us on +20 109 889 9101 with the date and the email on your account, and we will help you with the payment provider.',
+    'If you were charged by mistake or twice, contact us from the About page at samir-tutor-sigma.vercel.app/about.html with the date and the email on your account, and we will help you with the payment provider.',
   ]],
 ];
 

@@ -56,7 +56,7 @@ const SECTIONS = [
     'We try to keep Samir available but cannot promise it will always work without interruption, or that every feature will stay the same. We may change, pause or remove features, and AI providers or limits may change.',
   ]],
   ['11. Ending your account', [
-    'You can stop using Samir at any time. To delete your account and data, contact us on +20 109 889 9101. You can also delete your chat history from the Privacy page.',
+    'You can stop using Samir at any time. To delete your account and data, contact us from the About page at samir-tutor-sigma.vercel.app/about.html. You can also delete your chat history from the Privacy page.',
     'We may suspend or close an account that breaks these Terms or puts others at risk. Where we close a paid account without a reason connected to your conduct, we will treat the unused paid period fairly, as the law requires.',
   ]],
   ['12. Disclaimer', [
@@ -74,7 +74,7 @@ const SECTIONS = [
     'We may update these Terms. We will change the "last updated" date, and for important changes we will tell you in the app or by email. Using Samir after a change means you accept it.',
   ]],
   ['16. Contact', [
-    'Questions, complaints or copyright concerns: +20 109 889 9101.',
+    'Questions, complaints or copyright concerns: samir-tutor-sigma.vercel.app/about.html.',
   ]],
 ];
 

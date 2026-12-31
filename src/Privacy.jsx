@@ -22,7 +22,7 @@ const COPY = {
       ]],
       ['Children', [
         'Many Samir users are children. If you are under 18, please use Samir with a parent, guardian or teacher.',
-        'A parent or guardian can contact us on +20 109 889 9101 to ask what data we hold about their child, or to have it deleted.',
+        'A parent or guardian can contact us from the About page at samir-tutor-sigma.vercel.app/about.html to ask what data we hold about their child, or to have it deleted.',
         'We do not use students\' questions or files to show advertising, and we do not sell personal data.',
       ]],
       ['Exam-marking assistant (for teachers and centers)', [
@@ -36,7 +36,7 @@ const COPY = {
       ]],
       ['Delete your data', [
         'Use the red button below to delete your chat history. This removes your saved chats and saved answers from our server and from this device. It cannot be undone.',
-        'To delete your whole account (including your lesson text and quiz results), contact us on +20 109 889 9101 and we will remove it.',
+        'To delete your whole account (including your lesson text and quiz results), contact us from the About page at samir-tutor-sigma.vercel.app/about.html and we will remove it.',
       ]],
     ],
     delTitle: 'Delete my chat history',
