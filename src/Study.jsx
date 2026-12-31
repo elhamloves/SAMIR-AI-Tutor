@@ -201,6 +201,7 @@ function Ask({ lang, pages, fileName }) {
   const [level, setLevel] = useState('simple'); const [q, setQ] = useState('');
   const [photo, setPhoto] = useState(null);
   const [ans, setAns] = useState(null); const [busy, setBusy] = useState(false);
+  const askedSteps = useRef(false);
   const fileRef = useRef(null);
   // The photo is not read by the local OCR any more: it goes to the vision model as it is,
   // which reads Arabic handwriting and printed pages far better than Tesseract does.
@@ -231,7 +232,16 @@ function Ask({ lang, pages, fileName }) {
         const chk = (verdict || containsMath(text)) ? await verifyNumbers({ answer: text, question: q }) : { status: 'verified' };
         // A verdict needs both: readable working in the answer, and the check confirming it.
         const blocked = verdict ? !(containsMath(text) && chk.status === 'verified') : chk.status === 'mismatch';
-        setAns(blocked ? { unverified: true, beyond: true } : { text, beyond });
+        if (blocked) {
+            // No readable working behind the verdict: ask for it once, then stop asking.
+            const needsSteps = verdict && !containsMath(text);
+            if (needsSteps && !askedSteps.current) { askedSteps.current = true; setAns({ askSteps: true }); }
+            else if (needsSteps) { askedSteps.current = false; setAns({ noSteps: true }); }
+            else setAns({ unverified: true, beyond: true });
+        } else {
+            askedSteps.current = false;
+            setAns({ text, beyond });
+        }
         S.logActivity(1);
       } catch (e) {
         const m = String(e?.message || '');
@@ -281,6 +291,18 @@ function Ask({ lang, pages, fileName }) {
       )}
       {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'مش لاقي ده في درسك، فمش هخمّن. جرب كلمات تانية أو اتأكد إنك رفعت الدرس الصح.')}</Note>}
       {ans?.err && <Note>{ans.err}</Note>}
+      {ans?.askSteps && (
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'📝 ' + tr(lang, 'Show me your steps', 'اكتب لي خطواتك')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Write your steps, or photograph the page where you wrote them, and I will mark your answer once I see them.', 'اكتب خطوات الحل، أو صوّر الصفحة اللي كتبت فيها الخطوات، وأنا أصحح إجابتك بعد ما أشوفها.', 'Escribe tus pasos, o fotografía la página donde los escribiste, y te corregiré la respuesta cuando los vea.')}</p>
+        </div>
+      )}
+      {ans?.noSteps && (
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'No steps, no verdict', 'من غير خطوات مش أحكم')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Without the written steps I cannot judge the answer. Check it with your teacher or the book.', 'من غير خطوات مكتوبة مش أقدر أحكم على الإجابة. راجعها مع مسترك أو الكتاب.', 'Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.')}</p>
+        </div>
+      )}
       {ans?.unverified && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
           <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Working not verified', 'لم أتحقق من الحساب')}</div>

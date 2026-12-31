@@ -1051,6 +1051,7 @@ const App = () => {
     const chatEndRef = useRef(null);
     const chatInputRef = useRef(null);
     const chatContainerRef = useRef(null); // For scroll management
+    const askedStepsRef = useRef(false); // asked once for the written working, not in a loop
     const [totalStudyTime, setTotalStudyTime] = useState(() => parseInt(localStorage.getItem('totalStudyTime')) || 0);
     const [prefs, setPrefs] = useState(() => {
         try { return JSON.parse(localStorage.getItem('samir_prefs') || '{"schoolEnd":"16:00","sleep":"22:00"}'); } catch { return { schoolEnd: '16:00', sleep: '22:00' }; }
@@ -4042,6 +4043,8 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 const verdict = hasVerdict(answer);
                 const chk = (verdict || containsMath(answer)) ? await verifyNumbers({ answer, question: currentInput }) : { status: 'verified' };
                 const blocked = verdict ? !(containsMath(answer) && chk.status === 'verified') : chk.status === 'mismatch';
+                const needsSteps = blocked && verdict && !containsMath(answer);
+                const askAgain = needsSteps && askedStepsRef.current;
                 const notice = beyond
                     ? (ar
                         ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمج عليها، راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.\n\n'
@@ -4049,13 +4052,24 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                             ? '⚠️ Fuera del libro: Samir se ha salido de lo que está hecho para hacer. Revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.\n\n'
                             : '⚠️ Beyond the book: Samir has gone beyond what it was built to do here. Check this answer with your teacher or the book before you rely on it.\n\n')
                     : '';
+                const stepsAsk = (ar
+                    ? '📝 اكتب لي خطواتك — اكتب خطوات الحل، أو صوّر الصفحة اللي كتبت فيها الخطوات، وأنا أصحح إجابتك بعد ما أشوفها.'
+                    : lang === 'es'
+                        ? '📝 Enséñame tus pasos: escribe los pasos, o fotografía la página donde los escribiste, y te corregiré la respuesta cuando los vea.'
+                        : '📝 Show me your steps: write the steps, or photograph the page where you wrote them, and I will mark your answer once I see them.');
+                const stepsNo = (ar
+                    ? '⚠️ من غير خطوات مكتوبة مش أقدر أحكم على الإجابة. راجعها مع مسترك أو الكتاب.'
+                    : lang === 'es'
+                        ? '⚠️ Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.'
+                        : '⚠️ Without the written steps I cannot judge the answer. Check it with your teacher or the book.');
                 const unverifiedNote = blocked ? (ar
                     ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.\n\n'
                     : lang === 'es'
                         ? '⚠️ No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.\n\n'
                         : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.\n\n') : '';
+                if (needsSteps) askedStepsRef.current = !askAgain;
                 const finalText = blocked
-                    ? unverifiedNote.trim()
+                    ? (needsSteps ? (askAgain ? stepsNo : stepsAsk) : unverifiedNote.trim())
                     : `${notice}${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`;
                 const finalHist = [...updatedHistory, { role: 'model', parts: [{ text: finalText }] }];
                 setChatHistory(finalHist);
