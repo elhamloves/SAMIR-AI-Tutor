@@ -4783,6 +4783,35 @@ The document may contain more than one passage, text, question or exercise, each
                 throw new Error('No response received from AI. Please check your API key or try again.');
             }
             
+            // Same rule on the typed path as on the photographed one: a verdict needs readable
+            // working in the answer AND the numbers check explicitly confirming it. Otherwise the
+            // student gets the notice, or the ask for their steps - never a judgement.
+            {
+                const tVerdict = hasVerdict(text);
+                const tChk = (tVerdict || containsMath(text)) ? await verifyNumbers({ answer: text, question: currentInput }) : { status: 'verified' };
+                const tBlocked = tVerdict ? !(containsMath(text) && tChk.status === 'verified') : tChk.status === 'mismatch';
+                if (tBlocked) {
+                    const arT = lang === 'ar' || /[\u0600-\u06FF]/.test(currentInput || '');
+                    const needsSteps = tVerdict && !containsMath(text);
+                    const again = needsSteps && askedStepsRef.current;
+                    askedStepsRef.current = needsSteps ? !again : false;
+                    text = needsSteps
+                        ? (arT
+                            ? (again ? '⚠️ من غير خطوات مكتوبة مش أقدر أحكم على الإجابة. راجعها مع مسترك أو الكتاب.'
+                                     : '📝 اكتب لي خطواتك — اكتب خطوات الحل، أو صوّر الصفحة اللي كتبت فيها الخطوات، وأنا أصحح إجابتك بعد ما أشوفها.')
+                            : lang === 'es'
+                                ? (again ? '⚠️ Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.'
+                                         : '📝 Enséñame tus pasos: escribe los pasos, o fotografía la página donde los escribiste, y te corregiré la respuesta cuando los vea.')
+                                : (again ? '⚠️ Without the written steps I cannot judge the answer. Check it with your teacher or the book.'
+                                         : '📝 Show me your steps: write the steps, or photograph the page where you wrote them, and I will mark your answer once I see them.'))
+                        : (arT
+                            ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.'
+                            : lang === 'es'
+                                ? '⚠️ No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.'
+                                : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.');
+                }
+            }
+
             const modelMessage = { role: 'model', parts: [{ text }] };
             const finalHistory = [...updatedHistory, modelMessage];
             
