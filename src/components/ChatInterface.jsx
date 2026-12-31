@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { formatMath } from '../lib/mathText';
 import { configureBackendUrl, getBackendUrl } from '../lib/pdfBackendService';
 
 function isArabic(text) {
@@ -201,7 +202,7 @@ const ChatInterface = ({
                                     </p>
                                 )}
                                 <p className="chat-bubble whitespace-pre-wrap text-[16px] leading-relaxed" style={{ color: '#ffffff' }} dir="auto">
-                                    {msg.parts[0]?.text}
+                                    {formatMath(msg.parts[0]?.text)}
                                 </p>
                             </div>
                         </div>
@@ -227,14 +228,25 @@ const ChatInterface = ({
             <div className="p-4 flex-shrink-0 z-10 rounded-b-2xl bg-white/[0.03] shadow-[0_-4px_24px_rgba(0,0,0,0.2)]">
                 <form onSubmit={handleSendMessage} className="flex items-center gap-3">
                     <div className="flex-1 relative">
-                        <input
+                        <textarea
                             ref={chatInputRef}
-                            type="text"
+                            rows={1}
                             value={input}
+                            onKeyDown={(e) => {
+                                // Enter sends, as it always did. Shift+Enter makes a new line, which is
+                                // what a student writing out her steps needs.
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    if (input.trim() && fileContent && !isLoading) handleSendMessage(e);
+                                }
+                            }}
                             dir={isArabic(input) ? 'rtl' : 'ltr'}
                             onChange={(e) => {
                                 const v = e.target.value;
                                 setInput(v);
+                                const el = e.target;
+                                el.style.height = 'auto';
+                                el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
                                 if (chatContainerRef?.current) {
                                     const container = chatContainerRef.current;
                                     const scrollTop = container.scrollTop;
@@ -250,7 +262,7 @@ const ChatInterface = ({
                             onBlur={() => setIsInputFocused(false)}
                             autoFocus={false}
                             placeholder={fileContent ? S.placeholder : S.uploadFirst}
-                            className="w-full py-3 px-4 text-base text-white placeholder-[#64748b] bg-transparent disabled:opacity-50 transition-all duration-300 rounded-lg"
+                            className="w-full py-3 px-4 text-base text-white placeholder-[#64748b] bg-transparent disabled:opacity-50 transition-all duration-300 rounded-lg resize-none overflow-y-auto"
                             style={{
                                 border: 'none',
                                 borderBottom: isInputFocused ? '2px solid rgba(124, 58, 237, 0.8)' : '1px solid rgba(255,255,255,0.06)',

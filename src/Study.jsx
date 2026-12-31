@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as S from './studyStore.js';
 import { askVision, renderForQuestion, splitBeyond, containsMath, hasVerdict, verifyNumbers } from './lib/visionService';
+import { formatMath } from './lib/mathText';
 import Visual from './Visual.jsx';
 import { aiReady, aiChat, splitPages, batches, asSource, retrieve, offlineSummary, offlineCards, parseJSONLoose, isArabic } from './studyAI.js';
 import { es } from './lib/es';
@@ -315,7 +316,7 @@ function Ask({ lang, pages, fileName }) {
           <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Samir has gone beyond what it was built to do here - check this answer with your teacher or the book before you rely on it.', 'سمير هنا خرج عن حدوده المبرمج عليها — راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.', 'Samir se ha salido de lo que está hecho para hacer: revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.')}</p>
         </div>
       )}
-      {ans?.text && <div className="samir-card rounded-2xl p-4"><div className="text-sm text-white/90 whitespace-pre-wrap leading-relaxed">{ans.text}</div><div className="mt-3"><ReadAloud text={ans.text} lang={lang} /></div></div>}
+      {ans?.text && <div className="samir-card rounded-2xl p-4"><div className="text-sm text-white/90 whitespace-pre-wrap leading-relaxed">{formatMath(ans.text)}</div><div className="mt-3"><ReadAloud text={ans.text} lang={lang} /></div></div>}
       {ans?.basic && (
         <div className="space-y-2">
           <Note>{aiMsg(lang)} {tr(lang, 'Here is what your lesson says:', 'ده اللي درسك بيقوله:')}</Note>
