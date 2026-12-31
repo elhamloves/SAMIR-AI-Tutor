@@ -274,7 +274,13 @@ function Ask({ lang, pages, fileName }) {
       )}
       {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'مش لاقي ده في درسك، فمش هخمّن. جرب كلمات تانية أو اتأكد إنك رفعت الدرس الصح.')}</Note>}
       {ans?.err && <Note>{ans.err}</Note>}
-      {ans?.beyond && (
+      {ans?.unverified && (
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Working not verified', 'لم أتحقق من الحساب')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'I could not verify the arithmetic in this answer, so I am not judging it right or wrong. Check it with your teacher or the book.', 'لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.', 'No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.')}</p>
+        </div>
+      )}
+      {ans?.beyond && !ans?.unverified && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
           <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Beyond the book', 'خارج حدود الكتاب')}</div>
           <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Samir has gone beyond what it was built to do here - check this answer with your teacher or the book before you rely on it.', 'سمير هنا خرج عن حدوده المبرمج عليها — راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.', 'Samir se ha salido de lo que está hecho para hacer: revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.')}</p>
