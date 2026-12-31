@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سمير · تواصل معنا</title>
+<link rel="icon" href="/samir-avatar.jpg" />
+<style>
+  :root{--deep:#020617;--twilight:#1e1b4b;--gold1:#fcd34d;--gold2:#f59e0b;--text:#fff;--muted:#94a3b8;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.10)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--text);
+    background:radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.28),transparent 60%),
+      radial-gradient(700px 420px at 0% 0%,rgba(30,58,138,.30),transparent 60%),
+      linear-gradient(180deg,var(--deep) 0%,#060b24 45%,var(--twilight) 100%);
+    background-attachment:fixed;font-family:'Cairo','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+  .wrap{max-width:620px;margin:0 auto;padding:0 18px 64px}
+  header.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 18px;margin:0 -18px 8px;
+    background:rgba(2,6,23,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700}
+  .brand img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(252,211,77,.5)}
+  .spacer{flex:1}
+  .langs{display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .langs button{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:0;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .langs button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#2a1a00}
+  h1{font-size:clamp(26px,6.6vw,36px);margin:22px 0 8px;line-height:1.25}
+  .lede{color:#dbe4f0;margin:0 0 18px;font-size:clamp(15px,3.9vw,16.5px)}
+  form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  label{display:block;font-size:13px;font-weight:700;color:#cbd5e1;margin:12px 0 6px}
+  input,textarea{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(2,6,23,.6);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+  input:focus,textarea:focus{border-color:rgba(252,211,77,.6)}
+  textarea{min-height:130px;resize:vertical}
+  button.send{margin-top:16px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px 18px;border:0;border-radius:14px;
+    background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#2a1a00;cursor:pointer}
+  button.send[disabled]{opacity:.6;cursor:default}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .msg{margin-top:14px;font-size:14.5px;border-radius:12px;padding:12px 14px;display:none}
+  .msg.ok{display:block;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#bbf7d0}
+  .msg.err{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca}
+  .note{margin-top:16px;color:var(--muted);font-size:13.5px}
+  .note a{color:#cbd5e1}
+  [data-lang]{display:none}
+  html[data-active="ar"] [data-lang="ar"],html[data-active="en"] [data-lang="en"],html[data-active="es"] [data-lang="es"]{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand"><img src="/samir-avatar.jpg" alt="" /><span>Samir</span></div>
+    <div class="spacer"></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-set="ar" aria-pressed="true">العربية</button>
+      <button type="button" data-set="en" aria-pressed="false">English</button>
+      <button type="button" data-set="es" aria-pressed="false">Español</button>
+    </div>
+  </header>
+
+  <main data-lang="ar">
+    <h1>تواصل معنا</h1>
+    <p class="lede">اكتب رسالتك، وستصل إلى إلهام مباشرة. لا نستخدم بياناتك لغير الرد عليك.</p>
+  </main>
+  <main data-lang="en">
+    <h1>Contact us</h1>
+    <p class="lede">Write your message and it reaches Elham directly. Your details are used only to reply.</p>
+  </main>
+  <main data-lang="es">
+    <h1>Contacto</h1>
+    <p class="lede">Escribe tu mensaje y llega directamente a Elham. Tus datos se usan solo para responderte.</p>
+  </main>
+
+  <form id="f" novalidate>
+    <div data-lang="ar">
+      <label for="n">الاسم</label><input id="n" name="name" autocomplete="name" required />
+      <label for="e">البريد الإلكتروني</label><input id="e" name="email" type="email" autocomplete="email" dir="ltr" required />
+      <label for="m">الرسالة</label><textarea id="m" name="message" required></textarea>
+    </div>
+    <div data-lang="en">
+      <label for="n2">Name</label><input id="n2" data-field="name" autocomplete="name" required />
+      <label for="e2">Email</label><input id="e2" data-field="email" type="email" autocomplete="email" required />
+      <label for="m2">Message</label><textarea id="m2" data-field="message" required></textarea>
+    </div>
+    <div data-lang="es">
+      <label for="n3">Nombre</label><input id="n3" data-field="name" autocomplete="name" required />
+      <label for="e3">Correo</label><input id="e3" data-field="email" type="email" autocomplete="email" required />
+      <label for="m3">Mensaje</label><textarea id="m3" data-field="message" required></textarea>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Website<input id="hp" name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <button class="send" type="submit" id="go">
+      <span data-lang="ar">أرسل الرسالة</span><span data-lang="en">Send</span><span data-lang="es">Enviar</span>
+    </button>
+    <div class="msg" id="out"></div>
+  </form>
+
+  <p class="note"><a href="/about.html" id="back">
+    <span data-lang="ar">العودة إلى صفحة عن سمير</span><span data-lang="en">Back to About Samir</span><span data-lang="es">Volver a Sobre Samir</span>
+  </a></p>
+</div>
+
+<script>
+  (function () {
+    var FN = 'https://jizxjtutvorxtcznnytw.supabase.co/functions/v1/contact-form';
+    var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImppenhqdHV0dm9yeHRjem5ueXR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTYwODEsImV4cCI6MjExMTM3MjA4MX0.daJU0LovwGPoIkYRguszV33P9jNjM4huoYo-QJ7w40k';
+    var html = document.documentElement;
+    var COPY = {
+      ar: { ok: 'وصلت رسالتك. شكرًا لك، وسيتم الرد عليك على البريد الذي كتبته.', err: 'تعذّر الإرسال. حاول مرة أخرى بعد قليل.', rate: 'أُرسلت رسائل كثيرة من هذا الجهاز. حاول بعد ساعة.', busy: 'جارٍ الإرسال…', send: 'أرسل الرسالة' },
+      en: { ok: 'Your message has arrived. Thank you - the reply will come to the email you wrote.', err: 'It could not be sent. Please try again shortly.', rate: 'Too many messages from this device. Try again in an hour.', busy: 'Sending…', send: 'Send' },
+      es: { ok: 'Tu mensaje ha llegado. Gracias: la respuesta irá al correo que escribiste.', err: 'No se pudo enviar. Inténtalo de nuevo en un momento.', rate: 'Demasiados mensajes desde este dispositivo. Inténtalo en una hora.', busy: 'Enviando…', send: 'Enviar' }
+    };
+    var saved = null;
+    try { saved = localStorage.getItem('samir-about-lang'); } catch (e) {}
+    apply(saved || 'ar');
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.addEventListener('click', function () { apply(b.getAttribute('data-set')); });
+    });
+    function apply(lang) {
+      if (['ar','en','es'].indexOf(lang) === -1) lang = 'ar';
+      html.setAttribute('data-active', lang);
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      document.querySelectorAll('.langs button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === lang));
+      });
+      try { localStorage.setItem('samir-about-lang', lang); } catch (e) {}
+    }
+    function current() {
+      var l = html.getAttribute('data-active') || 'ar';
+      var box = document.querySelector('[data-lang="' + l + '"] form') ? null : null;
+      return l;
+    }
+    document.getElementById('f').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var lang = html.getAttribute('data-active') || 'ar';
+      var c = COPY[lang] || COPY.ar;
+      var pane = document.querySelector('form > div[data-lang="' + lang + '"]');
+      var get = function (f) {
+        var el = pane.querySelector('[data-field="' + f + '"]') || pane.querySelector('#' + f) || document.querySelector('#' + f);
+        return el ? el.value.trim() : '';
+      };
+      var name = get('name'), email = get('email'), message = get('message');
+      var hp = document.getElementById('hp').value;
+      var out = document.getElementById('out'), go = document.getElementById('go');
+      out.className = 'msg'; out.textContent = '';
+      if (!name || !email || !message) { out.className = 'msg err'; out.textContent = c.err; return; }
+      go.disabled = true;
+      var label = go.querySelector('[data-lang="' + lang + '"]');
+      var old = label ? label.textContent : '';
+      if (label) label.textContent = c.busy;
+      fetch(FN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON },
+        body: JSON.stringify({ name: name, email: email, message: message, website: hp })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+      }).then(function (res) {
+        go.disabled = false; if (label) label.textContent = old;
+        if (res.status === 429) { out.className = 'msg err'; out.textContent = c.rate; return; }
+        if (res.body && res.body.ok) {
+          out.className = 'msg ok'; out.textContent = c.ok;
+          pane.querySelectorAll('input,textarea').forEach(function (i) { i.value = ''; });
+        } else { out.className = 'msg err'; out.textContent = c.err; }
+      }).catch(function () {
+        go.disabled = false; if (label) label.textContent = old;
+        out.className = 'msg err'; out.textContent = c.err;
+      });
+    });
+  })();
+</script>
+</body>
+</html>
