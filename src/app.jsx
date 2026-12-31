@@ -4187,7 +4187,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 // answer language has to be added here too, or the model answers in the language
                 // of the question instead of the language of the screen.
                 const UI_LANG_LABEL = lang === 'ar'
-                    ? 'Arabic (Egyptian Arabic, the way an Egyptian teacher speaks)'
+                    ? 'Arabic (Modern Standard Arabic: clear, correct فصحى, never Egyptian dialect or عامية)'
                     : lang === 'es' ? 'Spanish' : 'English';
                 const strictPrompt = await getStrictPDFPrompt(
                     userId,
@@ -4235,7 +4235,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             // Build System Prompt based on Mode
             const userLang = detectLanguage(currentInput);
             const ANSWER_LANG = lang === 'ar'
-                ? 'Arabic (Egyptian Arabic, the way an Egyptian teacher speaks)'
+                ? 'Arabic (Modern Standard Arabic: clear, correct فصحى, never Egyptian dialect or عامية)'
                 : lang === 'es' ? 'Spanish' : 'English';
             let systemPrompt = `You are Samir, an AI tutor for school students. You are BILINGUAL (Arabic + English).
 ANSWER LANGUAGE, unless the student explicitly asks for another language: reply in ${ANSWER_LANG}. This holds even when the question itself is written in a different language. Do not switch language because the question is in another language; switch only when the student asks you to.
