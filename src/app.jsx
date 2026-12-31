@@ -6692,7 +6692,7 @@ ${documentText}
             <footer className="order-[999] flex-shrink-0 w-full mt-auto py-6 text-center border-t border-white/5" style={{ pointerEvents: 'auto', position: 'relative' }}>
                 <div className="max-w-4xl mx-auto px-4 space-y-2 text-white/40 text-sm">
                     <p>© {new Date().getFullYear()} Elham Abdelbary. {lang === 'ar' ? 'كل الحقوق محفوظة.' : lang === 'es' ? 'Todos los derechos reservados.' : 'All rights reserved.'}</p>
-                    <p>{lang === 'ar' ? 'للتواصل:' : lang === 'es' ? 'Contacto:' : 'Contact:'} <a href="tel:+201098899101" dir="ltr" style={{ direction: 'ltr', unicodeBidi: 'isolate', display: 'inline-block' }} className="hover:text-white transition-colors">+20 109 889 9101</a></p>
+                    <p>{lang === 'ar' ? 'تواصل معنا:' : lang === 'es' ? 'Contacto:' : 'Contact us:'} <a href="/about.html" className="hover:text-white transition-colors">{lang === 'ar' ? 'صفحة عن سمير' : lang === 'es' ? 'Página sobre Samir' : 'About Samir'}</a></p>
                     <div className="flex justify-center gap-6 text-xs">
                         <a href="#pricing" onClick={(e) => { e.preventDefault(); setMode('pricing'); window.scrollTo(0, 0); }} className="hover:text-white transition-colors">{lang === 'ar' ? 'الأسعار' : lang === 'es' ? 'Precios' : 'Pricing'}</a>
                         <span>|</span>

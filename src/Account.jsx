@@ -65,7 +65,7 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
             <h2 className="text-amber-300 font-bold mb-2">{tr(lang, 'Account type', 'نوع الحساب')}</h2>
             {typeChosen ? (
               <p className="text-white text-sm">{TYPES[accountType]?.icon} {lang === 'ar' ? TYPES[accountType]?.ar : TYPES[accountType]?.en}
-                <span className="block text-xs text-white/60 mt-1">{tr(lang, 'To change your account type, contact us on +20 109 889 9101.', 'لتغيير نوع حسابك تواصل معنا على +20 109 889 9101.')}</span></p>
+                <span className="block text-xs text-white/60 mt-1">{tr(lang, 'To change your account type, contact us from the About Samir page.', 'لتغيير نوع حسابك، تواصل معنا من صفحة عن سمير.')} <a href="/about.html" className="underline">{tr(lang, 'About Samir', 'صفحة عن سمير')}</a></span></p>
             ) : (
               <>
                 <p className="text-sm text-white/80 mb-3">{tr(lang, 'Choose your account type. You can choose once.', 'اختار نوع حسابك. تقدر تختار مرة واحدة.')}</p>

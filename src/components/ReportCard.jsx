@@ -167,6 +167,8 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
     );
   }
 
+  const numFmt = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB');
+  const nf = (v) => { try { return numFmt.format(Number(v) || 0); } catch { return String(v); } };
   const hourLabel = typeof r.nudgeHour === 'number'
     ? new Date(2020, 0, 1, r.nudgeHour).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : lang === 'es' ? 'es-ES' : 'en-GB', { hour: 'numeric' })
     : null;
@@ -285,7 +287,7 @@ export default function ReportCard({ lang = 'en', onOpen, userId = null }) {
       )}
 
       <div className="text-[10px] text-white/40 mt-2 border-t border-white/10 pt-2">
-        {c.week.replace('{d}', r.daysActive).replace('{q}', r.week.questions).replace('{qWord}', r.week.questions === 1 ? (lang === 'ar' ? 'سؤال' : lang === 'es' ? 'pregunta' : 'question') : (lang === 'ar' ? 'أسئلة' : lang === 'es' ? 'preguntas' : 'questions')).replace('{min}', r.week.minutes).replace('{mWord}', r.week.minutes === 1 ? (lang === 'ar' ? 'دقيقة' : lang === 'es' ? 'minuto' : 'minute') : (lang === 'ar' ? 'دقائق' : lang === 'es' ? 'minutos' : 'minutes')).replace('{dayWord}', r.daysActive === 1 ? (lang === 'ar' ? 'يوم' : lang === 'es' ? 'día' : 'day') : (lang === 'ar' ? 'أيام' : lang === 'es' ? 'días' : 'days'))}
+        {c.week.replace('{d}', nf(r.daysActive)).replace('{q}', nf(r.week.questions)).replace('{qWord}', r.week.questions === 1 ? (lang === 'ar' ? 'سؤال' : lang === 'es' ? 'pregunta' : 'question') : (lang === 'ar' ? 'أسئلة' : lang === 'es' ? 'preguntas' : 'questions')).replace('{min}', nf(r.week.minutes)).replace('{mWord}', r.week.minutes === 1 ? (lang === 'ar' ? 'دقيقة' : lang === 'es' ? 'minuto' : 'minute') : (lang === 'ar' ? 'دقائق' : lang === 'es' ? 'minutos' : 'minutes')).replace('{dayWord}', r.daysActive === 1 ? (lang === 'ar' ? 'يوم' : lang === 'es' ? 'día' : 'day') : (lang === 'ar' ? 'أيام' : lang === 'es' ? 'días' : 'days'))}
       </div>
     </div>
   );
