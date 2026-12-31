@@ -6161,7 +6161,7 @@ ${documentText}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-full">
                 <div className="bg-white rounded-xl shadow p-3 md:col-span-1 flex flex-col">
                     <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-bold text-gray-700">{L.myBooks}</h3>
+                        <h2 className="font-bold text-gray-700">{L.myBooks}</h2>
                         <button onClick={addNewChatForCurrentFile} className="px-3 py-1 bg-blue-600 text-white rounded shadow-md">{L.newChat}</button>
                     </div>
                     <BooksPanel />
