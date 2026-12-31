@@ -163,11 +163,16 @@ const HAS_MATH = /\d\s*[xX]\b|[xX]\s*=|=\s*-?\d/i;
 
 export const containsMath = (t) => HAS_MATH.test(String(t || ''));
 
+// Any sentence that judges an answer right or wrong. A verdict is the one thing a student will act
+// on, so a verdict is only allowed through when the numbers check has explicitly confirmed it.
+const VERDICT = /(إجابتك\s+(صحيحة|غير صحيحة|خاطئة|خطأ)|إجابة\s+(صحيحة|خاطئة)|(^|[\s(])صحيحة(\s|$|،|\.)|(^|[\s(])خاطئة(\s|$|،|\.)|(^|[\s(])خطأ(\s|$|،|\.)|(^|[\s(])صح(\s|$|،|\.)|\b(is|are)\s+(correct|wrong|incorrect)\b|\b(correct|wrong|incorrect)\s+answer\b|\bthat is (right|wrong)\b|\bes correcta\b|\bes incorrecta\b|\bcorrecto\b|\bincorrecto\b)/i;
+export const hasVerdict = (t) => VERDICT.test(String(t || ''));
+
 export const verifyNumbers = async ({ answer, question }) => {
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session } = {} } = await supabase.auth.getSession();
     const token = session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
-    if (!token) return { ok: true, skipped: 'no token' };
+    if (!token) return { status: 'error' };
     const system = 'You check arithmetic and algebra only. You are given a tutor reply and the question it answers. '
         + 'Recompute every equation, every substitution and every final value yourself, step by step. '
         + 'Reply with exactly one line and nothing else: "VERIFIED" if every number in the reply is correct, '
@@ -181,15 +186,15 @@ export const verifyNumbers = async ({ answer, question }) => {
             // at 60 the content came back empty and the check silently passed. 400 leaves room for both.
             body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 400, temperature: 0 }),
         });
-        if (!res.ok) return { ok: true, skipped: `http ${res.status}` };
+        if (!res.ok) return { status: 'error', detail: `http ${res.status}` };
         const j = await res.json();
         const out = String(j?.choices?.[0]?.message?.content || '').trim();
-        if (/^VERIFIED/i.test(out)) return { ok: true };
-        if (/^MISMATCH/i.test(out)) return { ok: false, detail: out.slice(0, 120) };
-        // An answer that is neither is not evidence of a mistake: leave the reply alone.
-        return { ok: true, skipped: 'unclear' };
+        if (/^VERIFIED/i.test(out)) return { status: 'verified' };
+        if (/^MISMATCH/i.test(out)) return { status: 'mismatch', detail: out.slice(0, 120) };
+        // Neither word back: the check did not confirm anything, so no verdict may pass.
+        return { status: 'unclear' };
     } catch (e) {
-        return { ok: true, skipped: String(e?.message || 'error') };
+        return { status: 'error', detail: String(e?.message || 'error') };
     }
 };
 

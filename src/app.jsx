@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
 import { supabase, backendConfigured } from './lib/supabaseClient';
-import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, containsMath, verifyNumbers, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
+import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, containsMath, hasVerdict, verifyNumbers, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
 import { SUBJECTS, guessSubject, subjectLabel, subjectTabsFor } from './lib/subjectTabs';
 
 // One stable id per browser, so a visitor who is not signed in still gets a per-device daily
@@ -4039,7 +4039,9 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 } catch (_) { bookExcerpts = []; }
                 const rawAnswer = await askVision({ question: currentInput, images, pages, fileName: fileContent.name, lang, subject: subjectOfCurrentBook(), excerpts: bookExcerpts });
                 const { text: answer, beyond } = splitBeyond(rawAnswer);
-                const chk = containsMath(answer) ? await verifyNumbers({ answer, question: currentInput }) : { ok: true };
+                const verdict = hasVerdict(answer);
+                const chk = (verdict || containsMath(answer)) ? await verifyNumbers({ answer, question: currentInput }) : { status: 'verified' };
+                const blocked = verdict ? !(containsMath(answer) && chk.status === 'verified') : chk.status === 'mismatch';
                 const notice = beyond
                     ? (ar
                         ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمج عليها، راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.\n\n'
@@ -4047,14 +4049,14 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                             ? '⚠️ Fuera del libro: Samir se ha salido de lo que está hecho para hacer. Revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.\n\n'
                             : '⚠️ Beyond the book: Samir has gone beyond what it was built to do here. Check this answer with your teacher or the book before you rely on it.\n\n')
                     : '';
-                const unverifiedNote = chk.ok ? '' : (ar
+                const unverifiedNote = blocked ? (ar
                     ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.\n\n'
                     : lang === 'es'
                         ? '⚠️ No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.\n\n'
-                        : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.\n\n');
-                const finalText = chk.ok
-                    ? `${notice}${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`
-                    : unverifiedNote.trim();
+                        : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.\n\n') : '';
+                const finalText = blocked
+                    ? unverifiedNote.trim()
+                    : `${notice}${ar ? 'بصّيت على صور الصفحات' : 'I looked at the page images'} (${ar ? 'صفحة' : 'page'} ${pages.join(', ')}):\n\n${answer}`;
                 const finalHist = [...updatedHistory, { role: 'model', parts: [{ text: finalText }] }];
                 setChatHistory(finalHist);
                 updateChatSession(currentChatId, { messages: finalHist });
