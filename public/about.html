@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-active="ar">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>سمير · عن سمير</title>
-<meta name="description" content="Samir: the companion that teaches from the book you bring. The name, the groups, the coins, and the two modes: agent and detective." />
+<meta name="description" content="سمير: معلم يجيب من المادة التي ترفعها فقط، ويذكر الصفحة، ويقول إن الإجابة ليست فيها." />
 <link rel="icon" href="/samir-avatar.jpg" />
 <style>
   :root{
@@ -46,9 +46,7 @@
   .langs button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#2a1a00}
   .hero{padding:26px 0 6px}
   .eyebrow{color:var(--gold1);font-weight:700;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px}
-  h1{font-size:clamp(30px,7.4vw,46px);line-height:1.18;margin:0 0 14px;font-weight:700}
-  h1 .smr{color:var(--gold1)}
-  .lede{font-size:clamp(16px,4.1vw,18.5px);color:#e6edf7;margin:0}
+  h1.whatis{font-size:clamp(19px,4.8vw,25px);line-height:1.6;margin:0;font-weight:700}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:18px;
     padding:20px 20px;margin:16px 0;
@@ -58,12 +56,17 @@
   .card p:last-child{margin-bottom:0}
   .rule{height:3px;width:56px;border-radius:2px;background:linear-gradient(90deg,var(--gold1),var(--gold2));margin:0 0 14px}
   .muted{color:var(--muted)}
-  .note{
-    border:1px solid rgba(252,211,77,.30);background:rgba(252,211,77,.07);
-    border-radius:14px;padding:14px 16px;margin:16px 0;color:#f7e6b8;font-size:15px
-  }
-  .grid{display:grid;gap:14px;grid-template-columns:1fr}
-  @media(min-width:620px){ .grid.two{grid-template-columns:1fr 1fr} }
+  .small{font-size:13.5px}
+  .lbl{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold1);margin:16px 0 6px;font-weight:700}
+  .steps{list-style:none;margin:10px 0 0;padding:0}
+  .steps li{display:flex;gap:10px;align-items:flex-start;margin:0 0 11px;color:#dbe4f0;font-size:clamp(15px,3.9vw,16.5px)}
+  .steps .num{flex:0 0 auto;min-width:1.2em;text-align:center;color:var(--gold1);font-weight:700}
+  
+  .ask{background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.45);border-radius:14px;padding:12px 14px;font-size:15px;color:#e9e4ff}
+  .reply{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px;color:#dbe4f0}
+  .reply p{margin:0 0 8px}
+  .reply p:last-child{margin:0}
+  .flow{width:100%;height:auto;margin-top:8px}
   footer.ft{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
   footer.ft a{color:#cbd5e1;text-decoration:none;border-bottom:1px dotted rgba(203,213,225,.5)}
   .cta{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:14px;font-weight:700;font-size:15px;
@@ -88,221 +91,207 @@
     </div>
   </header>
 
-  <!-- ARABIC (Modern Standard Arabic) -->
-  <main data-lang="ar">
+  <main data-lang="ar" class="" dir="rtl">
     <section class="hero">
       <p class="eyebrow">عن سمير</p>
-      <h1>اسمه من <span class="smr">smr</span>… الرفيق</h1>
-      <p class="lede">كلمة «smr» في اللغة المصرية القديمة تعني الرفيق والصاحب، وكانت أيضًا لقبًا لمن يقترب من الملك. ومن هنا جاءت الفكرة: كل إنسان ملكٌ أو أميرٌ في حياته، وسمير موجود ليسير معه حتى يبلغ حلمه.</p>
+      <h1 class="whatis">سمير معلم خصوصي يجيب إجاباته من المادة التي يرفعها المعلم أو الطالب فقط، ويذكر الصفحة التي جاءت منها الإجابة، ويقول صراحةً إن الإجابة ليست في المادة.</h1>
     </section>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>سمير محققًا: أن تعود لذّة البحث</h2>
-      <p>الجيل الجديد يجد صعوبة في قراءة الكتاب قراءةً أكاديمية: الفهرس، والحواشي، والمقدمة، والكتاب ككلٍّ لا مجموعةَ دروسٍ منفصلة. وُجد وضع المحقق ليعيد لذّة البحث العلمي كما يجري فعلًا، للباحث والطالب معًا؛ فالطالب ليس متلقيًا فقط، بل فاعلًا يتفاعل مع الكتاب.</p>
-      <p><strong>ما يفعله اليوم:</strong> يسألك سمير أين تبحث — الغلاف، أو الفهرس، أو المقدمة، أو الحواشي، أو صفحات الدرس، أو الكلمات المتكررة — ويشرح لماذا هذا الموضع مفيد، ويشجّعك على التفكير، ولا يعطيك الجواب مباشرة إلا إذا طلبته.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+    <section class="card"><div class="rule"></div>
+      <h2>كيف يعمل</h2><ol class="steps">
+        <li><span class="num">1</span><span>ترفع المادة: كتابًا أو ورقة عمل أو ورقة امتحان أو صورة لصفحة.</span></li>
+        <li><span class="num">2</span><span>يقرأ سمير الملف صفحةً صفحة: النص يُستخرج من الملف، والصفحة المصوّرة تُقرأ كصورة.</span></li>
+        <li><span class="num">3</span><span>تسأل سؤالك بكلماتك.</span></li>
+        <li><span class="num">4</span><span>يبحث سمير في صفحاتك المرفوعة فقط، ويختار المقاطع التي تجيب عن السؤال.</span></li>
+        <li><span class="num">5</span><span>يجيب من تلك المقاطع، ويذكر رقم الصفحة التي جاءت منها الإجابة.</span></li>
+        <li><span class="num">6</span><span>إن لم تكن الإجابة في مادتك قال ذلك ولم يخترعها؛ وإن أجاب من خارج المادة ظهر التنبيه الكهرماني على الإجابة.</span></li>
+        <li><span class="num">7</span><span>في الحل المكتوب لا يصحح سمير إلا إذا كانت الخطوات مقروءة وتحقّق فحصه الحسابي من الناتج؛ وإن غابت الخطوات طلبها مرة واحدة، ثم امتنع عن الحكم.</span></li>
+      </ol></section>
+    <section class="card"><div class="rule"></div>
+      <h2>مثال محسوم</h2>
+      <p class="muted small">مثال واحد من داخل التطبيق: ورقة عمل رفعها الطالب، وسؤاله كما كتبه، والرد كما ظهر على الشاشة.</p>
+      <p class="lbl">سؤال الطالب</p>
+      <div class="ask">حليت السؤال ١ كده: 3x + 5 = 20 → 3x = 20 − 5 → 3x = 15 → x = 3. هل إجابتي صح؟</div>
+      <p class="lbl">رد سمير</p>
+      <div class="reply">
+        <p>إجابتك غير صحيحة.</p>
+        <p>المعادلة هي: 3x + 5 = 20.</p>
+        <p>نطرح 5 من الطرفين: 3x = 20 − 5، إذن 3x = 15.</p>
+        <p>الخطوة الأخيرة هي قسمة الطرفين على 3: x = 15/3، إذن x = 5.</p>
+        <p>إذا عوّضنا x = 5 في المعادلة الأصلية نحصل على 20 = 5 + 15.</p>
+        <p>إذن الحل الصحيح هو x = 5. خطأك كان في الخطوة الأخيرة: قسمت 15 على 5 بدلًا من 3.</p>
+      </div></section>
+    <section class="card"><div class="rule"></div>
+      <h2>المسار</h2>
+      <svg class="flow" viewBox="0 0 340 430" role="img" aria-label="workflow"><defs><marker id="ah-ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#fcd34d"/></marker></defs><rect x="10" y="0" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="28.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">ترفع الملف</text><line x1="170.0" y1="46" x2="170.0" y2="61" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="64" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="92.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">يقرأ الصفحات</text><line x1="170.0" y1="110" x2="170.0" y2="125" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="128" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="156.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">تسأل</text><line x1="170.0" y1="174" x2="170.0" y2="189" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="192" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="220.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">يبحث في صفحاتك</text><line x1="170.0" y1="238" x2="170.0" y2="253" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="256" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="284.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">يجيب ويذكر الصفحة</text><line x1="170.0" y1="302" x2="170.0" y2="317" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="320" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="348.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">يقول إنها ليست فيها</text><line x1="170.0" y1="366" x2="170.0" y2="381" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-ar)"/><rect x="10" y="384" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="412.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="rtl">يتحقق قبل الحكم</text></svg>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>وضع المحقق</h2>
+      <p>في هذا الوضع لا يعطي سمير الجواب: يسأل الطالب أين يبحث — الغلاف أو الفهرس أو المقدمة أو الحواشي — ويشرح لماذا هذا الموضع مفيد.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>المجموعات: اسم ومادة وأعضاء</h2>
-      <p>المجموعة في سمير اسم تختاره، ومادة أو صف دراسي، وقائمة أعضاء. تُنشئ مجموعتك، وينضم إليها من تدعوهم، ويتبادل الأعضاء الرسائل داخلها.</p>
-      <p><strong>ما يفعله اليوم:</strong> إنشاء مجموعة باسمها ومادتها، والانضمام إليها، ورؤية الأعضاء، والرسائل بينهم.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>نظام مكافآت للطرفين</h2>
-      <p>كل سؤال في الاختبار يُحلّ حله الصحيح يمنح نقاطًا. ويمنح المدرّس نقاطًا أيضًا عندما يحلّ طلابه حلاً صحيحًا، فيكون الجهد محسوبًا للطرفين لا للطالب وحده.</p>
-      <p>وتُحوَّل النقاط إلى عملات سمير، ويظهر رصيدك منها في التطبيق.</p>
-      <div class="note">لا يوجد هنا استثمار ولا شراء عملات. ما تكسبه ناتج عن مذاكرة حقيقية.</div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>ليس للطلاب وحدهم</h2>
-      <p>سمير للباحث أيضًا. يرفع أي شخص كتابه أو مرجعه، ويجيب سمير من المادة المرفوعة فقط — من هذا الكتاب، لا من الإنترنت — ويبيّن الصفحة التي جاء منها الجواب.</p>
-    </div>
-
-    <div class="grid two">
-      <div class="card">
-        <h2>سمير مساعدًا</h2>
-        <p>ينظّم جلسات المذاكرة، ويرسل تقريرًا إلى الطالب وولي الأمر، وينصح بما يُذاكر بعد ذلك، بناءً على ما حُلّ وما أُخطئ فيه.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+      <p>المجموعة اسم تختاره، ومادة أو صف دراسي، وقائمة أعضاء. تُنشئ مجموعتك، وينضم من تدعوهم، ويتبادل الأعضاء الرسائل داخلها.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>المكافآت</h2>
+      <p>كل إجابة صحيحة في الاختبار تمنح نقاطًا، وتُحوَّل النقاط إلى عملات سمير، ويظهر الرصيد في التطبيق. ولا يوجد متجر لإنفاقها فيه بعد.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>سمير مساعدًا</h2>
+      <p>يرتّب سمير جلسات المذاكرة، ويرسل تقريرًا يوميًا قصيرًا إلى ولي الأمر بكود ينشئه صاحب الحساب، ولا يصل شيء إلى أحد دون موافقته.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>ما يأتي بعد ذلك</h2>
-      <p>ثلاثة أشياء نعمل عليها. ونقولها كما هي: ما يوجد اليوم بجانب كل واحدة منها.</p>
-      <p><strong>متجر المكافآت:</strong> اليوم تُجمع عملات سمير ويظهر رصيدك في التطبيق، ولا يوجد بعد ما تُشترى به.</p>
+      <p>ثلاثة أشياء نعمل عليها، ومع كل واحد منها ما يوجد اليوم.</p>
+      <p><strong>متجر المكافآت:</strong> اليوم تُجمع عملات سمير ويظهر رصيدها في التطبيق، ولا يوجد ما تُشترى به بعد.</p>
       <p><strong>مسابقات بين المجموعات بنتائج معلنة:</strong> اليوم توجد المجموعات والرسائل داخلها، ولا توجد مسابقة ولا لوحة نتائج.</p>
-      <p><strong>شهادة تتحقق منها المدرسة أو الجامعة:</strong> اليوم يُسجَّل نشاط المذاكرة داخل التطبيق، ولا تُصدر شهادة بعد.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>الملكية</h2>
-      <p>صُنع سمير على يد إلهام عبد الباري في القاهرة، عام 2026. اسم سمير والتطبيق ملكها، وكل الحقوق محفوظة.</p>
-    </div>
-
+      <p><strong>شهادة تتحقق منها المدرسة أو الجامعة:</strong> اليوم يُسجَّل نشاط المذاكرة داخل التطبيق، ولا تصدر شهادة بعد.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>الاسم والملكية</h2>
+      <p>كلمة smr في المصرية القديمة تعني الرفيق، ومنها جاء الاسم. صُنع سمير على يد إلهام عبد الباري في القاهرة، عام 2026. الاسم والتطبيق ملكها، وكل الحقوق محفوظة.</p>
+    </section>
     <footer class="ft">
-      <p>سمير · <a href="https://samir-tutor-sigma.vercel.app">samir-tutor-sigma.vercel.app</a></p>
+      <div>سمير · samir-tutor-sigma.vercel.app</div>
       <a class="cta" href="https://samir-tutor-sigma.vercel.app">افتح سمير</a>
     </footer>
   </main>
 
-  <!-- ENGLISH -->
-  <main data-lang="en" class="en">
+  <main data-lang="en" class="en" dir="ltr">
     <section class="hero">
       <p class="eyebrow">About Samir</p>
-      <h1>The name comes from <span class="smr">smr</span> — companion</h1>
-      <p class="lede">In ancient Egyptian, <em>smr</em> means friend and companion, and it was also a title for men of the king. That is where the idea starts: every human being is a king or a prince in their own life, and Samir exists to walk with that person until they reach their dream.</p>
+      <h1 class="whatis">Samir is a tutor that answers only from the material a teacher or a student uploads, names the page the answer came from, and says plainly when the answer is not in that material.</h1>
     </section>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Samir as a detective: bringing back the pleasure of the search</h2>
-      <p>The new generation finds it hard to read a book academically at all: the index, the footnotes, the introduction, and the book as a whole rather than a set of separate lessons or separate parts. Detective mode exists to bring back the pleasure of how scientific research actually works, for the researcher and the student alike. The student is not only a receiver: they are an actor who interacts with the book.</p>
-      <p><strong>What it does today:</strong> Samir asks you where to look — the cover, the table of contents, the index, the introduction, the lesson pages, or repeated keywords — explains why that place is useful, pushes you to think, and does not hand over the answer unless you ask for it.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+    <section class="card"><div class="rule"></div>
+      <h2>How it works</h2><ol class="steps">
+        <li><span class="num">1</span><span>You upload the material: a book, a worksheet, an exam paper, or a photograph of a page.</span></li>
+        <li><span class="num">2</span><span>Samir reads it page by page. Text is taken from the file; a photographed page is read as an image.</span></li>
+        <li><span class="num">3</span><span>You ask your question in your own words.</span></li>
+        <li><span class="num">4</span><span>Samir searches only the pages you uploaded, and picks the passages that answer the question.</span></li>
+        <li><span class="num">5</span><span>Samir answers from those passages and names the page the answer came from.</span></li>
+        <li><span class="num">6</span><span>If the answer is not in your material, Samir says so instead of inventing it. If it answers from beyond the material, the answer carries an amber notice saying so.</span></li>
+        <li><span class="num">7</span><span>For a written solution, Samir marks it only when the working is readable and its own arithmetic check confirms the result. If the working is missing it asks for the steps once, then declines to judge.</span></li>
+      </ol></section>
+    <section class="card"><div class="rule"></div>
+      <h2>A worked example</h2>
+      <p class="muted small">One example from inside the app: a worksheet the student uploaded, her question as she typed it, and the reply as it appeared on screen.</p>
+      <p class="lbl">The student's question</p>
+      <div class="ask">I solved question 1 like this: 3x + 5 = 20 → 3x = 20 − 5 → 3x = 15 → x = 3. Is my answer right?</div>
+      <p class="lbl">Samir's reply</p>
+      <div class="reply">
+        <p>Your answer is not correct.</p>
+        <p>The equation is 3x + 5 = 20.</p>
+        <p>Subtract 5 from both sides: 3x = 20 − 5, so 3x = 15.</p>
+        <p>The last step is dividing both sides by 3: x = 15/3, so x = 5.</p>
+        <p>Substituting x = 5 back into the original equation gives 20 = 5 + 15.</p>
+        <p>So the correct answer is x = 5. The error was in the last step: 15 was divided by 5 instead of 3.</p>
+      </div></section>
+    <section class="card"><div class="rule"></div>
+      <h2>The flow</h2>
+      <svg class="flow" viewBox="0 0 340 430" role="img" aria-label="workflow"><defs><marker id="ah-en" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#fcd34d"/></marker></defs><rect x="10" y="0" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="28.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">You upload</text><line x1="170.0" y1="46" x2="170.0" y2="61" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="64" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="92.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Samir reads the pages</text><line x1="170.0" y1="110" x2="170.0" y2="125" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="128" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="156.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">You ask</text><line x1="170.0" y1="174" x2="170.0" y2="189" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="192" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="220.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Searches your pages</text><line x1="170.0" y1="238" x2="170.0" y2="253" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="256" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="284.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Answers and names the page</text><line x1="170.0" y1="302" x2="170.0" y2="317" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="320" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="348.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Says when it is not there</text><line x1="170.0" y1="366" x2="170.0" y2="381" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-en)"/><rect x="10" y="384" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="412.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Checks the working first</text></svg>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Detective mode</h2>
+      <p>Here Samir does not give the answer. It asks the student where to look, the cover, the index, the introduction or the notes, and explains why that place is useful.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>Groups: a name, a subject, members</h2>
-      <p>A group in Samir is a name you choose, a subject or grade, and a list of members. You create your group, the people you invite join it, and members message each other inside it.</p>
-      <p><strong>What it does today:</strong> create a group with its name and subject, join one, see the members, and message them.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>A rewarding system for both sides</h2>
-      <p>Every quiz question solved correctly earns credits. A teacher earns credit too when their students solve correctly, so the effort counts for both, not only for the student.</p>
-      <p>Credits convert into Samir Coins, and your balance shows inside the app.</p>
-      <div class="note">There is no investing and no buying coins here. What you earn comes from real studying.</div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Not only for school students</h2>
-      <p>Samir is for researchers too. Anyone uploads their own book or reference, and Samir answers from that upload only — from that book, not from the open internet — and shows which page the answer came from.</p>
-    </div>
-
-    <div class="grid two">
-      <div class="card">
-        <h2>Samir as an agent</h2>
-        <p>It schedules study sessions, sends a report to the student and to the parent, and advises what to study next, based on what was solved and what went wrong.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+      <p>A group is a name you choose, a subject or grade, and a list of members. You create your group, the people you invite join it, and members message inside it.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Rewards</h2>
+      <p>Every correct quiz answer earns credits. Credits convert into Samir Coins and the balance shows in the app. There is no store to spend them in yet.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Samir as an agent</h2>
+      <p>Samir schedules study sessions and sends a short daily report to a parent, using a code the account holder creates. Nothing reaches anyone without that approval.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>What comes next</h2>
-      <p>Three things we are working on. Said plainly, with what exists today next to each one.</p>
-      <p><strong>A rewards store:</strong> today Samir Coins are collected and your balance shows in the app; there is nothing to spend them on yet.</p>
-      <p><strong>Competitions between groups with published results:</strong> today groups exist and members message inside them; there is no competition and no leaderboard yet.</p>
-      <p><strong>A certificate a school or university verifies:</strong> today study activity is recorded inside the app; no certificate is issued yet.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Ownership</h2>
-      <p>Samir was made by Elham Abdelbary in Cairo, in 2026. The name Samir and the app are hers; all rights reserved.</p>
-    </div>
-
+      <p>Three things we are working on, each with what exists today.</p>
+      <p><strong>A rewards store:</strong> Today Samir Coins are collected and the balance shows in the app; there is nothing to spend them on yet.</p>
+      <p><strong>Competitions between groups with published results:</strong> Today groups exist and members message inside them; there is no competition and no leaderboard yet.</p>
+      <p><strong>A certificate a school or university verifies:</strong> Today study activity is recorded inside the app; no certificate is issued yet.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>The name, and ownership</h2>
+      <p>smr is the ancient Egyptian word for companion, and the name comes from it. Samir was made by Elham Abdelbary in Cairo, in 2026. The name and the app are hers; all rights reserved.</p>
+    </section>
     <footer class="ft">
-      <p>Samir · <a href="https://samir-tutor-sigma.vercel.app">samir-tutor-sigma.vercel.app</a></p>
+      <div>Samir · samir-tutor-sigma.vercel.app</div>
       <a class="cta" href="https://samir-tutor-sigma.vercel.app">Open Samir</a>
     </footer>
   </main>
 
-  <!-- SPANISH -->
-  <main data-lang="es" class="es">
+  <main data-lang="es" class="es" dir="ltr">
     <section class="hero">
       <p class="eyebrow">Sobre Samir</p>
-      <h1>El nombre viene de <span class="smr">smr</span> — compañero</h1>
-      <p class="lede">En egipcio antiguo, <em>smr</em> significa amigo y compañero, y también era un título de los hombres del rey. De ahí nace la idea: cada persona es un rey o un príncipe en su propia vida, y Samir existe para caminar con ella hasta que alcance su sueño.</p>
+      <h1 class="whatis">Samir es un tutor que responde solo con el material que sube un docente o un estudiante, indica la página de la que sale la respuesta y dice con claridad cuando la respuesta no está en ese material.</h1>
     </section>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Samir como detective: recuperar el placer de la búsqueda</h2>
-      <p>A la nueva generación le cuesta leer un libro de forma académica: el índice, las notas al pie, la introducción, y el libro como un todo y no como un conjunto de lecciones o partes separadas. El modo detective existe para recuperar el placer de cómo funciona de verdad la investigación científica, para el investigador y para el estudiante. El estudiante no es solo receptor: es un actor que interactúa con el libro.</p>
-      <p><strong>Lo que hace hoy:</strong> Samir te pregunta dónde buscar — la portada, el índice general, el índice analítico, la introducción, las páginas de la lección o las palabras repetidas —, explica por qué ese lugar es útil, te empuja a pensar y no te da la respuesta directamente salvo que se la pidas.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+    <section class="card"><div class="rule"></div>
+      <h2>Cómo funciona</h2><ol class="steps">
+        <li><span class="num">1</span><span>Subes el material: un libro, una hoja de ejercicios, un examen o una foto de una página.</span></li>
+        <li><span class="num">2</span><span>Samir lo lee página por página. El texto se toma del archivo; una página fotografiada se lee como imagen.</span></li>
+        <li><span class="num">3</span><span>Haces tu pregunta con tus propias palabras.</span></li>
+        <li><span class="num">4</span><span>Samir busca solo en las páginas que subiste y elige los fragmentos que responden la pregunta.</span></li>
+        <li><span class="num">5</span><span>Samir responde con esos fragmentos e indica la página de la que sale la respuesta.</span></li>
+        <li><span class="num">6</span><span>Si la respuesta no está en tu material, lo dice en lugar de inventarla. Si responde más allá del material, la respuesta lleva un aviso ámbar que lo indica.</span></li>
+        <li><span class="num">7</span><span>En una solución escrita, Samir solo la corrige cuando los pasos se leen y su propia comprobación aritmética confirma el resultado. Si faltan los pasos, los pide una vez y después se niega a juzgar.</span></li>
+      </ol></section>
+    <section class="card"><div class="rule"></div>
+      <h2>Un ejemplo resuelto</h2>
+      <p class="muted small">Un ejemplo desde dentro de la app: una hoja que subió la estudiante, su pregunta tal como la escribió y la respuesta tal como apareció en pantalla.</p>
+      <p class="lbl">La pregunta de la estudiante</p>
+      <div class="ask">Resolví la pregunta 1 así: 3x + 5 = 20 → 3x = 20 − 5 → 3x = 15 → x = 3. ¿Mi respuesta es correcta?</div>
+      <p class="lbl">La respuesta de Samir</p>
+      <div class="reply">
+        <p>Tu respuesta no es correcta.</p>
+        <p>La ecuación es 3x + 5 = 20.</p>
+        <p>Restamos 5 en los dos lados: 3x = 20 − 5, es decir 3x = 15.</p>
+        <p>El último paso es dividir los dos lados entre 3: x = 15/3, es decir x = 5.</p>
+        <p>Si sustituimos x = 5 en la ecuación original obtenemos 20 = 5 + 15.</p>
+        <p>Así que la solución correcta es x = 5. El error estuvo en el último paso: se dividió 15 entre 5 en lugar de entre 3.</p>
+      </div></section>
+    <section class="card"><div class="rule"></div>
+      <h2>El recorrido</h2>
+      <svg class="flow" viewBox="0 0 340 430" role="img" aria-label="workflow"><defs><marker id="ah-es" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#fcd34d"/></marker></defs><rect x="10" y="0" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="28.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Subes el archivo</text><line x1="170.0" y1="46" x2="170.0" y2="61" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="64" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="92.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Samir lee las páginas</text><line x1="170.0" y1="110" x2="170.0" y2="125" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="128" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="156.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Preguntas</text><line x1="170.0" y1="174" x2="170.0" y2="189" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="192" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="220.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Busca en tus páginas</text><line x1="170.0" y1="238" x2="170.0" y2="253" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="256" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="284.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Responde e indica la página</text><line x1="170.0" y1="302" x2="170.0" y2="317" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="320" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="348.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Lo dice si no está</text><line x1="170.0" y1="366" x2="170.0" y2="381" stroke="#fcd34d" stroke-width="2" marker-end="url(#ah-es)"/><rect x="10" y="384" width="320" height="46" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(252,211,77,0.45)"/><text x="170.0" y="412.0" text-anchor="middle" fill="#e6edf7" font-size="13.5" font-family="Cairo,Inter,system-ui,sans-serif" direction="ltr">Comprueba antes de juzgar</text></svg>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Modo detective</h2>
+      <p>Aquí Samir no da la respuesta. Pregunta al estudiante dónde buscar, la portada, el índice, la introducción o las notas, y explica por qué ese lugar es útil.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>Grupos: un nombre, una materia, miembros</h2>
-      <p>Un grupo en Samir es un nombre que eliges, una materia o un curso, y una lista de miembros. Creas tu grupo, se une quien invitas, y los miembros se escriben dentro de él.</p>
-      <p><strong>Lo que hace hoy:</strong> crear un grupo con su nombre y su materia, unirse, ver los miembros y escribirles.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Recompensas para los dos lados</h2>
-      <p>Cada pregunta de cuestionario resuelta correctamente da créditos. El profesor también gana crédito cuando sus estudiantes aciertan, así el esfuerzo cuenta para ambos.</p>
-      <p>Los créditos se convierten en monedas Samir, y tu saldo aparece en la aplicación.</p>
-      <div class="note">Aquí no se invierte ni se compran monedas. Lo que ganas viene de estudiar de verdad.</div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>No solo para estudiantes</h2>
-      <p>Samir también es para investigadores. Cada persona sube su propio libro o referencia, y Samir responde solo desde lo que se subió — desde ese libro, no desde internet — y dice de qué página viene la respuesta.</p>
-    </div>
-
-    <div class="grid two">
-      <div class="card">
-        <h2>Samir como agente</h2>
-        <p>Organiza sesiones de estudio, envía un informe al estudiante y a la familia, y aconseja qué estudiar después, según lo resuelto y lo fallado.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
+      <p>Un grupo es un nombre que eliges, una materia o un curso y una lista de miembros. Creas tu grupo, se une quien invitas y los miembros se escriben dentro.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Recompensas</h2>
+      <p>Cada respuesta correcta del cuestionario da créditos. Los créditos se convierten en monedas Samir y el saldo aparece en la app. Todavía no hay tienda donde gastarlas.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>Samir como agente</h2>
+      <p>Samir organiza sesiones de estudio y envía un informe diario corto a un familiar, con un código que crea el titular de la cuenta. Nada llega a nadie sin esa aprobación.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
       <h2>Lo que viene después</h2>
-      <p>Tres cosas en las que trabajamos. Dicho claro, con lo que existe hoy junto a cada una.</p>
-      <p><strong>Una tienda de recompensas:</strong> hoy las monedas Samir se acumulan y tu saldo aparece en la app; todavía no hay nada en qué gastarlas.</p>
-      <p><strong>Competiciones entre grupos con resultados publicados:</strong> hoy existen los grupos y los mensajes dentro de ellos; todavía no hay competición ni tabla de resultados.</p>
-      <p><strong>Un certificado que verifique la escuela o la universidad:</strong> hoy la actividad de estudio queda registrada dentro de la app; todavía no se emite ningún certificado.</p>
-    </div>
-
-    <div class="card">
-      <div class="rule"></div>
-      <h2>Propiedad</h2>
-      <p>Samir lo hizo Elham Abdelbary en El Cairo, en 2026. El nombre Samir y la aplicación son suyos; todos los derechos reservados.</p>
-    </div>
-
+      <p>Tres cosas en las que trabajamos, con lo que existe hoy junto a cada una.</p>
+      <p><strong>Una tienda de recompensas:</strong> Hoy las monedas Samir se acumulan y el saldo aparece en la app; todavía no hay nada en qué gastarlas.</p>
+      <p><strong>Competiciones entre grupos con resultados publicados:</strong> Hoy existen los grupos y los mensajes dentro de ellos; todavía no hay competición ni tabla de resultados.</p>
+      <p><strong>Un certificado que verifique la escuela o la universidad:</strong> Hoy la actividad de estudio queda registrada dentro de la app; todavía no se emite ningún certificado.</p>
+    </section>
+    <section class="card"><div class="rule"></div>
+      <h2>El nombre y la propiedad</h2>
+      <p>smr es la palabra egipcia antigua para compañero, y de ahí viene el nombre. Samir lo hizo Elham Abdelbary en El Cairo, en 2026. El nombre y la aplicación son suyos; todos los derechos reservados.</p>
+    </section>
     <footer class="ft">
-      <p>Samir · <a href="https://samir-tutor-sigma.vercel.app">samir-tutor-sigma.vercel.app</a></p>
+      <div>Samir · samir-tutor-sigma.vercel.app</div>
       <a class="cta" href="https://samir-tutor-sigma.vercel.app">Abrir Samir</a>
     </footer>
   </main>
-</div>
 
+</div>
 <script>
-  (function () {
-    var html = document.documentElement;
-    var saved = null;
-    try { saved = localStorage.getItem('samir-about-lang'); } catch (e) {}
-    // Arabic is the site's default, like every other screen; a visitor's own choice wins after that.
-    var start = saved || 'ar';
-    if (['ar', 'en', 'es'].indexOf(start) === -1) start = 'ar';
-    apply(start);
-    document.querySelectorAll('.langs button').forEach(function (b) {
-      b.addEventListener('click', function () { apply(b.getAttribute('data-set')); });
-    });
-    function apply(lang) {
-      html.setAttribute('data-active', lang);
-      html.setAttribute('lang', lang);
-      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      document.querySelectorAll('.langs button').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === lang));
-      });
-      try { localStorage.setItem('samir-about-lang', lang); } catch (e) {}
-    }
-  })();
+(function(){var h=document.documentElement;function set(l){h.setAttribute('data-active',l);h.setAttribute('lang',l);h.setAttribute('dir',l==='ar'?'rtl':'ltr');document.querySelectorAll('.langs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set')===l));});try{localStorage.setItem('samir.about.lang',l);}catch(e){}}document.querySelectorAll('.langs button').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-set'));});});var saved='ar';try{saved=localStorage.getItem('samir.about.lang')||'ar';}catch(e){}set(saved);})();
 </script>
 </body>
 </html>
