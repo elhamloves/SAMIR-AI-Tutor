@@ -177,7 +177,9 @@ export const verifyNumbers = async ({ answer, question }) => {
         const res = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'x-device-id': SAMIR_DEVICE_ID },
-            body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 60, temperature: 0 }),
+            // The verifier model thinks before it answers, and its reasoning counts against max_tokens:
+            // at 60 the content came back empty and the check silently passed. 400 leaves room for both.
+            body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 400, temperature: 0 }),
         });
         if (!res.ok) return { ok: true, skipped: `http ${res.status}` };
         const j = await res.json();
