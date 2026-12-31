@@ -23,12 +23,12 @@ function ReadAloud({ text, lang }) {
   return (
     <button type="button" onClick={() => { if (on) { window.speechSynthesis.cancel(); setOn(false); } else { setOn(true); speak(text, () => setOn(false)); S.logActivity(1); } }}
       className="samir-btn-ghost rounded-xl px-3 py-2 text-xs font-bold">
-      {on ? '⏹ ' + tr(lang, 'Stop', 'إيقاف') : '🔊 ' + tr(lang, 'Read aloud', 'اقرأ بصوت عالي')}
+      {on ? '⏹ ' + tr(lang, 'Stop', 'إيقاف') : '🔊 ' + tr(lang, 'Read aloud', 'اقرأ بصوت عالٍ')}
     </button>
   );
 }
 const Note = ({ children }) => <p className="text-xs text-amber-200/90 bg-amber-300/10 border border-amber-300/25 rounded-xl p-3 leading-snug">{children}</p>;
-const aiMsg = (lang) => tr(lang, 'AI is not connected yet. This works in basic mode now and gets smarter when the AI keys are added.', 'الذكاء الاصطناعي لسه مش متوصل. دلوقتي بيشتغل بشكل أساسي وهيبقى أذكى لما نضيف المفاتيح.');
+const aiMsg = (lang) => tr(lang, 'AI is not connected yet. This works in basic mode now and gets smarter when the AI keys are added.', 'الذكاء الاصطناعي غير متصل بعد. يعمل الآن بالوضع الأساسي، وسيصبح أدق عند إضافة المفاتيح.');
 
 // ---------- goal + streak ----------
 export function GoalCard({ lang }) {
@@ -57,7 +57,7 @@ export function GoalCard({ lang }) {
         {[5, 10, 20].map((n) => (
           <button key={n} type="button" onClick={async () => { setP(await S.setGoal(n)); }} className={`px-3 py-1 rounded-lg ${p.goal === n ? 'samir-btn-gold font-bold' : 'samir-btn-ghost'}`}>{n}</button>
         ))}
-        {p.reached && <span className="text-emerald-300 font-bold ms-auto">✓ {tr(lang, 'Done today!', 'خلصت هدف النهارده!', '¡Meta de hoy cumplida!')}</span>}
+        {p.reached && <span className="text-emerald-300 font-bold ms-auto">✓ {tr(lang, 'Done today!', 'أنجزت هدف اليوم!', '¡Meta de hoy cumplida!')}</span>}
       </div>
     </div>
   );
@@ -88,13 +88,13 @@ function Summary({ lang, pages, lessonName }) {
         setNote(aiMsg(lang));
       }
       const r = { points, ai: aiReady, ts: Date.now() }; setRes(r); S.saveSummary(lessonName, r); S.logActivity(1);
-    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not summarise right now. Try again.', 'مقدرتش ألخص دلوقتي. جرب تاني.')); }
+    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not summarise right now. Try again.', 'لم أتمكن من التلخيص الآن. حاول مرة أخرى.')); }
     setBusy(false);
   };
   const all = res?.points?.map((p) => p.text).join('. ') || '';
   return (
     <div className="space-y-3">
-      <button type="button" disabled={busy} onClick={run} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '📝 ' + tr(lang, res ? 'Summarise again' : 'Summarise this lesson', res ? 'لخّص تاني' : 'لخّص الدرس')}</button>
+      <button type="button" disabled={busy} onClick={run} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '📝 ' + tr(lang, res ? 'Summarise again' : 'Summarise this lesson', res ? 'لخّص مرة أخرى' : 'لخّص الدرس')}</button>
       {note && <Note>{note}</Note>}
       {res && (
         <div className="samir-card rounded-2xl p-4">
@@ -104,7 +104,7 @@ function Summary({ lang, pages, lessonName }) {
               <li key={i} className="text-sm text-white/85 flex gap-2"><span className="text-amber-300">•</span><span>{p.text} <span className="text-[11px] text-amber-300/90 whitespace-nowrap">({tr(lang, 'p.', 'ص')} {p.page})</span></span></li>
             ))}
           </ul>
-          {!res.ai && <p className="text-[11px] text-white/45 mt-3">{tr(lang, 'Basic summary (key sentences). AI summary will be clearer.', 'ملخص أساسي (جمل رئيسية). الملخص بالذكاء الاصطناعي هيبقى أوضح.')}</p>}
+          {!res.ai && <p className="text-[11px] text-white/45 mt-3">{tr(lang, 'Basic summary (key sentences). AI summary will be clearer.', 'ملخص أساسي (جمل رئيسية). ملخص الذكاء الاصطناعي سيكون أوضح.')}</p>}
         </div>
       )}
     </div>
@@ -129,17 +129,17 @@ function Cards({ lang, pages, lessonName, addCoins }) {
           (parseJSONLoose(out) || []).forEach((c) => cards.push(c));
         }
       } else { cards = offlineCards(pages); setNote(aiMsg(lang)); }
-      const n = S.addCards(cards, lessonName); setNote((p) => (p ? p + ' ' : '') + tr(lang, `${n} new cards added.`, `اتضافت ${n} كروت.`)); setTick((x) => x + 1);
-    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not make cards. Try again.', 'مقدرتش أعمل كروت. جرب تاني.')); }
+      const n = S.addCards(cards, lessonName); setNote((p) => (p ? p + ' ' : '') + tr(lang, `${n} new cards added.`, `أُضيفت ${n} بطاقات.`)); setTick((x) => x + 1);
+    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not make cards. Try again.', 'لم أتمكن من إنشاء البطاقات. حاول مرة أخرى.')); }
     setBusy(false);
   };
   const card = due[0];
   const rate = (g) => { S.rateCard(card.id, g); if (g > 0) addCoins && addCoins(1); setShow(false); setTick((x) => x + 1); };
   return (
     <div className="space-y-3">
-      {pages.length > 0 && <button type="button" disabled={busy} onClick={make} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '🃏 ' + tr(lang, 'Make flashcards from this lesson', 'اعمل كروت من الدرس')}</button>}
+      {pages.length > 0 && <button type="button" disabled={busy} onClick={make} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '🃏 ' + tr(lang, 'Make flashcards from this lesson', 'أنشئ بطاقات من هذا الدرس')}</button>}
       {note && <Note>{note}</Note>}
-      <div className="text-xs text-white/60">{tr(lang, `${due.length} due today · ${total} cards total`, `${due.length} مستحقة النهارده · ${total} كارت إجمالي`)}</div>
+      <div className="text-xs text-white/60">{tr(lang, `${due.length} due today · ${total} cards total`, `${due.length} مستحقة اليوم · ${total} بطاقة إجمالًا`)}</div>
       {card ? (
         <div className="samir-card rounded-2xl p-5">
           <div className="text-[11px] text-white/45 mb-2">{card.lesson}{card.page ? ` · ${tr(lang, 'p.', 'ص')} ${card.page}` : ''}</div>
@@ -148,14 +148,14 @@ function Cards({ lang, pages, lessonName, addCoins }) {
             <>
               <div className="mt-3 p-3 rounded-xl bg-emerald-400/10 border border-emerald-300/30 text-emerald-100 text-sm">{card.a}</div>
               <div className="grid grid-cols-3 gap-2 mt-4">
-                <button type="button" onClick={() => rate(0)} className="samir-btn-ghost rounded-xl py-3 text-xs font-bold">{tr(lang, 'Again', 'تاني')}</button>
-                <button type="button" onClick={() => rate(1)} className="samir-btn-ghost rounded-xl py-3 text-xs font-bold">{tr(lang, 'Good', 'كويس')}</button>
+                <button type="button" onClick={() => rate(0)} className="samir-btn-ghost rounded-xl py-3 text-xs font-bold">{tr(lang, 'Again', 'مرة أخرى')}</button>
+                <button type="button" onClick={() => rate(1)} className="samir-btn-ghost rounded-xl py-3 text-xs font-bold">{tr(lang, 'Good', 'جيد')}</button>
                 <button type="button" onClick={() => rate(2)} className="samir-btn-gold rounded-xl py-3 text-xs font-bold">{tr(lang, 'Easy', 'سهل')}</button>
               </div>
             </>
           ) : <button type="button" onClick={() => setShow(true)} className="samir-btn-gold rounded-xl w-full py-3 mt-4 text-sm font-bold">{tr(lang, 'Show answer', 'اعرض الإجابة')}</button>}
         </div>
-      ) : <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{total ? '🎉 ' + tr(lang, 'All done for today. Cards come back when they are due.', 'خلصت كل الكروت النهارده. هترجع لك في ميعادها.') : tr(lang, 'No cards yet. Make some from your lesson.', 'مفيش كروت لسه. اعمل كروت من درسك.')}</div>}
+      ) : <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{total ? '🎉 ' + tr(lang, 'All done for today. Cards come back when they are due.', 'أنجزت كل البطاقات اليوم. ستعود في موعدها.') : tr(lang, 'No cards yet. Make some from your lesson.', 'لا توجد بطاقات بعد. أنشئ بطاقات من درسك.')}</div>}
     </div>
   );
 }
@@ -169,8 +169,8 @@ function Mistakes({ lang }) {
   const grade = (m, ok) => { const l = list.map((x) => (x.id === m.id ? { ...x, right: ok ? (x.right || 0) + 1 : 0, wrong: ok ? x.wrong : x.wrong + 1 } : x)); save(l); setOpen((o) => ({ ...o, [m.id]: false })); S.logActivity(1); };
   return (
     <div className="space-y-3">
-      <div className="text-xs text-white/60">{tr(lang, `${open_.length} to review · ${done} mastered (right twice in a row)`, `${open_.length} للمراجعة · ${done} اتقنتها (صح مرتين ورا بعض)`)}</div>
-      {open_.length === 0 && <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{tr(lang, 'No mistakes yet. Wrong quiz answers are collected here automatically.', 'مفيش أخطاء لسه. إجابات الكويز الغلط بتتجمع هنا لوحدها.')}</div>}
+      <div className="text-xs text-white/60">{tr(lang, `${open_.length} to review · ${done} mastered (right twice in a row)`, `${open_.length} للمراجعة · ${done} أتقنتها (إجابتان صحيحتان متتاليتان)`)}</div>
+      {open_.length === 0 && <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{tr(lang, 'No mistakes yet. Wrong quiz answers are collected here automatically.', 'لا توجد أخطاء بعد. تُجمع إجابات الاختبار الخاطئة هنا تلقائيًا.')}</div>}
       {open_.map((m) => (
         <div key={m.id} className="samir-card rounded-2xl p-4">
           <div className="text-[11px] text-white/45 mb-1">{m.lesson} · {tr(lang, 'wrong', 'غلط')} ×{m.wrong}</div>
@@ -178,13 +178,13 @@ function Mistakes({ lang }) {
           {open[m.id] ? (
             <>
               <div className="text-xs text-rose-200 mt-2">{tr(lang, 'Your answer:', 'إجابتك:')} {String(m.mine)}</div>
-              <div className="text-sm text-emerald-200 mt-1">{tr(lang, 'Correct:', 'الصح:')} {String(m.a)}</div>
+              <div className="text-sm text-emerald-200 mt-1">{tr(lang, 'Correct:', 'الصحيح:')} {String(m.a)}</div>
               <div className="grid grid-cols-2 gap-2 mt-3">
-                <button type="button" onClick={() => grade(m, false)} className="samir-btn-ghost rounded-xl py-2 text-xs font-bold">{tr(lang, 'Still wrong', 'لسه غلط')}</button>
-                <button type="button" onClick={() => grade(m, true)} className="samir-btn-gold rounded-xl py-2 text-xs font-bold">{tr(lang, 'I knew it', 'كنت عارفها')}</button>
+                <button type="button" onClick={() => grade(m, false)} className="samir-btn-ghost rounded-xl py-2 text-xs font-bold">{tr(lang, 'Still wrong', 'لا تزال خاطئة')}</button>
+                <button type="button" onClick={() => grade(m, true)} className="samir-btn-gold rounded-xl py-2 text-xs font-bold">{tr(lang, 'I knew it', 'كنت أعرفها')}</button>
               </div>
             </>
-          ) : <button type="button" onClick={() => setOpen((o) => ({ ...o, [m.id]: true }))} className="samir-btn-gold rounded-xl w-full py-2 mt-3 text-xs font-bold">{tr(lang, 'Try, then reveal', 'جرب وبعدين اعرض')}</button>}
+          ) : <button type="button" onClick={() => setOpen((o) => ({ ...o, [m.id]: true }))} className="samir-btn-gold rounded-xl w-full py-2 mt-3 text-xs font-bold">{tr(lang, 'Try, then reveal', 'جرّب ثم اعرض')}</button>}
         </div>
       ))}
     </div>
@@ -193,7 +193,7 @@ function Mistakes({ lang }) {
 
 // ---------- ask (levels + photo + cited answers) ----------
 const LEVELS = [
-  ['kid', 'Like I\'m 10', 'زي ما أنا عندي 10 سنين', 'Explain like I am 10 years old: very simple words, short sentences, one easy example.', 'Como si tuviera 10'],
+  ['kid', 'Like I\'m 10', 'كأن عمري 10 سنوات', 'Explain like I am 10 years old: very simple words, short sentences, one easy example.', 'Como si tuviera 10'],
   ['simple', 'Simple', 'بسيط', 'Explain simply in plain words with a short example.', 'Sencillo'],
   ['normal', 'Normal', 'عادي', 'Explain clearly at a normal school level.', 'Normal'],
   ['deep', 'Detailed', 'بالتفصيل', 'Explain in detail at an advanced level, step by step.', 'Detallado'],
@@ -247,10 +247,10 @@ function Ask({ lang, pages, fileName }) {
       } catch (e) {
         const m = String(e?.message || '');
         setAns({ err: /sign_in_required|403|401|sign in/i.test(m)
-          ? tr(lang, 'Reading a photo needs an account. Sign in (free) and ask again: Samir reads the picture itself.', 'قراءة الصورة محتاجة حساب. سجّل دخول (مجاني) واسأل تاني: سمير بيقرا الصورة نفسها.')
+          ? tr(lang, 'Reading a photo needs an account. Sign in (free) and ask again: Samir reads the picture itself.', 'قراءة الصورة تحتاج إلى حساب. سجّل الدخول (مجاني) واسأل مرة أخرى: سمير يقرأ الصورة نفسها.')
           : /429|busy|limit|quota|rate/i.test(m)
-            ? tr(lang, 'The picture model is busy or out of quota right now. Try again in a minute.', 'موديل الصور مشغول أو خلص الحد دلوقتي. جرب بعد دقيقة.')
-            : tr(lang, 'I could not read this photo. Take a clearer, closer picture and try again.', 'معرفتش أقرا الصورة دي. خد صورة أوضح وأقرب وجرب تاني.') });
+            ? tr(lang, 'The picture model is busy or out of quota right now. Try again in a minute.', 'نموذج الصور مشغول أو استُنفد الحد الآن. حاول بعد دقيقة.')
+            : tr(lang, 'I could not read this photo. Take a clearer, closer picture and try again.', 'لم أتمكن من قراءة هذه الصورة. التقط صورة أوضح وأقرب وحاول مرة أخرى.') });
       }
       setBusy(false);
       return;
@@ -266,7 +266,7 @@ function Ask({ lang, pages, fileName }) {
       ], { arabic: isArabic(q), max: 700 });
       if (/NOT_FOUND/.test(out)) setAns({ refuse: true }); else { setAns({ text: out }); S.logActivity(1); }
     } catch (e) {
-      if (e.message === 'AI_NOT_CONNECTED') { setAns({ basic: hits }); S.logActivity(1); } else setAns({ err: tr(lang, 'Something went wrong. Try again.', 'حصلت مشكلة. جرب تاني.') });
+      if (e.message === 'AI_NOT_CONNECTED') { setAns({ basic: hits }); S.logActivity(1); } else setAns({ err: tr(lang, 'Something went wrong. Try again.', 'حدثت مشكلة. حاول مرة أخرى.') });
     }
     setBusy(false);
   };
@@ -286,40 +286,40 @@ function Ask({ lang, pages, fileName }) {
       {photo && (
         <div className="samir-card rounded-2xl p-3">
           <div className="flex gap-3"><img src={photo.url} alt="" className="w-16 h-16 object-cover rounded-lg" />
-            <div className="text-xs text-white/70 flex-1"><b className="text-white">{tr(lang, 'Photo ready:', 'الصورة جاهزة:')}</b> {tr(lang, 'Samir reads the picture itself when you ask.', 'سمير بيقرا الصورة نفسها لما تسأل.')}</div>
+            <div className="text-xs text-white/70 flex-1"><b className="text-white">{tr(lang, 'Photo ready:', 'الصورة جاهزة:')}</b> {tr(lang, 'Samir reads the picture itself when you ask.', 'سمير يقرأ الصورة نفسها عندما تسأل.')}</div>
             <button type="button" onClick={() => setPhoto(null)} className="text-white/60 text-lg">✕</button></div>
         </div>
       )}
-      {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'مش لاقي ده في درسك، فمش هخمّن. جرب كلمات تانية أو اتأكد إنك رفعت الدرس الصح.')}</Note>}
+      {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'لم أجد هذا في درسك، ولن أخمّن. جرّب كلمات أخرى أو تأكد من رفع الدرس الصحيح.')}</Note>}
       {ans?.err && <Note>{ans.err}</Note>}
       {ans?.askSteps && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
-          <div className="text-sm font-extrabold text-amber-200 mb-1">{'📝 ' + tr(lang, 'Show me your steps', 'اكتب لي خطواتك')}</div>
-          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Write your steps, or photograph the page where you wrote them, and I will mark your answer once I see them.', 'اكتب خطوات الحل، أو صوّر الصفحة اللي كتبت فيها الخطوات، وأنا أصحح إجابتك بعد ما أشوفها.', 'Escribe tus pasos, o fotografía la página donde los escribiste, y te corregiré la respuesta cuando los vea.')}</p>
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'📝 ' + tr(lang, 'Show me your steps', 'اكتب خطواتك')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Write your steps, or photograph the page where you wrote them, and I will mark your answer once I see them.', 'اكتب خطوات الحل، أو صوّر الصفحة التي كتبت فيها الخطوات، وأنا أصحح إجابتك بعد أن أراها.', 'Escribe tus pasos, o fotografía la página donde los escribiste, y te corregiré la respuesta cuando los vea.')}</p>
         </div>
       )}
       {ans?.noSteps && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
-          <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'No steps, no verdict', 'من غير خطوات مش أحكم')}</div>
-          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Without the written steps I cannot judge the answer. Check it with your teacher or the book.', 'من غير خطوات مكتوبة مش أقدر أحكم على الإجابة. راجعها مع مسترك أو الكتاب.', 'Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.')}</p>
+          <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'No steps, no verdict', 'بلا خطوات لا حكم')}</div>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Without the written steps I cannot judge the answer. Check it with your teacher or the book.', 'بلا خطوات مكتوبة لا أستطيع الحكم على الإجابة. راجعها مع مدرّسك أو الكتاب.', 'Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.')}</p>
         </div>
       )}
       {ans?.unverified && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
           <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Working not verified', 'لم أتحقق من الحساب')}</div>
-          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'I could not verify the arithmetic in this answer, so I am not judging it right or wrong. Check it with your teacher or the book.', 'لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.', 'No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.')}</p>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'I could not verify the arithmetic in this answer, so I am not judging it right or wrong. Check it with your teacher or the book.', 'لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مدرّسك أو الكتاب.', 'No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.')}</p>
         </div>
       )}
       {ans?.beyond && !ans?.unverified && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
           <div className="text-sm font-extrabold text-amber-200 mb-1">{'⚠️ ' + tr(lang, 'Beyond the book', 'خارج حدود الكتاب')}</div>
-          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Samir has gone beyond what it was built to do here - check this answer with your teacher or the book before you rely on it.', 'سمير هنا خرج عن حدوده المبرمج عليها — راجع الإجابة مع مسترك أو الكتاب قبل ما تعتمد عليها.', 'Samir se ha salido de lo que está hecho para hacer: revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.')}</p>
+          <p className="text-[12px] text-amber-100 leading-relaxed">{tr(lang, 'Samir has gone beyond what it was built to do here - check this answer with your teacher or the book before you rely on it.', 'سمير هنا خرج عن حدوده المبرمجة — راجع الإجابة مع مدرّسك أو الكتاب قبل أن تعتمد عليها.', 'Samir se ha salido de lo que está hecho para hacer: revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.')}</p>
         </div>
       )}
       {ans?.text && <div className="samir-card rounded-2xl p-4"><div className="text-sm text-white/90 whitespace-pre-wrap leading-relaxed">{formatMath(ans.text)}</div><div className="mt-3"><ReadAloud text={ans.text} lang={lang} /></div></div>}
       {ans?.basic && (
         <div className="space-y-2">
-          <Note>{aiMsg(lang)} {tr(lang, 'Here is what your lesson says:', 'ده اللي درسك بيقوله:')}</Note>
+          <Note>{aiMsg(lang)} {tr(lang, 'Here is what your lesson says:', 'هذا ما يقوله درسك:')}</Note>
           {ans.basic.map((h, i) => <div key={i} className="samir-card rounded-2xl p-3 text-sm text-white/85">“{h.text.slice(0, 400)}” <span className="text-[11px] text-amber-300">({tr(lang, 'p.', 'ص')} {h.page})</span></div>)}
         </div>
       )}
@@ -331,7 +331,7 @@ function Ask({ lang, pages, fileName }) {
 export default function Study({ lang, lessonText, lessonName, setMode, addCoins, initialTab }) {
   const [tab, setTab] = useState(initialTab || 'ask');
   const pages = useMemo(() => splitPages(lessonText), [lessonText]);
-  const tabs = [['summary', '📝', tr(lang, 'Summary', 'ملخص')], ['cards', '🃏', tr(lang, 'Cards', 'كروت')], ['mistakes', '📕', tr(lang, 'Mistakes', 'أخطائي')], ['ask', '💡', tr(lang, 'Ask', 'اسأل')], ['visual', '🗺️', tr(lang, 'Visual', 'مرئي')]];
+  const tabs = [['summary', '📝', tr(lang, 'Summary', 'ملخص')], ['cards', '🃏', tr(lang, 'Cards', 'بطاقات')], ['mistakes', '📕', tr(lang, 'Mistakes', 'أخطائي')], ['ask', '💡', tr(lang, 'Ask', 'اسأل')], ['visual', '🗺️', tr(lang, 'Visual', 'مرئي')]];
   const needsLesson = (tab === 'summary' || tab === 'cards' || tab === 'visual') && !pages.length;
   return (
     <div className="w-full max-w-xl mx-auto space-y-4 pb-4">
@@ -340,10 +340,10 @@ export default function Study({ lang, lessonText, lessonName, setMode, addCoins,
       <div className="grid grid-cols-5 gap-2">
         {tabs.map(([k, i, l]) => <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-xl py-2 text-[10px] font-bold flex flex-col items-center ${tab === k ? 'samir-btn-gold' : 'samir-card text-white/80'}`}><span className="text-lg leading-none">{i}</span>{l}</button>)}
       </div>
-      <div className="text-[11px] text-white/50 px-1">{pages.length ? `📄 ${lessonName} · ${pages.length} ${tr(lang, 'pages', 'صفحة')}` : tr(lang, 'No lesson loaded.', 'مفيش درس متحمل.')}</div>
+      <div className="text-[11px] text-white/50 px-1">{pages.length ? `📄 ${lessonName} · ${pages.length} ${tr(lang, 'pages', 'صفحة')}` : tr(lang, 'No lesson loaded.', 'لا يوجد درس محمّل.')}</div>
       {needsLesson && (
         <div className="samir-card rounded-2xl p-5 text-center">
-          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a file first, then come back here.', 'ارفع ملف الأول وبعدين ارجع هنا.')}</p>
+          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a file first, then come back here.', 'ارفع ملفًا أولًا ثم عد إلى هنا.')}</p>
           <button type="button" onClick={() => setMode('tutor')} className="samir-btn-gold rounded-xl px-5 py-3 text-sm font-bold">📄 {tr(lang, 'Upload a file', 'ارفع ملف')}</button>
         </div>
       )}

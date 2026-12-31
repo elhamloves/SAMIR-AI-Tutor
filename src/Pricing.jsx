@@ -38,7 +38,7 @@ const PLANS = [
         key: 'learning', name: 'Learning difficulties', cents: 599,
         items: {
             en: ['Everything in Basic', 'Learning-difficulties support option'],
-            ar: ['كل اللي في Basic', 'خيار دعم صعوبات التعلم'],
+            ar: ['كل ما في Basic', 'خيار دعم صعوبات التعلم'],
             es: ['Todo lo de Basic', 'Opción de apoyo para dificultades de aprendizaje'],
         },
     },
@@ -46,7 +46,7 @@ const PLANS = [
         key: 'pro', name: 'Pro', cents: 799, best: true,
         items: {
             en: ['Everything in the plans above', 'Contests'],
-            ar: ['كل اللي في الخطط اللي فوق', 'المسابقات'],
+            ar: ['كل ما في الخطط أعلاه', 'المسابقات'],
             es: ['Todo lo de los planes anteriores', 'Concursos'],
         },
     },
@@ -55,7 +55,7 @@ const ADDON = {
     key: 'addon', name: 'Exam-marking assistant', cents: 1099,
     items: {
         en: ['For teachers: AI suggests marks for students\u2019 exam sheets', 'The teacher reviews and approves every mark before it is final', 'Separate subscription, can be added to any plan'],
-        ar: ['للمعلمين: الذكاء الاصطناعي يقترح درجات لأوراق امتحانات الطلبة', 'المعلم يراجع ويعتمد كل درجة قبل ما تبقى نهائية', 'اشتراك منفصل، ينفع يتضاف لأي خطة'],
+        ar: ['للمعلمين: الذكاء الاصطناعي يقترح درجات لأوراق امتحانات الطلبة', 'يراجع المعلم كل درجة ويعتمدها قبل أن تصبح نهائية', 'اشتراك منفصل، يمكن إضافته إلى أي خطة'],
         es: ['Para docentes: la IA sugiere notas para los exámenes de los estudiantes', 'El docente revisa y aprueba cada nota antes de que sea definitiva', 'Suscripción aparte, se puede añadir a cualquier plan'],
     },
 };
@@ -64,7 +64,7 @@ const TEACHER_PLAN = {
     per: { en: 'per student', ar: 'لكل طالب', es: 'por estudiante' },
     items: {
         en: ['Your students get access under your teacher account', 'Exam-marking assistant available as an add-on'],
-        ar: ['طلبتك يدخلوا من خلال حساب المعلم بتاعك', 'مساعد تصحيح الامتحانات متاح كإضافة'],
+        ar: ['يدخل طلابك من خلال حساب المعلم الخاص بك', 'مساعد تصحيح الامتحانات متاح كإضافة'],
         es: ['Tus estudiantes acceden con tu cuenta de docente', 'El asistente de corrección disponible como complemento'],
     },
 };
@@ -73,7 +73,7 @@ const CENTER_SEATS = {
     per: { en: 'per student', ar: 'لكل طالب', es: 'por estudiante' },
     items: {
         en: ['Your students get access under the center account', 'Exam-marking assistant available as an add-on'],
-        ar: ['طلبتك يدخلوا من خلال حساب المركز', 'مساعد تصحيح الامتحانات متاح كإضافة'],
+        ar: ['يدخل طلابك من خلال حساب المركز', 'مساعد تصحيح الامتحانات متاح كإضافة'],
         es: ['Tus estudiantes acceden con la cuenta del centro', 'El asistente de corrección disponible como complemento'],
     },
 };
@@ -105,26 +105,26 @@ const T = {
     },
     ar: {
         title: 'الخطط والأسعار',
-        sub: 'الأسعار بالدولار الأمريكي. الدفع لسه مش مفتوح، فمفيش حاجة تتباع دلوقتي.',
-        allPlans: 'باعرض كل الخطط.',
-        showingFor: 'باعرض خطط:',
-        onlyMine: 'اعرض بتاعي بس',
-        seeAll: 'شوف كل الخطط',
+        sub: 'الأسعار بالدولار الأمريكي. الدفع غير متاح بعد، فلا يمكن شراء أي شيء الآن.',
+        allPlans: 'تُعرض كل الخطط.',
+        showingFor: 'تُعرض خطط:',
+        onlyMine: 'اعرض خططي فقط',
+        seeAll: 'اطّلع على كل الخطط',
         accountType: 'نوع الحساب',
         period: 'مدة الدفع',
-        discounts: 'الخطط بتتحاسب كل 3 شهور (خصم 5%)، أو كل 6 شهور (خصم 10%)، أو سنوي (خصم 15%). خطط المعلم والمركز: سنوي بس دلوقتي، بخصم 10%.',
+        discounts: 'تُحسب الخطط كل 3 أشهر (خصم 5%)، أو كل 6 أشهر (خصم 10%)، أو سنويًا (خصم 15%). خطط المعلم والمركز: سنوي فقط حاليًا، بخصم 10%.',
         addonTitle: 'إضافة للمعلمين والمراكز',
-        addonNote: 'مساعد تصحيح الامتحانات ممكن يغلط، مثلاً وهو بيقرا الخط. الدرجات اللي يقترحها مش نهائية لحد ما المعلم يراجعها ويعتمدها.',
-        refund: 'الاشتراكات غير قابلة للاسترداد (إلا لو القانون أو سياسة مزود الدفع بتحتم غير كده) وينفع توقف التجديد في أي وقت. شوف',
+        addonNote: 'قد يخطئ مساعد تصحيح الامتحانات، مثلًا عند قراءة الخط. الدرجات التي يقترحها ليست نهائية حتى يراجعها المعلم ويعتمدها.',
+        refund: 'الاشتراكات غير قابلة للاسترداد (إلا إذا كان القانون أو سياسة مزود الدفع تُلزم بغير ذلك)، ويمكن إيقاف التجديد في أي وقت. اطّلع على',
         terms: 'شروط الخدمة',
         refundPolicy: 'سياسة الاسترجاع',
         and: 'و',
         mostComplete: 'الأكمل',
         free: 'مجاني',
-        notSet: 'أسعار الخطة دي لسه مش محددة. سنوي بس دلوقتي.',
-        billed: (m, d, list, per) => `بتتحاسب كل ${m} شهور. خصم ${d}% من سعر القائمة (${list}${per ? ' ' + per : ''} في الشهر × ${m}).`,
-        minimum: (n, y, combined) => `أقل عدد ${n} طالب: ${y} في السنة.${combined ? ' دفعة واحدة على المركز.' : ''}`,
-        minimumNoYear: (n, y, combined) => `أقل عدد ${n} طالب. سنوي: ${y} في السنة.${combined ? ' دفعة واحدة على المركز.' : ''}`,
+        notSet: 'أسعار هذه الخطة غير محددة بعد. سنوي فقط حاليًا.',
+        billed: (m, d, list, per) => `تُحسب كل ${m} أشهر. خصم ${d}% من سعر القائمة (${list}${per ? ' ' + per : ''} في الشهر × ${m}).`,
+        minimum: (n, y, combined) => `الحد الأدنى ${n} طالبًا: ${y} في السنة.${combined ? ' دفعة واحدة على المركز.' : ''}`,
+        minimumNoYear: (n, y, combined) => `الحد الأدنى ${n} طالبًا. سنوي: ${y} في السنة.${combined ? ' دفعة واحدة على المركز.' : ''}`,
     },
     es: {
         title: 'Planes y precios',
