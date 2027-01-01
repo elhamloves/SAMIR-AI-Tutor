@@ -174,9 +174,9 @@ export function reportText(r, lang, exams) {
       `${t.minutes} ${noun(t.minutes, lang, "minute")}`,
       `${t.pages} ${noun(t.pages, lang, "page")}`
     ];
-    lines.push(`${L("النهارده", "Done today", "Hoy")}: ${bits.join(" · ")}`);
+    lines.push(`${L("اليوم", "Done today", "Hoy")}: ${bits.join(" · ")}`);
   } else {
-    lines.push(`${L("النهارده", "Done today", "Hoy")}: ${L("مفيش مذاكرة مسجّلة", "nothing recorded yet", "nada registrado aún")}`);
+    lines.push(`${L("اليوم", "Done today", "Hoy")}: ${L("لا توجد مذاكرة مسجّلة", "nothing recorded yet", "nada registrado aún")}`);
   }
   if (t.files?.length) {
     lines.push(`${L("الملفات", "Files", "Archivos")}: ${esc(t.files.slice(0, 3).map((f)=>clip(f.label, 40)).join(" · "))}`);
@@ -186,37 +186,37 @@ export function reportText(r, lang, exams) {
   }
   // 2. The plan for today (Samir's own steps) and 3. what is still open.
   if (r.plan?.count > 0 && r.plan.items?.length) {
-    lines.push(`${L("خطة النهارده", "Plan for today", "Plan de hoy")}: ${r.plan.count} ${noun(r.plan.count, lang, "step")}`);
+    lines.push(`${L("خطة اليوم", "Plan for today", "Plan de hoy")}: ${r.plan.count} ${noun(r.plan.count, lang, "step")}`);
     for (const it of r.plan.items.slice(0, 4))lines.push(`• ${esc(clip(it.title, 70))}`);
     if (r.plan.count > 4) lines.push(`• +${r.plan.count - 4}`);
   } else {
-    lines.push(`${L("خطة النهارده", "Plan for today", "Plan de hoy")}: ${L("مفيش خطة محفوظة", "no plan saved", "sin plan guardado")}`);
+    lines.push(`${L("خطة اليوم", "Plan for today", "Plan de hoy")}: ${L("لا توجد خطة محفوظة", "no plan saved", "sin plan guardado")}`);
   }
   if (r.mistakes?.open > 0) {
     const worst = r.mistakes.top?.[0];
-    lines.push(`${L("محتاج مراجعة", "Still open", "Pendiente")}: ${r.mistakes.open} ${noun(r.mistakes.open, lang, "mistake")}` + (worst ? ` — ${esc(clip(worst.question, 60))}` : ""));
+    lines.push(`${L("يحتاج إلى مراجعة", "Still open", "Pendiente")}: ${r.mistakes.open} ${noun(r.mistakes.open, lang, "mistake")}` + (worst ? ` — ${esc(clip(worst.question, 60))}` : ""));
   } else {
-    lines.push(`${L("محتاج مراجعة", "Still open", "Pendiente")}: ${L("مفيش أخطاء مسجّلة", "no mistakes recorded", "sin errores registrados")}`);
+    lines.push(`${L("يحتاج إلى مراجعة", "Still open", "Pendiente")}: ${L("لا توجد أخطاء مسجّلة", "no mistakes recorded", "sin errores registrados")}`);
   }
   // 4. Exams: the ones the student gave Samir, else say none are recorded.
   if (Array.isArray(exams) && exams.length) {
     const ex = exams[0];
     const dleft = Number(ex.days_left ?? 0);
     const when = fmtDate(ex.date, lang);
-    const leftTxt = dleft <= 0 ? L("النهارده", "today", "hoy") : dleft === 1 ? L("بكرة", "tomorrow", "mañana") : L(`فاضل ${dleft} ${noun(dleft, lang, "day")}`, `in ${dleft} ${noun(dleft, lang, "day")}`, `en ${dleft} ${noun(dleft, lang, "day")}`);
+    const leftTxt = dleft <= 0 ? L("اليوم", "today", "hoy") : dleft === 1 ? L("غدًا", "tomorrow", "mañana") : L(`المتبقي ${dleft} ${noun(dleft, lang, "day")}`, `in ${dleft} ${noun(dleft, lang, "day")}`, `en ${dleft} ${noun(dleft, lang, "day")}`);
     lines.push(`${L("أقرب امتحان", "Next exam", "Próximo examen")}: ${esc(clip(ex.subject, 40))} — ${when} (${leftTxt})`);
   } else {
-    lines.push(`${L("المواعيد", "Appointments", "Citas")}: ${L("مش مسجّلة في سمير", "not recorded in Samir", "no registradas en Samir")}`);
+    lines.push(`${L("المواعيد", "Appointments", "Citas")}: ${L("غير مسجّلة في سمير", "not recorded in Samir", "no registradas en Samir")}`);
   }
   // 5. The study target: real minutes when the student set one, otherwise say it is not set.
   if (r.goal_minutes && r.goal_minutes > 0) {
     const left = Math.max(0, r.goal_minutes - t.minutes);
-    lines.push(`${L("هدف النهارده", "Today's target", "Meta de hoy")}: ${r.goal_minutes} ${L("دقيقة", "min", "min")} · ` + (left > 0 ? `${L("فاضل", "left", "quedan")} ${left} ${L("دقيقة", "min", "min")}` : L("تم ✅", "done ✅", "cumplida ✅")));
+    lines.push(`${L("هدف اليوم", "Today's target", "Meta de hoy")}: ${r.goal_minutes} ${L("دقيقة", "min", "min")} · ` + (left > 0 ? `${L("المتبقي", "left", "quedan")} ${left} ${L("دقيقة", "min", "min")}` : L("تم ✅", "done ✅", "cumplida ✅")));
   } else {
-    lines.push(`${L("هدف النهارده", "Today's target", "Meta de hoy")}: ${L("مش متسجّل — ابعت", "not set — send", "sin definir — envía")} /goal 30`);
+    lines.push(`${L("هدف اليوم", "Today's target", "Meta de hoy")}: ${L("غير مسجّل — أرسل", "not set — send", "sin definir — envía")} /goal 30`);
   }
   // 6. Coins, as recorded.
-  lines.push(`${L("العملات", "Coins", "Monedas")}: ${r.coins.balance}${r.coins.today ? ` (+${r.coins.today} ${L("النهارده", "today", "hoy")})` : ""}`);
+  lines.push(`${L("العملات", "Coins", "Monedas")}: ${r.coins.balance}${r.coins.today ? ` (+${r.coins.today} ${L("اليوم", "today", "hoy")})` : ""}`);
   return lines.join("\n");
 }
 function helpText(lang, linked, st) {
@@ -225,32 +225,32 @@ function helpText(lang, linked, st) {
   const hh = `${String(hour).padStart(2, "0")}:00`;
   if (!linked) {
     return [
-      L("أهلاً 👋 أنا بوت سمير للمذاكرة.", "Hi 👋 I am Samir's study bot.", "Hola 👋 Soy el bot de estudio de Samir."),
-      L("عشان أفتحلك تقريرك، دوس الزرار اللي تحت وابعتلي رقم تليفونك 👇 — لو الرقم متسجل في سمير، الشات بيتربط بحسابك على طول من غير كود.", "To open your report, tap the button below and send me your phone number 👇 — if that number is on a Samir account, this chat links to it straight away, no code.", "Para abrir tu informe, toca el botón de abajo y envíame tu número 👇 — si ese número está en una cuenta de Samir, este chat se vincula al instante, sin código."),
-      L("ولو مش عايز تبعت رقمك: كود الربط بيتعمل من التطبيق — سمير ← حسابي ← ربط تليجرام ← «اربط حسابي»، وابعتهولي كده:", "If you would rather not share your number: the link code is made in the app — Samir → Account → Connect Telegram → “Link my account”, then send it to me like this:", "Si prefieres no compartir tu número: el código se crea en la app — Samir → Cuenta → Conectar Telegram → “Vincular mi cuenta”, y envíamelo así:"),
+      L("مرحبًا 👋 أنا بوت سمير للمذاكرة.", "Hi 👋 I am Samir's study bot.", "Hola 👋 Soy el bot de estudio de Samir."),
+      L("لفتح تقريرك، اضغط على الزر أدناه وأرسل لي رقم هاتفك 👇 — إذا كان الرقم مسجّلًا في سمير، تُربط المحادثة بحسابك مباشرةً دون كود.", "To open your report, tap the button below and send me your phone number 👇 — if that number is on a Samir account, this chat links to it straight away, no code.", "Para abrir tu informe, toca el botón de abajo y envíame tu número 👇 — si ese número está en una cuenta de Samir, este chat se vincula al instante, sin código."),
+      L("وإذا كنت لا ترغب في إرسال رقمك: يُنشأ كود الربط من التطبيق — سمير ← حسابي ← ربط تليجرام ← «اربط حسابي»، ثم أرسله لي هكذا:", "If you would rather not share your number: the link code is made in the app — Samir → Account → Connect Telegram → “Link my account”, then send it to me like this:", "Si prefieres no compartir tu número: el código se crea en la app — Samir → Cuenta → Conectar Telegram → “Vincular mi cuenta”, y envíamelo así:"),
       "/start 123456",
       APP_URL
     ].join("\n");
   }
   const lines = [];
   lines.push(L(`✅ التقرير اليومي شغّال، وبيوصلك هنا كل يوم الساعة ${hh} بتوقيتك من غير ما تطلبه.`, `✅ The daily report is on: it arrives here every day at ${hh} your time, without you asking.`, `✅ El informe diario está activo: llega aquí cada día a las ${hh}, sin que lo pidas.`));
-  lines.push(L("اكتب لي أي حاجة بالكلام العادي — زي «عندي امتحان علوم الخميس، نظم لي المذاكرة» — وأنا أرد وأعمل الخطة.", "Just write to me in plain words — like “I have a science exam on Thursday, plan my study” — and I will answer and make the plan.", "Escríbeme en palabras normales — por ejemplo “tengo un examen de ciencias el jueves, organízame el estudio” — y te respondo y hago el plan."));
+  lines.push(L("اكتب لي أي شيء بكلماتك العادية — مثل «عندي امتحان علوم الخميس، نظّم لي المذاكرة» — وسأرد وأضع الخطة.", "Just write to me in plain words — like “I have a science exam on Thursday, plan my study” — and I will answer and make the plan.", "Escríbeme en palabras normales — por ejemplo “tengo un examen de ciencias el jueves, organízame el estudio” — y te respondo y hago el plan."));
   if (st?.last_report_on) {
     const failed = st.last_report_ok === false;
-    lines.push(L(`آخر تقرير اتبعت: ${st.last_report_on}${failed ? " (فشل إرساله وهيتعاد)" : ""}`, `Last report sent: ${st.last_report_on}${failed ? " (it failed to send and will be retried)" : ""}`, `Último informe enviado: ${st.last_report_on}${failed ? " (falló el envío y se reintentará)" : ""}`));
+    lines.push(L(`آخر تقرير اتبعت: ${st.last_report_on}${failed ? " (فشل إرساله وستُعاد المحاولة)" : ""}`, `Last report sent: ${st.last_report_on}${failed ? " (it failed to send and will be retried)" : ""}`, `Último informe enviado: ${st.last_report_on}${failed ? " (falló el envío y se reintentará)" : ""}`));
   }
   if (st?.goal_minutes) {
     lines.push(L(`هدف المذاكرة: ${st.goal_minutes} دقيقة في اليوم.`, `Study target: ${st.goal_minutes} minutes a day.`, `Meta de estudio: ${st.goal_minutes} minutos al día.`));
   }
-  lines.push(L("كود الربط بيتعمل من التطبيق مش من البوت: سمير ← حسابي ← ربط تليجرام ← «اربط حسابي».", "The link code is made in the app, not in the bot: Samir → Account → Connect Telegram → “Link my account”.", "El código se crea en la app, no en el bot: Samir → Cuenta → Conectar Telegram → “Vincular mi cuenta”."));
-  lines.push(L("عايز رقمك يبقى هو الدخول بدل الكود؟ دوس الزرار اللي تحت وابعته، وهيتسجل على حسابك — وبعدها أي شات تاني يبعت نفس الرقم هيربط لوحده.", "Want your number to be the login instead of the code? Tap the button below and send it: it is saved on your account, and after that any other chat that shares the same number links on its own.", "¿Quieres que tu número sea el acceso en vez del código? Toca el botón de abajo y envíalo: se guarda en tu cuenta y después cualquier otro chat que envíe el mismo número se vincula solo."));
-  lines.push(L("لتجربة حساب أو رقم تاني: خُد كود من الحساب التاني في سمير، وابعته من تليجرام التاني كده /start 123456. الشات ده هيفضل مربوط بحسابك.", "To try another account or phone number: get a code from the other Samir account and send it from the other Telegram as /start 123456. This chat stays on your account.", "Para probar otra cuenta u otro número: saca un código de la otra cuenta de Samir y envíalo desde el otro Telegram así /start 123456. Este chat sigue con tu cuenta."));
+  lines.push(L("يُنشأ كود الربط من التطبيق لا من البوت: سمير ← حسابي ← ربط تليجرام ← «اربط حسابي».", "The link code is made in the app, not in the bot: Samir → Account → Connect Telegram → “Link my account”.", "El código se crea en la app, no en el bot: Samir → Cuenta → Conectar Telegram → “Vincular mi cuenta”."));
+  lines.push(L("هل تريد أن يكون رقمك هو الدخول بدلًا من الكود؟ اضغط على الزر أدناه وأرسله، وسيُسجَّل على حسابك — وبعدها تُربط أي محادثة أخرى ترسل الرقم نفسه تلقائيًا.", "Want your number to be the login instead of the code? Tap the button below and send it: it is saved on your account, and after that any other chat that shares the same number links on its own.", "¿Quieres que tu número sea el acceso en vez del código? Toca el botón de abajo y envíalo: se guarda en tu cuenta y después cualquier otro chat que envíe el mismo número se vincula solo."));
+  lines.push(L("لتجربة حساب أو رقم آخر: خُذ كودًا من الحساب الآخر في سمير، وأرسله من تليجرام الآخر هكذا /start 123456. ستبقى هذه المحادثة مرتبطة بحسابك.", "To try another account or phone number: get a code from the other Samir account and send it from the other Telegram as /start 123456. This chat stays on your account.", "Para probar otra cuenta u otro número: saca un código de la otra cuenta de Samir y envíalo desde el otro Telegram así /start 123456. Este chat sigue con tu cuenta."));
   lines.push("");
   lines.push(L("الأوامر:", "Commands:", "Comandos:"));
-  lines.push("/report — " + L("تقرير النهارده حالاً", "today's report now", "el informe de hoy"));
-  lines.push("/status — " + L("الربط والميعاد والتقرير شغّال ولا لأ", "the link, the time, and whether the report is on", "el vínculo, la hora y si el informe está activo"));
+  lines.push("/report — " + L("تقرير اليوم الآن", "today's report now", "el informe de hoy"));
+  lines.push("/status — " + L("الربط والموعد وحالة التقرير", "the link, the time, and whether the report is on", "el vínculo, la hora y si el informe está activo"));
   lines.push("/hour 19 — " + L("ميعاد التقرير اليومي", "time of the daily report", "hora del informe diario"));
-  lines.push("/goal 30 — " + L("هدف المذاكرة بالدقايق", "daily study minutes", "minutos de estudio al día"));
+  lines.push("/goal 30 — " + L("هدف المذاكرة بالدقائق", "daily study minutes", "minutos de estudio al día"));
   lines.push("/lang ar | en | es — " + L("لغة التقرير", "report language", "idioma del informe"));
   lines.push("/stop — " + L("إيقاف التقرير", "stop the report", "detener el informe"));
   return lines.join("\n");
@@ -393,7 +393,7 @@ function assistantSystem(lang: string, ctx: any): string {
 }
 
 function assistantFallback(lang: string): string {
-  return lang === "ar" ? "مش قادر أوصل للموديل دلوقتي. جرّب تاني بعد شوية، أو ابعت /report لتقرير النهارده." : lang === "es" ? "No puedo llegar al modelo ahora mismo. Prueba otra vez en un rato, o envía /report para el informe de hoy." : "I can't reach the model right now. Try again in a bit, or send /report for today's report.";
+  return lang === "ar" ? "لا أستطيع الوصول إلى النموذج الآن. أعد المحاولة بعد قليل، أو أرسل /report لتقرير اليوم." : lang === "es" ? "No puedo llegar al modelo ahora mismo. Prueba otra vez en un rato, o envía /report para el informe de hoy." : "I can't reach the model right now. Try again in a bit, or send /report for today's report.";
 }
 
 async function assistantTurn(db: any, providers: Provider[], chatId: string, userId: string, lang: string, text: string, trace?: any[]): Promise<string> {
@@ -524,7 +524,7 @@ Deno.serve(async (req)=>{
       keyboard: [
         [
           {
-            text: l === "ar" ? "📱 ابعت رقمي" : l === "es" ? "📱 Enviar mi número" : "📱 Share my number",
+            text: l === "ar" ? "📱 أرسل رقمي" : l === "es" ? "📱 Enviar mi número" : "📱 Share my number",
             request_contact: true
           }
         ]
@@ -608,7 +608,7 @@ Deno.serve(async (req)=>{
       const verified = !!fromId && contact.user_id !== undefined && contact.user_id !== null && String(contact.user_id) === fromId;
       const phone = String(contact.phone_number ?? "");
       if (!verified) {
-        await send(chatId, lang === "ar" ? "مش هقدر أتأكد إن الرقم ده بتاعك، فمش هربط بيه أي حساب. تقدر تربط بكود من التطبيق:" : lang === "es" ? "No puedo verificar que este número sea tuyo, así que no vincularé ninguna cuenta con él. Puedes vincular con un código de la app:" : "I can't verify that this number is yours, so I won't link any account with it. You can link with a code from the app:", isPrivate ? shareKeyboard(lang) : null);
+        await send(chatId, lang === "ar" ? "لا أستطيع التحقق من أن هذا الرقم رقمك، لذلك لن أربط به أي حساب. يمكنك الربط بكود من التطبيق:" : lang === "es" ? "No puedo verificar que este número sea tuyo, así que no vincularé ninguna cuenta con él. Puedes vincular con un código de la app:" : "I can't verify that this number is yours, so I won't link any account with it. You can link with a code from the app:", isPrivate ? shareKeyboard(lang) : null);
         await send(chatId, helpText(lang, false, null), isPrivate ? shareKeyboard(lang) : null);
         return json({
           ok: true,
@@ -626,7 +626,7 @@ Deno.serve(async (req)=>{
           p_phone: phone
         });
         const okSaved = saved?.ok === true;
-        await send(chatId, okSaved ? lang === "ar" ? "تم ✅ سجّلت الرقم على حسابك. من دلوقتي أي شات تاني يبعت الرقم ده هيربط لوحده." : lang === "es" ? "Listo ✅ Guardé el número en tu cuenta. Cualquier otro chat que envíe este número se vinculará solo." : "Saved ✅ The number is on your account. Any other chat that shares it will link on its own." : lang === "ar" ? "الرقم ده متسجل على حساب تاني، فمش هحطه على حسابك. استخدم كود الربط." : lang === "es" ? "Ese número ya está en otra cuenta, así que no lo pondré en la tuya. Usa el código de vínculo." : "That number already belongs to another account, so I won't put it on yours. Use the link code.");
+        await send(chatId, okSaved ? lang === "ar" ? "تم ✅ سجّلت الرقم على حسابك. من الآن، أي محادثة أخرى ترسل هذا الرقم ستُربط تلقائيًا." : lang === "es" ? "Listo ✅ Guardé el número en tu cuenta. Cualquier otro chat que envíe este número se vinculará solo." : "Saved ✅ The number is on your account. Any other chat that shares it will link on its own." : lang === "ar" ? "هذا الرقم مسجّل على حساب آخر، لذلك لن أضعه على حسابك. استخدم كود الربط." : lang === "es" ? "Ese número ya está en otra cuenta, así que no lo pondré en la tuya. Usa el código de vínculo." : "That number already belongs to another account, so I won't put it on yours. Use the link code.");
         return json({
           ok: true,
           phone: okSaved ? "saved" : "other_account",
@@ -648,7 +648,7 @@ Deno.serve(async (req)=>{
         });
         const nHour = Number(stNew?.hour ?? 19);
         const nHH = `${String(nHour).padStart(2, "0")}:00`;
-        await send(chatId, plang === "ar" ? `تم الربط ✅ التقرير هيوصلك هنا كل يوم الساعة ${nHH} بتوقيتك من غير ما تطلبه. وده تقرير النهارده:` : plang === "es" ? `Vinculado ✅ El informe llegará aquí cada día a las ${nHH}, sin que lo pidas. Este es el de hoy:` : `Linked ✅ The report will arrive here every day at ${nHH} your time, without you asking. Here is today's:`);
+        await send(chatId, plang === "ar" ? `تم الربط ✅ سيصلك التقرير هنا كل يوم الساعة ${nHH} بتوقيتك دون أن تطلبه. وهذا تقرير اليوم:` : plang === "es" ? `Vinculado ✅ El informe llegará aquí cada día a las ${nHH}, sin que lo pidas. Este es el de hoy:` : `Linked ✅ The report will arrive here every day at ${nHH} your time, without you asking. Here is today's:`);
         const { data: rep } = await db.rpc("tg_report", {
           p_user: r.user_id,
           p_lang: r.lang ?? null
@@ -676,9 +676,9 @@ Deno.serve(async (req)=>{
       }
       const why = r?.error ?? "no_match";
       if (why === "not_registered") {
-        await send(chatId, lang === "ar" ? `الرقم ده مش متسجل في سمير.\nاعمل حساب على الموقع الأول: ${APP_URL}\nولو عندك حساب بالفعل، اربط بكود مرة واحدة وبعدها رقمك لوحده هيدخّلك.` : lang === "es" ? `Este número no está registrado en Samir.\nCrea una cuenta primero en: ${APP_URL}\nSi ya tienes cuenta, vincula una vez con un código y después tu número bastará.` : `This number is not registered in Samir.\nCreate an account first at: ${APP_URL}\nIf you already have an account, link once with a code and after that your number is enough.`, isPrivate ? shareKeyboard(lang) : null);
+        await send(chatId, lang === "ar" ? `هذا الرقم غير مسجّل في سمير.\nأنشئ حسابًا على الموقع أولًا: ${APP_URL}\nوإذا كان لديك حساب بالفعل، اربط بكود مرة واحدة وبعدها يكفي رقمك للدخول.` : lang === "es" ? `Este número no está registrado en Samir.\nCrea una cuenta primero en: ${APP_URL}\nSi ya tienes cuenta, vincula una vez con un código y después tu número bastará.` : `This number is not registered in Samir.\nCreate an account first at: ${APP_URL}\nIf you already have an account, link once with a code and after that your number is enough.`, isPrivate ? shareKeyboard(lang) : null);
       } else {
-        await send(chatId, lang === "ar" ? "مش هقدر أربط الشات بالرقم ده. اربط بكود من التطبيق:" : lang === "es" ? "No puedo vincular el chat con este número. Vincula con un código de la app:" : "I can't link the chat with this number. Link with a code from the app:");
+        await send(chatId, lang === "ar" ? "لا أستطيع ربط المحادثة بهذا الرقم. اربط بكود من التطبيق:" : lang === "es" ? "No puedo vincular el chat con este número. Vincula con un código de la app:" : "I can't link the chat with this number. Link with a code from the app:");
         await send(chatId, helpText(lang, false, null), isPrivate ? shareKeyboard(lang) : null);
       }
       return json({
@@ -741,7 +741,7 @@ Deno.serve(async (req)=>{
         });
         const nHour = Number(stNew?.hour ?? 19);
         const nHH = `${String(nHour).padStart(2, "0")}:00`;
-        await send(chatId, linkLang === "ar" ? `تم الربط ✅ التقرير هيوصلك هنا كل يوم الساعة ${nHH} بتوقيتك من غير ما تطلبه. وده تقرير النهارده:` : linkLang === "es" ? `Vinculado ✅ El informe llegará aquí cada día a las ${nHH}, sin que lo pidas. Este es el de hoy:` : `Linked ✅ The report will arrive here every day at ${nHH} your time, without you asking. Here is today's:`);
+        await send(chatId, linkLang === "ar" ? `تم الربط ✅ سيصلك التقرير هنا كل يوم الساعة ${nHH} بتوقيتك دون أن تطلبه. وهذا تقرير اليوم:` : linkLang === "es" ? `Vinculado ✅ El informe llegará aquí cada día a las ${nHH}, sin que lo pidas. Este es el de hoy:` : `Linked ✅ The report will arrive here every day at ${nHH} your time, without you asking. Here is today's:`);
         if (rep) {
           await send(chatId, reportText(rep, res.lang ?? "en", await examsFor(res.user_id)));
           // Mark the day as delivered, so the scheduled run does not send the same report again an
@@ -805,7 +805,7 @@ Deno.serve(async (req)=>{
       }
       const n = Number((arg.match(/\d+/) ?? [])[0]);
       if (!n) {
-        await send(chatId, lang === "ar" ? "ابعت عدد الدقايق، مثال: /goal 30" : lang === "es" ? "Envía los minutos, por ejemplo: /goal 30" : "Send the minutes, for example: /goal 30");
+        await send(chatId, lang === "ar" ? "أرسل عدد الدقائق، مثال: /goal 30" : lang === "es" ? "Envía los minutos, por ejemplo: /goal 30" : "Send the minutes, for example: /goal 30");
         return json({
           ok: true,
           ...preview ? {
@@ -819,7 +819,7 @@ Deno.serve(async (req)=>{
         p_hour: null,
         p_goal: n
       });
-      await send(chatId, res?.ok ? lang === "ar" ? `تم ✅ هدف المذاكرة ${n} دقيقة في اليوم.` : lang === "es" ? `Listo ✅ Meta de ${n} minutos al día.` : `Saved ✅ Study target is ${n} minutes a day.` : lang === "ar" ? "الدقايق لازم تكون بين 5 و 720." : "Minutes must be between 5 and 720.");
+      await send(chatId, res?.ok ? lang === "ar" ? `تم ✅ هدف المذاكرة ${n} دقيقة في اليوم.` : lang === "es" ? `Listo ✅ Meta de ${n} minutos al día.` : `Saved ✅ Study target is ${n} minutes a day.` : lang === "ar" ? "يجب أن تكون الدقائق بين 5 و 720." : "Minutes must be between 5 and 720.");
       return json({
         ok: true,
         ...preview ? {
@@ -894,7 +894,7 @@ Deno.serve(async (req)=>{
       await db.rpc("tg_unlink", {
         p_chat_id: chatId
       });
-      await send(chatId, lang === "ar" ? "تم إيقاف التقرير. لو رجعت ابعت كود جديد." : lang === "es" ? "Informe detenido. Si vuelves, envía un código nuevo." : "Report stopped. If you come back, send a new code.");
+      await send(chatId, lang === "ar" ? "تم إيقاف التقرير. إذا أردت العودة، أرسل كودًا جديدًا." : lang === "es" ? "Informe detenido. Si vuelves, envía un código nuevo." : "Report stopped. If you come back, send a new code.");
       return json({
         ok: true,
         ...preview ? {

@@ -182,7 +182,7 @@ export function reportText(seed, lang) {
       `السلسلة: ${count(st.streakDays, lang, 'day')} · العملات: ${num(st.coins, lang)} (+${num(st.coinsToday, lang)} اليوم)`,
       `Streak: ${count(st.streakDays, lang, 'day')} · Coins: ${num(st.coins, lang)} (+${num(st.coinsToday, lang)} today)`),
     L(lang,
-      `هدف اليوم: ${count(st.goalMinutes, lang, 'minute')} · فاضل ${count(left, lang, 'minute')}`,
+      `هدف اليوم: ${count(st.goalMinutes, lang, 'minute')} · المتبقي ${count(left, lang, 'minute')}`,
       `Today's target: ${count(st.goalMinutes, lang, 'minute')} · ${count(left, lang, 'minute')} left`),
     L(lang,
       `أقرب امتحان: ${s.book.subject} — ${dateIn(st.examInDays, lang)} (بعد ${count(st.examInDays, lang, 'day')})`,

@@ -274,3 +274,10 @@
   padding: 7px 9px;
 }
 .jd-tg li em { font-style: normal; color: var(--jd-gold); font-size: 11px; }
+
+/* The reward loop, on the demo's sample numbers. */
+.jd-reward { margin: 14px 0 4px; }
+.jd-reward-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; opacity: .85; margin-bottom: 6px; }
+.jd-reward-head em { font-style: normal; font-weight: 700; color: #fcd34d; }
+.jd-reward .jd-bar { margin-bottom: 6px; }
+.jd-planned { opacity: .7; }

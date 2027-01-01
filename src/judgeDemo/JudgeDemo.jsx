@@ -47,7 +47,13 @@ const T = {
     today: 'اليوم',
     tomorrow: 'غدًا',
     after: 'بعد غد',
-    pages: 'صفحات'
+    pages: 'صفحات',
+    goalLine: 'هدف اليوم',
+    goalDone: 'أتممت هدف اليوم',
+    goalNow: 'أصبحت السلسلة',
+    rewardRule: 'كل نشاط مذاكرة يضيف ٥ عملات، وإتمام هدف اليوم يزيد السلسلة يومًا.',
+    planned: 'اقتراح مجموعات الدراسة والمسابقات حسب مستوى الطالب: ميزة مخططة، وليست متاحة في هذا العرض.',
+    coinsEarned: 'عملات هذا العرض'
   },
   en: {
     brand: 'Samir',
@@ -81,7 +87,13 @@ const T = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     after: 'Day after',
-    pages: 'pages'
+    pages: 'pages',
+    goalLine: "Today's target",
+    goalDone: 'Target reached',
+    goalNow: 'Streak is now',
+    rewardRule: 'Each study action adds 5 coins, and reaching the daily target adds a day to the streak.',
+    planned: 'Study groups and competitions recommended from a student\u2019s level: a planned feature, not available in this demo.',
+    coinsEarned: 'coins in this demo'
   }
 };
 
@@ -183,6 +195,25 @@ export default function JudgeDemo({ initialToken }) {
 
   const planTotal = useMemo(() => s.plan.reduce((n, d) => n + d.items.length, 0), [s]);
   const planDone = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
+
+  // The reward loop the student app already runs, on the demo's sample numbers: a study action adds
+  // 5 coins, the minutes it took count towards the daily target, and meeting the target adds a day
+  // to the streak. Ticking a plan item is the action here, so a judge can watch all three move.
+  const reward = useMemo(() => {
+    const items = [];
+    s.plan.forEach((d, di) => d.items.forEach((it, ii) => { if (checked[`${di}-${ii}`]) items.push(it); }));
+    const questions = messages.filter((m) => m.role === 'judge').length;
+    const actions = items.length + questions;
+    const minutes = s.stats.minutesToday + items.reduce((n, it) => n + (it.minutes || 0), 0);
+    const reached = minutes >= s.stats.goalMinutes;
+    return {
+      coins: s.stats.coins + actions * 5,
+      minutes,
+      reached,
+      streak: s.stats.streakDays + (reached ? 1 : 0),
+      pct: Math.min(100, Math.round((minutes / s.stats.goalMinutes) * 100)),
+    };
+  }, [s, checked, messages]);
 
   function ask(text) {
     const q = String(text || '').trim();
@@ -297,14 +328,24 @@ export default function JudgeDemo({ initialToken }) {
         <aside className="jd-side">
           <h2>{t.sideTitle}</h2>
           <div className="jd-stats">
-            <div><b>{num(s.stats.minutesToday, lang)}</b><span>{t.statMinutes}</span></div>
+            <div><b>{num(reward.minutes, lang)}</b><span>{t.statMinutes}</span></div>
             <div><b>{num(s.stats.questionsToday, lang)}</b><span>{t.statQuestions}</span></div>
             <div><b>{num(s.stats.pagesToday, lang)}</b><span>{t.statPages}</span></div>
-            <div><b>{num(s.stats.streakDays, lang)}</b><span>{t.statStreak}</span></div>
-            <div><b>{num(s.stats.coins, lang)}</b><span>{t.statCoins}</span></div>
+            <div><b>{num(reward.streak, lang)}</b><span>{t.statStreak}</span></div>
+            <div><b>{num(reward.coins, lang)}</b><span>{t.statCoins}</span></div>
             <div><b>{num(s.stats.goalMinutes, lang)}</b><span>{t.statGoal}</span></div>
             <div className="wide"><b>{s.book.subject} — {examDate}</b><span>{t.statExam}</span></div>
             <div className="wide"><b>{s.stats.openMistakes[0].question}</b><span>{t.statMistakes} · {num(s.stats.openMistakes.length, lang)}</span></div>
+          </div>
+
+          <div className="jd-reward">
+            <div className="jd-reward-head">
+              <span>{t.goalLine} · {num(reward.minutes, lang)} / {num(s.stats.goalMinutes, lang)} {t.min}</span>
+              <em>{reward.reached ? `${t.goalDone} · ${t.goalNow} ${num(reward.streak, lang)} ${t.day}` : `${num(reward.pct, lang)}%`}</em>
+            </div>
+            <div className="jd-bar"><i style={{ width: `${reward.pct}%` }} /></div>
+            <p className="jd-hint">{t.rewardRule}</p>
+            <p className="jd-hint jd-planned">{t.planned}</p>
           </div>
 
           <div className="jd-plan">

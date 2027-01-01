@@ -864,9 +864,9 @@ const TRACK_TEXT = {
 
 // --- Groups screen text ------------------------------------------------------
 const GROUPS_TEXT = {
-    en: { groupName: 'Group name', gradeSubject: 'Grade/Subject', create: 'Create Group', enterName: 'Enter a group name', created: 'Group created', none: 'No groups yet.', selectOrCreate: 'Select or create a group.', join: 'Join', members: (list) => `Members: ${list}`, nobody: 'None', message: 'Message', send: 'Send' },
-    ar: { groupName: 'اسم المجموعة', gradeSubject: 'الصف/المادة', create: 'أنشئ مجموعة', enterName: 'اكتب اسم المجموعة', created: 'تم إنشاء المجموعة', none: 'لا توجد مجموعات بعد.', selectOrCreate: 'اختر مجموعة أو أنشئ واحدة.', join: 'انضم', members: (list) => `الأعضاء: ${list}`, nobody: 'لا أحد', message: 'رسالة', send: 'أرسل' },
-    es: { groupName: 'Nombre del grupo', gradeSubject: 'Curso/Materia', create: 'Crear grupo', enterName: 'Escribe un nombre de grupo', created: 'Grupo creado', none: 'Todavía no hay grupos.', selectOrCreate: 'Selecciona o crea un grupo.', join: 'Unirse', members: (list) => `Miembros: ${list}`, nobody: 'Nadie', message: 'Mensaje', send: 'Enviar' },
+    en: { planned: 'Study groups are a planned feature: this screen is a preview.', groupName: 'Group name', gradeSubject: 'Grade/Subject', create: 'Create Group', enterName: 'Enter a group name', created: 'Group created', none: 'No groups yet.', selectOrCreate: 'Select or create a group.', join: 'Join', members: (list) => `Members: ${list}`, nobody: 'None', message: 'Message', send: 'Send' },
+    ar: { planned: 'مجموعات الدراسة ميزة مخططة: هذه الشاشة معاينة.', groupName: 'اسم المجموعة', gradeSubject: 'الصف/المادة', create: 'أنشئ مجموعة', enterName: 'اكتب اسم المجموعة', created: 'تم إنشاء المجموعة', none: 'لا توجد مجموعات بعد.', selectOrCreate: 'اختر مجموعة أو أنشئ واحدة.', join: 'انضم', members: (list) => `الأعضاء: ${list}`, nobody: 'لا أحد', message: 'رسالة', send: 'أرسل' },
+    es: { planned: 'Los grupos de estudio son una función planificada: esta pantalla es una vista previa.', groupName: 'Nombre del grupo', gradeSubject: 'Curso/Materia', create: 'Crear grupo', enterName: 'Escribe un nombre de grupo', created: 'Grupo creado', none: 'Todavía no hay grupos.', selectOrCreate: 'Selecciona o crea un grupo.', join: 'Unirse', members: (list) => `Miembros: ${list}`, nobody: 'Nadie', message: 'Mensaje', send: 'Enviar' },
 };
 
 // --- Community screen text ---------------------------------------------------
@@ -4668,18 +4668,58 @@ The document may contain more than one passage, text, question or exercise, each
 
         // A student must never be shown the raw extracted text or its headers as an answer.
         function looksLikeEcho(t) {
-            return /\[DOCUMENT_METADATA\]|\[BOOK_STRUCTURE\]|\[NAVIGATION_GUIDE\]|--- Page \d+ ---/.test(String(t || ''));
+            const s = String(t || '');
+            if (/\[DOCUMENT_METADATA\]|\[BOOK_STRUCTURE\]|\[NAVIGATION_GUIDE\]|--- Page \d+ ---/.test(s)) return true;
+            // An off-book question can come back as the reading prompt itself: labelled template
+            // lines, often about a different book, in two languages. A student must never see it.
+            if (/---\s*(عنوان القصيدة|عنوان النص|عنوان الكتاب|عنوان الفصل|النص المستخدم|سنة النشر|القسم (الأول|الثاني|الثالث))/.test(s)) return true;
+            if (/use the numbers .{0,30}for book details|answer based on the title and page numbers|do not assume or guess what the document|if the question asks for information about the author or publisher/i.test(s)) return true;
+            return s.split('\n').filter((l) => /^\s*---/.test(l)).length >= 3;
         }
 
         // Every finished answer goes through this: the picture route, then the echo guard.
+        // One short sentence in the screen's language, then the retry. Nothing else.
+        function echoRetry() {
+            return lang === 'ar'
+                ? 'لم أتمكن من تكوين إجابة من كتابك. أعيدي المحاولة.'
+                : lang === 'es'
+                    ? 'No pude formar una respuesta de tu libro. Inténtalo de nuevo.'
+                    : 'I could not make an answer from your book. Try again.';
+        }
+
+        // The About page promises the page an answer came from. When the answer names the passage
+        // but no page, add the page the passage sits on, and only when the match is clear.
+        function pageOfAnswer(answer) {
+            try {
+                const docText = String(trustedBookText || (fileContent && fileContent.text) || '');
+                if (docText.length < 50) return 0;
+                const parts = docText.split(/---\s*Page\s+(\d+)\s*---/);
+                if (parts.length < 3) return 0;
+                const pages = [];
+                for (let i = 1; i < parts.length; i += 2) {
+                    pages.push({ page: parseInt(parts[i], 10), text: normalizeArabic(parts[i + 1] || '').toLowerCase() });
+                }
+                const words = [...new Set(normalizeArabic(String(answer)).toLowerCase().split(/[^\u0600-\u06FFa-zA-Z0-9]+/).filter((w) => w.length > 3))];
+                if (!words.length) return 0;
+                const scored = pages.map((p) => ({ page: p.page, n: words.filter((w) => p.text.includes(w)).length })).sort((a, b) => b.n - a.n);
+                const top = scored[0];
+                const next = scored[1] || { n: 0 };
+                if (!top || top.n < 2 || top.n < next.n * 1.5) return 0;
+                return top.page;
+            } catch (_) { return 0; }
+        }
+
+        function withPageCite(answer) {
+            if (!answer || /(?:صفحة|page|página)\s*\d/i.test(answer)) return answer;
+            const page = pageOfAnswer(answer);
+            if (!page) return answer;
+            return lang === 'ar' ? `صفحة ${page} — ${answer}` : lang === 'es' ? `Página ${page} — ${answer}` : `Page ${page} — ${answer}`;
+        }
+
         async function finalizeAnswer(answerText) {
             let out = await escalateToPicture(answerText);
-            if (looksLikeEcho(out)) {
-                out = (lang === 'ar' || /[\u0600-\u06FF]/.test(currentInput))
-                    ? 'لا أستطيع استخراج الإجابة من هذا النص الآن. اسأل بطريقة أخرى، أو اسأل عن شيء محدد في الكتاب.'
-                    : 'I could not turn that into an answer right now. Try asking in a different way, or about something specific in the book.';
-            }
-            return namePassageInAnswer(out);
+            if (looksLikeEcho(out)) out = echoRetry();
+            return withPageCite(namePassageInAnswer(out));
         }
 
         // --- 3. Prepare Payload and Call API ---
@@ -6483,6 +6523,7 @@ ${documentText}
         return (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-full">
                 <div className="bg-white rounded-xl shadow p-3 md:col-span-1 space-y-3"  style={{ color: '#111827' }}>
+                    <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">{G.planned}</div>
                     <div className="space-y-2">
                         <input className="w-full border p-2 rounded" placeholder={G.groupName} value={name} onChange={e=>setName(e.target.value)} />
                         <input className="w-full border p-2 rounded" placeholder={G.gradeSubject} value={grade} onChange={e=>setGrade(e.target.value)} />

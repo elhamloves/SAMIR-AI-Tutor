@@ -45,9 +45,9 @@ const PLANS = [
     {
         key: 'pro', name: 'Pro', cents: 799, best: true,
         items: {
-            en: ['Everything in the plans above', 'Contests'],
-            ar: ['كل ما في الخطط أعلاه', 'المسابقات'],
-            es: ['Todo lo de los planes anteriores', 'Concursos'],
+            en: ['Everything in the plans above', 'Contests (planned: not available yet)'],
+            ar: ['كل ما في الخطط أعلاه', 'المسابقات (مخططة: غير متاحة بعد)'],
+            es: ['Todo lo de los planes anteriores', 'Concursos (planificados: aún no disponibles)'],
         },
     },
 ];
