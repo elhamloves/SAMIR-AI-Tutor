@@ -37,7 +37,7 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
         const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { account_type: type } } });
         if (error) throw error;
         if (data?.session) { onDone?.(); }
-        else { setMsg(tr(lang, 'Almost done. We sent you an email: open it and confirm, then sign in here.', 'تمام تقريبًا. بعتنالك إيميل: افتحه وأكّد، وبعدين سجّل دخول من هنا.')); setReg(false); setPw(''); }
+        else { setMsg(tr(lang, 'Almost done. We sent you an email: open it and confirm, then sign in here.', 'أوشكنا على الانتهاء. أرسلنا إليك رسالة بريد إلكتروني: افتحها وأكّد حسابك، ثم سجّل الدخول من هنا.')); setReg(false); setPw(''); }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: em, password: pw });
         if (error) throw error;
@@ -90,7 +90,7 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
             <button type="submit" disabled={busy || !em || !pw} className="w-full samir-btn-gold rounded-xl py-3 text-sm font-bold disabled:opacity-60">{busy ? '…' : reg ? tr(lang, 'Sign up', 'إنشاء الحساب') : tr(lang, 'Sign in', 'دخول')}</button>
           </form>
           <button type="button" onClick={() => { setReg(!reg); setErr(''); setMsg(''); }} className="mt-4 text-sm text-amber-300 underline">
-            {reg ? tr(lang, 'I already have an account', 'عندي حساب بالفعل') : tr(lang, 'Create a new account', 'إنشاء حساب جديد')}
+            {reg ? tr(lang, 'I already have an account', 'لديّ حساب بالفعل') : tr(lang, 'Create a new account', 'إنشاء حساب جديد')}
           </button>
         </>
       )}

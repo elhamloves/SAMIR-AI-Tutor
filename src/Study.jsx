@@ -28,7 +28,7 @@ function ReadAloud({ text, lang }) {
   );
 }
 const Note = ({ children }) => <p className="text-xs text-amber-200/90 bg-amber-300/10 border border-amber-300/25 rounded-xl p-3 leading-snug">{children}</p>;
-const aiMsg = (lang) => tr(lang, 'AI is not connected yet. This works in basic mode now and gets smarter when the AI keys are added.', 'الذكاء الاصطناعي غير متصل بعد. يعمل الآن بالوضع الأساسي، وسيصبح أدق عند إضافة المفاتيح.');
+const aiMsg = (lang) => tr(lang, 'AI is not connected yet. This works in basic mode now and gets smarter when the AI keys are added.', 'الذكاء الاصطناعي غير متصل بعد. يعمل حاليًا بالوضع الأساسي وسيصبح أدق عند إضافة المفاتيح.');
 
 // ---------- goal + streak ----------
 export function GoalCard({ lang }) {
@@ -75,7 +75,7 @@ function Summary({ lang, pages, lessonName }) {
         for (const b of batches(pages)) {
           const arabic = isArabic(b[0].text);
           const out = await aiChat([
-            { role: 'system', content: 'You summarise lessons. Use ONLY the text given. Output 3-6 short bullet points per batch, each starting with "- " and ending with the page like (p. 3). Never add facts not in the text. Write in the same language as the text.' },
+            { role: 'system', content: 'You summarise lessons. Use ONLY the text given. Output 3-6 short bullet points per batch, each starting with "- " and ending with the page like (p. 3). Never add facts not in the text. Write in the same language as the text. If the language is Arabic, write in Modern Standard Arabic only, never Egyptian dialect.' },
             { role: 'user', content: asSource(b) },
           ], { arabic, max: 900 });
           out.split('\n').map((l) => l.trim()).filter((l) => /^[-•*]/.test(l)).forEach((l) => {
@@ -88,7 +88,7 @@ function Summary({ lang, pages, lessonName }) {
         setNote(aiMsg(lang));
       }
       const r = { points, ai: aiReady, ts: Date.now() }; setRes(r); S.saveSummary(lessonName, r); S.logActivity(1);
-    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not summarise right now. Try again.', 'لم أتمكن من التلخيص الآن. حاول مرة أخرى.')); }
+    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? aiMsg(lang) : tr(lang, 'Could not summarise right now. Try again.', 'تعذّر التلخيص الآن. حاول مرة أخرى.')); }
     setBusy(false);
   };
   const all = res?.points?.map((p) => p.text).join('. ') || '';
@@ -104,7 +104,7 @@ function Summary({ lang, pages, lessonName }) {
               <li key={i} className="text-sm text-white/85 flex gap-2"><span className="text-amber-300">•</span><span>{p.text} <span className="text-[11px] text-amber-300/90 whitespace-nowrap">({tr(lang, 'p.', 'ص')} {p.page})</span></span></li>
             ))}
           </ul>
-          {!res.ai && <p className="text-[11px] text-white/45 mt-3">{tr(lang, 'Basic summary (key sentences). AI summary will be clearer.', 'ملخص أساسي (جمل رئيسية). ملخص الذكاء الاصطناعي سيكون أوضح.')}</p>}
+          {!res.ai && <p className="text-[11px] text-white/45 mt-3">{tr(lang, 'Basic summary (key sentences). AI summary will be clearer.', 'ملخص أساسي (الجمل الرئيسية). سيكون ملخص الذكاء الاصطناعي أوضح.')}</p>}
         </div>
       )}
     </div>
@@ -123,7 +123,7 @@ function Cards({ lang, pages, lessonName, addCoins }) {
       if (aiReady) {
         for (const b of batches(pages, 4500).slice(0, 4)) {
           const out = await aiChat([
-            { role: 'system', content: 'Make study flashcards ONLY from the text. Reply with a JSON array only: [{"q":"question","a":"short answer","page":N}]. 4-6 cards. Same language as the text. Do not invent facts.' },
+            { role: 'system', content: 'Make study flashcards ONLY from the text. Reply with a JSON array only: [{"q":"question","a":"short answer","page":N}]. 4-6 cards. Same language as the text. If the language is Arabic, write in Modern Standard Arabic only, never Egyptian dialect. Do not invent facts.' },
             { role: 'user', content: asSource(b) },
           ], { arabic: isArabic(b[0].text), max: 900 });
           (parseJSONLoose(out) || []).forEach((c) => cards.push(c));
@@ -155,7 +155,7 @@ function Cards({ lang, pages, lessonName, addCoins }) {
             </>
           ) : <button type="button" onClick={() => setShow(true)} className="samir-btn-gold rounded-xl w-full py-3 mt-4 text-sm font-bold">{tr(lang, 'Show answer', 'اعرض الإجابة')}</button>}
         </div>
-      ) : <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{total ? '🎉 ' + tr(lang, 'All done for today. Cards come back when they are due.', 'أنجزت كل البطاقات اليوم. ستعود في موعدها.') : tr(lang, 'No cards yet. Make some from your lesson.', 'لا توجد بطاقات بعد. أنشئ بطاقات من درسك.')}</div>}
+      ) : <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{total ? '🎉 ' + tr(lang, 'All done for today. Cards come back when they are due.', 'أتممت كل البطاقات اليوم. ستعود إليك في موعدها.') : tr(lang, 'No cards yet. Make some from your lesson.', 'لا توجد بطاقات بعد. أنشئ بطاقات من درسك.')}</div>}
     </div>
   );
 }
@@ -173,7 +173,7 @@ function Mistakes({ lang }) {
       {open_.length === 0 && <div className="samir-card rounded-2xl p-5 text-center text-sm text-white/70">{tr(lang, 'No mistakes yet. Wrong quiz answers are collected here automatically.', 'لا توجد أخطاء بعد. تُجمع إجابات الاختبار الخاطئة هنا تلقائيًا.')}</div>}
       {open_.map((m) => (
         <div key={m.id} className="samir-card rounded-2xl p-4">
-          <div className="text-[11px] text-white/45 mb-1">{m.lesson} · {tr(lang, 'wrong', 'غلط')} ×{m.wrong}</div>
+          <div className="text-[11px] text-white/45 mb-1">{m.lesson} · {tr(lang, 'wrong', 'خطأ')} ×{m.wrong}</div>
           <div className="text-sm font-bold text-white">{m.q}</div>
           {open[m.id] ? (
             <>
@@ -193,7 +193,7 @@ function Mistakes({ lang }) {
 
 // ---------- ask (levels + photo + cited answers) ----------
 const LEVELS = [
-  ['kid', 'Like I\'m 10', 'كأن عمري 10 سنوات', 'Explain like I am 10 years old: very simple words, short sentences, one easy example.', 'Como si tuviera 10'],
+  ['kid', 'Like I\'m 10', 'كما لو كان عمري 10 سنوات', 'Explain like I am 10 years old: very simple words, short sentences, one easy example.', 'Como si tuviera 10'],
   ['simple', 'Simple', 'بسيط', 'Explain simply in plain words with a short example.', 'Sencillo'],
   ['normal', 'Normal', 'عادي', 'Explain clearly at a normal school level.', 'Normal'],
   ['deep', 'Detailed', 'بالتفصيل', 'Explain in detail at an advanced level, step by step.', 'Detallado'],
@@ -247,10 +247,10 @@ function Ask({ lang, pages, fileName }) {
       } catch (e) {
         const m = String(e?.message || '');
         setAns({ err: /sign_in_required|403|401|sign in/i.test(m)
-          ? tr(lang, 'Reading a photo needs an account. Sign in (free) and ask again: Samir reads the picture itself.', 'قراءة الصورة تحتاج إلى حساب. سجّل الدخول (مجاني) واسأل مرة أخرى: سمير يقرأ الصورة نفسها.')
+          ? tr(lang, 'Reading a photo needs an account. Sign in (free) and ask again: Samir reads the picture itself.', 'قراءة الصورة تتطلب حسابًا. سجّل الدخول (مجانًا) واسأل مرة أخرى: سمير يقرأ الصورة نفسها.')
           : /429|busy|limit|quota|rate/i.test(m)
             ? tr(lang, 'The picture model is busy or out of quota right now. Try again in a minute.', 'نموذج الصور مشغول أو استُنفد الحد الآن. حاول بعد دقيقة.')
-            : tr(lang, 'I could not read this photo. Take a clearer, closer picture and try again.', 'لم أتمكن من قراءة هذه الصورة. التقط صورة أوضح وأقرب وحاول مرة أخرى.') });
+            : tr(lang, 'I could not read this photo. Take a clearer, closer picture and try again.', 'تعذّرت قراءة هذه الصورة. التقط صورة أوضح وأقرب وحاول مرة أخرى.') });
       }
       setBusy(false);
       return;
@@ -261,12 +261,12 @@ function Ask({ lang, pages, fileName }) {
       if (!aiReady) throw new Error('AI_NOT_CONNECTED');
       const lv = LEVELS.find((l) => l[0] === level)[3];
       const out = await aiChat([
-        { role: 'system', content: `You are Samir, a teacher. Answer ONLY from the excerpts. ${lv} Cite the page like (p. 3) after each claim. If the excerpts do not contain the answer, reply exactly: NOT_FOUND. Never use outside knowledge. Answer in the language of the question.` },
+        { role: 'system', content: `You are Samir, a teacher. Answer ONLY from the excerpts. ${lv} Cite the page like (p. 3) after each claim. If the excerpts do not contain the answer, reply exactly: NOT_FOUND. Never use outside knowledge. Answer in the language of the question. If the answer is in Arabic, use Modern Standard Arabic only, never Egyptian dialect.` },
         { role: 'user', content: `Excerpts:\n${hits.map((h) => `[Page ${h.page}] ${h.text}`).join('\n\n')}\n\nQuestion: ${q}` },
       ], { arabic: isArabic(q), max: 700 });
       if (/NOT_FOUND/.test(out)) setAns({ refuse: true }); else { setAns({ text: out }); S.logActivity(1); }
     } catch (e) {
-      if (e.message === 'AI_NOT_CONNECTED') { setAns({ basic: hits }); S.logActivity(1); } else setAns({ err: tr(lang, 'Something went wrong. Try again.', 'حدثت مشكلة. حاول مرة أخرى.') });
+      if (e.message === 'AI_NOT_CONNECTED') { setAns({ basic: hits }); S.logActivity(1); } else setAns({ err: tr(lang, 'Something went wrong. Try again.', 'حدث خطأ. حاول مرة أخرى.') });
     }
     setBusy(false);
   };
@@ -290,7 +290,7 @@ function Ask({ lang, pages, fileName }) {
             <button type="button" onClick={() => setPhoto(null)} className="text-white/60 text-lg">✕</button></div>
         </div>
       )}
-      {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'لم أجد هذا في درسك، ولن أخمّن. جرّب كلمات أخرى أو تأكد من رفع الدرس الصحيح.')}</Note>}
+      {ans?.refuse && <Note>🤔 {tr(lang, "I can't find this in your lesson, so I won't guess. Try other words, or check you uploaded the right lesson.", 'لا أجد هذا في درسك، ولن أخمّن. جرّب كلمات أخرى أو تأكد من أنك رفعت الدرس الصحيح.')}</Note>}
       {ans?.err && <Note>{ans.err}</Note>}
       {ans?.askSteps && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-300/15 p-4">
@@ -343,7 +343,7 @@ export default function Study({ lang, lessonText, lessonName, setMode, addCoins,
       <div className="text-[11px] text-white/50 px-1">{pages.length ? `📄 ${lessonName} · ${pages.length} ${tr(lang, 'pages', 'صفحة')}` : tr(lang, 'No lesson loaded.', 'لا يوجد درس محمّل.')}</div>
       {needsLesson && (
         <div className="samir-card rounded-2xl p-5 text-center">
-          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a file first, then come back here.', 'ارفع ملفًا أولًا ثم عد إلى هنا.')}</p>
+          <p className="text-sm text-white/75 mb-3">{tr(lang, 'Upload a file first, then come back here.', 'ارفع ملفًا أولًا ثم عُد إلى هنا.')}</p>
           <button type="button" onClick={() => setMode('tutor')} className="samir-btn-gold rounded-xl px-5 py-3 text-sm font-bold">📄 {tr(lang, 'Upload a file', 'ارفع ملف')}</button>
         </div>
       )}

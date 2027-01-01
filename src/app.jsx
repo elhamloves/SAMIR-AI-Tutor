@@ -3493,7 +3493,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     if (!backendAvailable) {
                         console.warn('Backend not available, falling back to client-side processing');
                         if (hasCustomBackendUrl()) {
-                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | لم أتمكن من الوصول إلى السيرفر السريع الخاص بك. تأكد من أنه يعمل وأن الرابط صالح. هقرا من المتصفح وده أبطأ.`);
+                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | لم أتمكن من الوصول إلى السيرفر السريع الخاص بك. تأكد من أنه يعمل وأن الرابط صالح. ستتم القراءة من المتصفح، وهي أبطأ.`);
                         }
                         // Fallback to client-side processing
                         // FOLLOWING USER'S PATTERN: extractPDFText() → if empty → performOCR()
@@ -4227,7 +4227,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 // answer language has to be added here too, or the model answers in the language
                 // of the question instead of the language of the screen.
                 const UI_LANG_LABEL = lang === 'ar'
-                    ? 'Arabic (Modern Standard Arabic: clear, correct فصحى, never Egyptian dialect or عامية)'
+                    ? 'Modern Standard Arabic (formal written Arabic, the language of school textbooks; never Egyptian colloquial)'
                     : lang === 'es' ? 'Spanish' : 'English';
                 const strictPrompt = await getStrictPDFPrompt(
                     userId,
@@ -4275,7 +4275,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             // Build System Prompt based on Mode
             const userLang = detectLanguage(currentInput);
             const ANSWER_LANG = lang === 'ar'
-                ? 'Arabic (Modern Standard Arabic: clear, correct فصحى, never Egyptian dialect or عامية)'
+                ? 'Modern Standard Arabic (formal written Arabic, the language of school textbooks; never Egyptian colloquial)'
                 : lang === 'es' ? 'Spanish' : 'English';
             let systemPrompt = `You are Samir, an AI tutor for school students. You are BILINGUAL (Arabic + English).
 ANSWER LANGUAGE, unless the student explicitly asks for another language: reply in ${ANSWER_LANG}. This holds even when the question itself is written in a different language. Do not switch language because the question is in another language; switch only when the student asks you to.
@@ -4397,6 +4397,7 @@ ${scanned} of this book's pages were read from pictures rather than from text, a
             // outweighed by the language of the question itself.
             systemPrompt += `\n\n[LANGUAGE]
 Write your whole answer in ${ANSWER_LANG}. The question may be written in a different language; that does not change the answer language. Switch only if the student asks you to.
+When the answer language is Arabic, use Modern Standard Arabic only. Never use Egyptian dialect words (for example: إزاي، عايز، كده، مش، بتاع، دلوقتي، عشان، خليك). Write as a school textbook writes.
 [/LANGUAGE]`;
             
             if (memoryContext) {
@@ -5517,7 +5518,7 @@ ${documentText}
         setPickedName(file.name || '');
         setCurrentSubject(guessSubject(file.name || ''));
         // Show progress right away, before any heavy work starts
-        setUpl({ name: prettyFileName(file.name, lang, fileNameKind(file)), label: { en: 'File received, preparing...', ar: 'اتسلّم الملف، بجهّزه...' }, pct: 3 });
+        setUpl({ name: prettyFileName(file.name, lang, fileNameKind(file)), label: { en: 'File received, preparing...', ar: 'تم استلام الملف، جارٍ تجهيزه...' }, pct: 3 });
         try {
             // Create a synthetic event object for uploadFile
             const syntheticEvent = { target: { files: [file] } };
