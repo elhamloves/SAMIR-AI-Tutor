@@ -16,6 +16,14 @@ const TXT = {
     notReady: 'The bot is not switched on yet. The code below works, and the bot link appears here as soon as it is live.',
     another: 'Make another code',
     error: 'Could not make a code. Try again.',
+    phoneTitle: 'Your phone number',
+    phoneWhy: 'The bot finds your account by this number. One number, one account.',
+    phonePlaceholder: '01xxxxxxxxx or +20 1xx xxx xxxx',
+    phoneSave: 'Save number',
+    phoneSaved: 'Saved. Send this number as a contact to the bot and it will find your account.',
+    phoneTaken: 'This number is already on another Samir account. Use a different number, or sign in to the account that has it.',
+    phoneInvalid: 'That does not look like a phone number. Write it with the country code, for example 01012345678.',
+    phoneSignIn: 'Sign in first, then save your number.',
   },
   ar: {
     title: 'تقرير المذاكرة على تليجرام',
@@ -30,6 +38,14 @@ const TXT = {
     notReady: 'البوت غير مُفعَّل بعد. الكود أدناه صالح، وسيظهر رابط البوت هنا بمجرد تشغيله.',
     another: 'أنشئ كودًا آخر',
     error: 'لم أتمكن من إنشاء كود. حاول مرة أخرى.',
+    phoneTitle: 'رقم هاتفك',
+    phoneWhy: 'يتعرّف البوت على حسابك بهذا الرقم. رقم واحد، حساب واحد.',
+    phonePlaceholder: '01xxxxxxxxx أو ‎+20 1xx xxx xxxx',
+    phoneSave: 'حفظ الرقم',
+    phoneSaved: 'تم الحفظ. أرسل هذا الرقم إلى البوت كجهة اتصال وسيجد حسابك.',
+    phoneTaken: 'هذا الرقم مسجّل على حساب آخر في سمير. استخدم رقمًا آخر، أو سجّل الدخول إلى الحساب الذي يملكه.',
+    phoneInvalid: 'هذا لا يبدو رقم هاتف. اكتبه مع رمز الدولة، مثل 01012345678.',
+    phoneSignIn: 'سجّل الدخول أولًا ثم احفظ رقمك.',
   },
   es: {
     title: 'Informe de estudio en Telegram',
@@ -54,6 +70,37 @@ export default function TelegramCard({ lang }) {
   const [relation, setRelation] = useState('self');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [phone, setPhone] = useState('');
+  const [savedPhone, setSavedPhone] = useState('');
+  const [phoneMsg, setPhoneMsg] = useState('');
+  const [phoneErr, setPhoneErr] = useState('');
+  const [phoneBusy, setPhoneBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const id = u?.user?.id;
+      if (!id) return;
+      const { data } = await supabase.from('samir_profiles').select('phone').eq('user_id', id).maybeSingle();
+      if (alive && data?.phone) setSavedPhone(data.phone);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const savePhone = async () => {
+    setPhoneBusy(true); setPhoneErr(''); setPhoneMsg('');
+    const { data, error } = await supabase.rpc('set_profile_phone', { p_phone: phone });
+    if (error) {
+      const m = String(error.message || '');
+      setPhoneErr(/phone_taken/.test(m) ? L.phoneTaken : /phone_invalid/.test(m) ? L.phoneInvalid : /not_signed_in/.test(m) ? L.phoneSignIn : m);
+    } else {
+      setSavedPhone(data || '');
+      setPhone('');
+      setPhoneMsg(L.phoneSaved);
+    }
+    setPhoneBusy(false);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -82,6 +129,21 @@ export default function TelegramCard({ lang }) {
         <a href={`https://t.me/${bot.username}`} target="_blank" rel="noreferrer"
           className="inline-block text-xs text-amber-300 underline mb-3">✈️ {L.open}</a>
       )}
+
+      <div className="rounded-xl border border-white/15 p-3 mb-3">
+        <div className="text-sm font-bold text-white">📱 {L.phoneTitle}</div>
+        <p className="text-[11px] text-white/60 mb-2">{L.phoneWhy}</p>
+        {savedPhone && <p className="text-xs text-emerald-300 mb-2" dir="ltr">✓ {savedPhone}</p>}
+        <div className="flex flex-wrap gap-2">
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" dir="ltr"
+            placeholder={L.phonePlaceholder}
+            className="flex-1 min-w-[180px] rounded-lg p-2 text-sm text-white bg-white/10 border border-white/20 outline-none focus:border-amber-300" />
+          <button type="button" disabled={phoneBusy || !phone.trim()} onClick={savePhone}
+            className="samir-btn-ghost rounded-lg py-2 px-4 text-sm disabled:opacity-60">{L.phoneSave}</button>
+        </div>
+        {phoneMsg && <p className="text-xs text-emerald-300 mt-2">{phoneMsg}</p>}
+        {phoneErr && <p role="alert" className="text-xs text-red-300 mt-2">{phoneErr}</p>}
+      </div>
 
       {!code ? (
         <div className="flex flex-wrap gap-2">

@@ -26,6 +26,7 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
   const [em, setEm] = useState('');
   const [pw, setPw] = useState('');
   const [type, setType] = useState(accountType || 'student');
+  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -34,13 +35,37 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
     e.preventDefault(); setBusy(true); setErr(''); setMsg('');
     try {
       if (reg) {
-        const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { account_type: type } } });
+        const cleanPhone = phone.trim();
+        const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { account_type: type, phone: cleanPhone || undefined } } });
         if (error) throw error;
+        // The number is saved straight away when the account is live; when the account still
+        // needs the email confirmed, the number travels in the account metadata and is saved
+        // at the first sign-in.
+        if (data?.session && cleanPhone) {
+          const { error: pErr } = await supabase.rpc('set_profile_phone', { p_phone: cleanPhone });
+          if (pErr) {
+            const m = String(pErr.message || '');
+            setErr(/phone_taken/.test(m)
+              ? tr(lang, 'This number is already on another Samir account. Your account was created; add a different number in My account.', 'هذا الرقم مسجّل على حساب آخر في سمير. تم إنشاء حسابك؛ أضف رقمًا آخر من «حسابي».')
+              : /phone_invalid/.test(m)
+                ? tr(lang, 'That does not look like a phone number. Your account was created; add it again in My account.', 'هذا لا يبدو رقم هاتف. تم إنشاء حسابك؛ أضفه مرة أخرى من «حسابي».')
+                : m);
+          }
+        }
         if (data?.session) { onDone?.(); }
         else { setMsg(tr(lang, 'Almost done. We sent you an email: open it and confirm, then sign in here.', 'أوشكنا على الانتهاء. أرسلنا إليك رسالة بريد إلكتروني: افتحها وأكّد حسابك، ثم سجّل الدخول من هنا.')); setReg(false); setPw(''); }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: em, password: pw });
         if (error) throw error;
+        // A number given at sign-up while the email was still unconfirmed is applied here.
+        try {
+          const { data: u } = await supabase.auth.getUser();
+          const meta = u?.user?.user_metadata?.phone;
+          if (u?.user?.id && meta) {
+            const { data: row } = await supabase.from('samir_profiles').select('phone').eq('user_id', u.user.id).maybeSingle();
+            if (!row?.phone) await supabase.rpc('set_profile_phone', { p_phone: meta });
+          }
+        } catch (_) { /* the account still works without the number */ }
         onDone?.();
       }
     } catch (x) { setErr(x.message || tr(lang, 'Something went wrong.', 'حصل خطأ.')); }
@@ -87,6 +112,10 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
             {reg && (<div><p className="text-sm text-white/85 mb-2">{tr(lang, 'I am a:', 'أنا:')}</p><TypePicker lang={lang} value={type} onChange={setType} /></div>)}
             <input type="email" required value={em} onChange={(e) => setEm(e.target.value)} placeholder={tr(lang, 'Email', 'البريد الإلكتروني')} autoComplete="email" dir="ltr" className={input} />
             <input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} placeholder={tr(lang, 'Password (at least 6 characters)', 'كلمة المرور (6 أحرف على الأقل)')} autoComplete={reg ? 'new-password' : 'current-password'} dir="ltr" className={input} />
+            {reg && (<div>
+              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" dir="ltr" autoComplete="tel" placeholder={tr(lang, 'Phone number (optional) - for the Telegram report', 'رقم الهاتف (اختياري) - لتقرير تيليجرام')} className={input} />
+              <p className="text-[11px] text-white/55 mt-1">{tr(lang, 'One number, one account. You can add or change it later in My account.', 'رقم واحد، حساب واحد. يمكنك إضافته أو تغييره لاحقًا من «حسابي».')}</p>
+            </div>)}
             <button type="submit" disabled={busy || !em || !pw} className="w-full samir-btn-gold rounded-xl py-3 text-sm font-bold disabled:opacity-60">{busy ? '…' : reg ? tr(lang, 'Sign up', 'إنشاء الحساب') : tr(lang, 'Sign in', 'دخول')}</button>
           </form>
           <button type="button" onClick={() => { setReg(!reg); setErr(''); setMsg(''); }} className="mt-4 text-sm text-amber-300 underline">
