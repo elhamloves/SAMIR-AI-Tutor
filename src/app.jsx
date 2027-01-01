@@ -3891,6 +3891,23 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             
             console.log('✅ FINAL VERIFICATION PASSED: fileContent.text exists, length:', fileContentToUse.text.length);
             setLoadedFileFallback(fileContentToUse);
+            // The library panel lists saved chats, so a file that is loaded but never saved as a
+            // chat leaves the panel saying "No books yet" while the chat is answering from that
+            // very file. A successful load now puts the book in the panel as well.
+            try {
+                setThreads((prev) => {
+                    const name = shownName || fileContentToUse.name;
+                    if (!name || prev.some((t) => t.fileName === name || t.title === name)) return prev;
+                    return [{
+                        id: currentChatId || generateId(),
+                        title: name,
+                        fileName: name,
+                        subject: guessSubject(name),
+                        createdAt: Date.now(),
+                        messages: [],
+                    }, ...prev];
+                });
+            } catch (_) { /* the panel is a convenience; never break a load over it */ }
             
             setSuccessMessage(imageOnly
                 ? t('photo_ready_message', { fileName: shownName, fileSize: prettySize(file.size) })
