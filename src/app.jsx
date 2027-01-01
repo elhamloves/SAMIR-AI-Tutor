@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Component } from 'react';
+// Judge demo mode (competition judging only). One module, one switch: see ./judgeDemo/index.jsx.
+import { JUDGE_DEMO_ENABLED, isJudgeDemoEntry, JudgeDemoEntry, JudgeDemoEntryLink } from './judgeDemo/index.jsx';
 import { supabase, backendConfigured } from './lib/supabaseClient';
 import { wantsImages, wantsPicture, renderForQuestion, askVision, splitBeyond, containsMath, hasVerdict, verifyNumbers, MAX_VISION_PAGES, pagesFromQuestion, looksLikeNotFound } from './lib/visionService';
 import { SUBJECTS, guessSubject, subjectLabel, subjectTabsFor } from './lib/subjectTabs';
@@ -6804,6 +6806,7 @@ ${documentText}
                             <option value="es" className="bg-slate-900">Español</option>
                         </select>
                         <span className="samir-chip text-[11px] px-1.5"><span className="hidden sm:inline">🪙 </span>{samirCoins}</span>
+                        {JUDGE_DEMO_ENABLED && <JudgeDemoEntryLink lang={lang} />}
                         <a href="https://t.me/Samir_Tutor_AIbot" target="_blank" rel="noreferrer"
                             aria-label={lang === 'ar' ? 'بوت سمير على تليجرام' : lang === 'es' ? 'Bot de Samir en Telegram' : 'Samir bot on Telegram'}
                             title={lang === 'ar' ? 'بوت سمير على تليجرام' : lang === 'es' ? 'Bot de Samir en Telegram' : 'Samir bot on Telegram'}
@@ -6907,10 +6910,15 @@ ${documentText}
 };
 
 // --- Main App Wrapper with Error Boundary ---
-const AppWithErrorBoundary = () => (
-    <ErrorBoundary>
-        <App />
-    </ErrorBoundary>
-);
+const AppWithErrorBoundary = () => {
+    // The demo is a separate page, decided before the student app mounts, so nothing about the demo
+    // runs inside the student's app. With the switch off this is a constant false.
+    if (JUDGE_DEMO_ENABLED && isJudgeDemoEntry()) return <JudgeDemoEntry search={window.location.search} />;
+    return (
+        <ErrorBoundary>
+            <App />
+        </ErrorBoundary>
+    );
+};
 
 export default AppWithErrorBoundary;

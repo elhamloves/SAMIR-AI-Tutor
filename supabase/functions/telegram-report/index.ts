@@ -10,6 +10,8 @@
 // Every number in the message comes from public.tg_report(), which reads that student's own rows.
 // A value the database does not hold is printed as "not recorded" - never estimated.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Judge demo mode (competition judging only). One module, one switch: see judge-demo/demo.ts.
+import { JUDGE_DEMO_ENABLED, handleJudgeDemo } from "./judge-demo/demo.ts";
 const json = (b, status = 200)=>new Response(JSON.stringify(b), {
     status,
     headers: {
@@ -566,6 +568,29 @@ Deno.serve(async (req)=>{
       p_chat_id: chatId
     });
     const st = stRaw ?? null;
+    // ---- Judge demo (competition judging only) ----
+    // Handles the ?start=judge_demo deep link and the chat it creates. Returns null for every other
+    // chat, so the ordinary bot below is untouched; with the switch off this block does nothing.
+    if (JUDGE_DEMO_ENABLED) {
+      const demo = await handleJudgeDemo({
+        db,
+        chatId,
+        text,
+        cmd,
+        arg,
+        tgLang: guess,
+        preview,
+        outbox,
+        send,
+        appUrl: APP_URL
+      });
+      if (demo) return json({
+        ...demo,
+        ...preview ? {
+          preview: outbox
+        } : {}
+      });
+    }
     // ---- 2a. Phone-number login: the person taps "share my number" ----
     const contact = msg?.contact;
     const fromId = String(msg?.from?.id ?? "");
