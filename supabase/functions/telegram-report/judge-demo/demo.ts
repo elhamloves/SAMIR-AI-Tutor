@@ -34,8 +34,6 @@ type Ctx = {
   db: any;
   chatId: string;
   text: string;
-  cmd: string;
-  arg: string;
   tgLang: string;
   preview: boolean;
   outbox: string[];
@@ -65,7 +63,12 @@ function dashboardButton(appUrl: string, token: string, lang: string) {
 }
 
 export async function handleJudgeDemo(c: Ctx): Promise<any | null> {
-  const start = isJudgeDemoStart(c.cmd, c.arg);
+  // The command and its argument are read here, so the caller only hands over the raw message.
+  const raw = String(c.text ?? "").trim();
+  const [cmdRaw, ...rest] = raw.split(/\s+/);
+  const cmd = (cmdRaw || "").toLowerCase().replace(/@[\w_]+$/, "");
+  const arg = rest.join(" ").trim();
+  const start = isJudgeDemoStart(cmd, arg);
   let row: any = null;
   try {
     const { data } = await c.db.from("judge_demo_sessions").select("token,lang,turns,questions").eq("chat_id", c.chatId).maybeSingle();
@@ -76,8 +79,16 @@ export async function handleJudgeDemo(c: Ctx): Promise<any | null> {
   }
   if (!start && !row) return null;
 
-  const lang = /[\u0600-\u06FF]/.test(c.text) ? "ar" : (row?.lang ?? c.tgLang) === "ar" ? "ar" : "en";
+  const lang = /[\u0600-\u06FF]/.test(raw) ? "ar" : (row?.lang ?? c.tgLang) === "ar" ? "ar" : "en";
   const s = seed[lang === "ar" ? "ar" : "en"];
+
+  // A photo, sticker or file in a demo chat: say what the demo takes, rather than going quiet.
+  if (!raw && row) {
+    await c.send(c.chatId, lang === "ar"
+      ? "في هذا العرض التجريبي اكتب سؤالك كنص، وسأجيب من الكتاب التجريبي مع رقم الصفحة."
+      : "In this demo, type your question as text and I will answer from the sample book with its page number.");
+    return { ok: true, demo: true, kind: "nontext" };
+  }
 
   // ---- 1. The deep link: create (or reuse) this judge's own session ----
   if (start) {
@@ -97,7 +108,7 @@ export async function handleJudgeDemo(c: Ctx): Promise<any | null> {
   }
 
   // A bare /start or /help in a demo chat shows the demo home again, not a book answer.
-  if (c.cmd === "/start" || c.cmd === "/help") {
+  if (cmd === "/start" || cmd === "/help") {
     await c.send(c.chatId, esc(welcomeText(seed, lang)), dashboardButton(c.appUrl, row.token, lang));
     await c.send(c.chatId, esc(bookIntroText(seed, lang)), demoKeyboard(lang));
     return { ok: true, demo: true, home: true };
