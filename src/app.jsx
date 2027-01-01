@@ -216,8 +216,8 @@ const translations = {
             file_read_as_images: "File '{fileName}' ({fileSize}) is ready. Its text cannot be read directly, so Samir will look at the page images to answer your questions.",
             error_photo_needs_signin: "Reading a photo or a page image needs an account. Sign in (it is free) and ask again: Samir reads the picture itself instead of guessing from text.",
             photo_ready_message: "Photo '{fileName}' ({fileSize}) is ready. Samir reads the picture itself to answer your questions.",
-            error_file_too_large: "File is too large. Maximum file size is 100 MB, and files over 60 MB need the fast PDF server. | الملف كبير. الحد الأقصى ١٠٠ ميجا.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجابايت. يلزم استخدام السيرفر السريع (ضع عنوانه في شاشة الرفع ثم أعد المحاولة). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
+            error_file_too_large: "This file is over 100 MB, which is more than the app can read. Try a smaller file.",
+            error_file_needs_server: "This file is over 60 MB, which is too big to read on a phone. Try a smaller file.",
             file_processed_success: "File '{fileName}' processed successfully!",
             file_loaded_message: "File '{fileName}' ({fileSize}) has been loaded. You can now ask questions about it.",
             mode_label: "Mode",
@@ -278,7 +278,7 @@ const translations = {
             error_photo_needs_signin: "قراءة صورة أو صفحة مصوّرة تحتاج إلى حساب. سجّل الدخول (مجاني) واسأل مرة أخرى: سمير يقرأ الصورة نفسها بدلًا من التخمين من النص.",
             photo_ready_message: "الصورة '{fileName}' ({fileSize}) جاهزة. سمير يقرأ الصورة نفسها للإجابة عن أسئلتك.",
             error_file_too_large: "الملف كبير جداً. الحد الأقصى لحجم الملف هو 100 ميجابايت.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجابايت. يلزم استخدام السيرفر السريع (ضع عنوانه في شاشة الرفع ثم أعد المحاولة). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
+            error_file_needs_server: "الملف أكبر من ٦٠ ميجابايت، وده أكبر من إن التطبيق يقراه على الموبايل. جرّبي ملف أصغر.",
             file_processed_success: "تم معالجة الملف '{fileName}' بنجاح!",
             file_loaded_message: "تم تحميل الملف '{fileName}' ({fileSize}). يمكنك الآن طرح الأسئلة حوله.",
             mode_label: "الوضع",
@@ -339,7 +339,7 @@ const translations = {
             error_photo_needs_signin: "Leer una foto o una página escaneada necesita una cuenta. Inicia sesión (es gratis) y vuelve a preguntar: Samir lee la imagen misma en vez de adivinar desde el texto.",
             photo_ready_message: "La foto '{fileName}' ({fileSize}) está lista. Samir lee la imagen para responder a tus preguntas.",
             error_file_too_large: "El archivo es demasiado grande. El tamaño máximo es de 100 MB.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجابايت. يلزم استخدام السيرفر السريع (ضع عنوانه في شاشة الرفع ثم أعد المحاولة). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
+            error_file_needs_server: "Este archivo pesa más de 60 MB, demasiado para leerlo en el teléfono. Prueba con un archivo más pequeño.",
             file_processed_success: "¡Archivo '{fileName}' procesado con éxito!",
             file_loaded_message: "El archivo '{fileName}' ({fileSize}) ha sido cargado. Ahora puedes hacer preguntas sobre él.",
             mode_label: "Modo",
@@ -687,6 +687,7 @@ class ErrorBoundary extends Component {
 import Home from './Home.jsx';
 import Study from './Study.jsx';
 import { applyA11y } from './Visual.jsx';
+import { setBookFile } from './lib/bookFile.js';
 applyA11y();
 import { recordQuiz } from './studyStore.js';
 // --- Quiz screen text (interface languages) ---------------------------------
@@ -894,7 +895,23 @@ const App = () => {
     const [successMessage, setSuccessMessage] = useState('');
     // Upload/reading progress shown as a visible card: { name, label, pct }
     const [upl, setUpl] = useState(null);
-    const setUp = (labelEn, labelAr, pct) => setUpl((prev) => ({ name: prev?.name || '', label: { en: labelEn, ar: labelAr }, pct: Math.max(0, Math.min(100, Math.round(pct))) }));
+    // The file kept for "try again" after a stage stalls, and when the last real progress happened.
+    const [retryFile, setRetryFile] = useState(null);
+    const lastProgressAt = useRef(Date.now());
+    const uploadStalled = useRef(false);
+    // A stage with no percentage keeps the last real one, so the card never prints "NaN%".
+    const setUp = (labelEn, labelAr, pct) => {
+        lastProgressAt.current = Date.now();
+        setUpl((prev) => {
+            const n = Number(pct);
+            const shown = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : (Number.isFinite(prev?.pct) ? prev.pct : 0);
+            return { name: prev?.name || '', label: { en: labelEn, ar: labelAr }, pct: shown };
+        });
+    };
+    // A stage that stops moving must not leave the card waiting forever: 90 seconds without any
+    // progress ends the upload with a plain message and a retry button, instead of an endless wait.
+    // (Placed after `lang` is declared: the message follows the screen language.)
+
     
     // --- WebLLM State ---
     const [webllmReady, setWebllmReady] = useState(false);
@@ -916,6 +933,21 @@ const App = () => {
     });
     const tr = tDict[lang] || tDict.en;
     const isRTL = lang === 'ar';
+    // A stage that stops moving must not leave the card waiting forever: 90 seconds without any
+    // progress ends the upload with a plain message and a retry button, instead of an endless wait.
+    useEffect(() => {
+        if (!upl) return undefined;
+        const id = setInterval(() => {
+            if (Date.now() - lastProgressAt.current < 90000) return;
+            uploadStalled.current = true;
+            setUpl(null);
+            setError(lang === 'ar'
+                ? 'الملف واخد وقت أطول من المعتاد ومفيش أي تقدّم. اضغطي «حاولي تاني».'
+                : 'The file is taking longer than usual and nothing is moving. Press "Try again".');
+            if (lastUploadedFile) setRetryFile(lastUploadedFile);
+        }, 5000);
+        return () => clearInterval(id);
+    }, [upl, lang]);
     const [accountType, setAccountType] = useState('student');
     const [typeChosen, setTypeChosen] = useState(false);
     const [accountEmail, setAccountEmail] = useState('');
@@ -943,6 +975,35 @@ const App = () => {
         });
         return text;
     };
+
+    // One short sentence for a file that could not be read, in the screen's language, with the
+    // retry that goes with it. Library text, stack messages and mixed languages stay in the
+    // console: the student only ever sees one plain sentence.
+    const UPLOAD_FAIL = {
+        ar: {
+            password: 'الملف محمي بكلمة سر. افتحيه من غير كلمة سر وارفعيه تاني.',
+            server: 'مش قادرة أوصل للسيرفر السريع، هقرا الملف في المتصفح بدل منه.',
+            reload: 'قارئ الملفات مش محمّل. حدّثي الصفحة وارفعي الملف تاني.',
+            generic: 'مش قادرة أقرا الملف ده. جرّبي تاني، ولو فضل زيه جرّبي ملف تاني.',
+        },
+        en: {
+            password: 'This file is password protected. Remove the password and upload it again.',
+            server: 'I could not reach the fast server, so the file is read in the browser instead.',
+            reload: 'The file reader is not loaded. Reload the page and upload the file again.',
+            generic: 'I could not read this file. Try again, or try another file.',
+        },
+        es: {
+            password: 'Este archivo tiene contraseña. Quita la contraseña y vuelve a subirlo.',
+            server: 'No pude conectar con el servidor rápido, así que leo el archivo en el navegador.',
+            reload: 'El lector de archivos no está cargado. Recarga la página y vuelve a subir el archivo.',
+            generic: 'No pude leer este archivo. Inténtalo otra vez o prueba con otro archivo.',
+        },
+    };
+    const failUpload = useCallback((kind = 'generic') => {
+        const set = UPLOAD_FAIL[lang] || UPLOAD_FAIL.en;
+        setError(set[kind] || set.generic);
+        if (lastUploadedFile) setRetryFile(lastUploadedFile);
+    }, [lang]);
 
     // --- User Profile State ---
     const [profile, setProfile] = useState(null);
@@ -1036,7 +1097,8 @@ const App = () => {
         const { data: sub } = supabase.auth.onAuthStateChange(() => { refreshCoins(); });
         return () => sub?.subscription?.unsubscribe?.();
     }, [refreshCoins]);
-    useEffect(() => { if (!error) return; const id = setTimeout(() => setError(''), 9000); return () => clearTimeout(id); }, [error]);
+    // A message that offers a retry stays until the student answers it; the rest clear themselves.
+    useEffect(() => { if (!error || retryFile) return; const id = setTimeout(() => setError(''), 9000); return () => clearTimeout(id); }, [error, retryFile]);
     useEffect(() => { if (!successMessage) return; const id = setTimeout(() => setSuccessMessage(''), 3000); return () => clearTimeout(id); }, [successMessage]);
     const addCoins = useCallback(async (amount) => {
         let signedIn = false;
@@ -2492,7 +2554,12 @@ ${ocrFullText}`;
                     pdfId: activePdfId,
                     lang: OCR_LANG,
                     scale: OCR_RENDER_SCALE,
-                    onProgress: (done, total, lastPage) => setUp(`Reading page ${lastPage || done} (${done} of ${total} pages)`),
+                    // A real percentage for the reading stage: it fills the band from 70% to 95%,
+                    // so the card shows a number instead of "NaN%".
+                    onProgress: (done, total, lastPage) => {
+                        const pct = total > 0 ? 70 + Math.round((25 * Math.min(done, total)) / total) : 95;
+                        setUp(`Reading page ${lastPage || done} (${done} of ${total} pages)`, `قراءة الصفحة ${lastPage || done} (${done} من ${total})`, pct);
+                    },
                     baseTextFor: (pageNo) => (pageTexts.get(pageNo) || {}).text || '',
                     onPage: (pageNo, chosenText, source) => {
                         pageTexts.set(pageNo, { text: source === 'unreadable' ? '' : chosenText, source });
@@ -3454,6 +3521,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         const file = event.target.files[0];
         if (!file) return;
         lastUploadedFile = file;
+        setBookFile(file);
         // The name the student sees is the file's real name, never a hash or an encoded token.
         const shownName = prettyFileName(file.name, lang, fileNameKind(file));
 
@@ -3499,7 +3567,8 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     if (!backendAvailable) {
                         console.warn('Backend not available, falling back to client-side processing');
                         if (hasCustomBackendUrl()) {
-                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | لم أتمكن من الوصول إلى السيرفر السريع الخاص بك. تأكد من أنه يعمل وأن الرابط صالح. ستتم القراءة من المتصفح، وهي أبطأ.`);
+                            console.warn('Fast PDF server unreachable:', getBackendUrl());
+                            setError((UPLOAD_FAIL[lang] || UPLOAD_FAIL.en).server);
                         }
                         // Fallback to client-side processing
                         // FOLLOWING USER'S PATTERN: extractPDFText() → if empty → performOCR()
@@ -3657,7 +3726,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     }
                 } catch (pdfError) {
                     if (pdfError && (pdfError.name === 'PdfLockedError' || pdfError.name === 'PasswordException')) {
-                        setError(pdfError.name === 'PdfLockedError' ? pdfError.message : (lang === 'ar' ? 'هذا الملف محمي بكلمة سر.' : 'This PDF is protected by a password.'));
+                        failUpload('password');
                         setLoading(false);
                         return;
                     }
@@ -3784,9 +3853,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         console.error('❌ Last resort OCR also failed:', lastResortError);
                         // A module that cannot be fetched is a site problem, not a problem with her file.
                         const moduleFailed = /dynamically imported module|Importing a module script failed|module script failed/i.test(String(errorMsg));
-                        setError(moduleFailed
-                            ? 'The PDF reader could not load. This happens when the site is updated while the page is open. Reload the page and upload the file again. | لم يتم تحميل قارئ ملفات PDF. يحدث هذا عند تحديث الموقع والصفحة مفتوحة. حدّث الصفحة وارفع الملف مرة أخرى.'
-                            : `PDF processing failed completely: ${errorMsg}. The PDF might be corrupted, password-protected, or contain only images.`);
+                        failUpload(moduleFailed ? 'reload' : 'generic');
                     setLoading(false);
                     return;
                     }
@@ -3805,7 +3872,8 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 imageOnly = true;
             } else {
                 // Unsupported file type
-                setError(`Unsupported file type: ${file.type}. Please use CSV, MD, TXT, or image files.`);
+                console.warn('Unsupported file type:', file.type);
+                failUpload('generic');
                 setLoading(false);
                 return;
             }
@@ -3846,7 +3914,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             // missing text is the expected state and must not stop the upload.
             if (!imageOnly && (!text || text.trim().length === 0)) {
                 console.error('❌ CRITICAL ERROR: No text extracted from file!');
-                setError('Failed to extract text from file. Please try a different file or ensure the file is not corrupted.');
+                failUpload('generic');
                 setLoading(false);
                 return;
             }
@@ -3884,7 +3952,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             if (!textIsUnreadable && (!fileContentToUse.text || fileContentToUse.text.trim().length === 0)) {
                 console.error('❌ CRITICAL: fileContentToUse has no text! This should never happen.');
                 console.error('This means extractTextFromPDF failed AND OCR failed - this is a system error.');
-                setError('Critical error: Text was not properly stored. Please try uploading the file again.');
+                failUpload('generic');
                 setLoading(false);
                 return;
             }
@@ -3964,7 +4032,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
 
         } catch (e) {
             console.error('File processing error:', e);
-            setError(t('error_file_processing', { error: e.message }));
+            failUpload('generic');
         } finally {
             setLoading(false); // Always reset loading state
             setIsChatLoaded(true); // Ensure chat is enabled even on error
@@ -4194,7 +4262,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             if (!fileContent.text || fileContent.text.trim().length === 0) {
                 console.error('❌ CRITICAL: fileContent exists but has no text!');
                 console.error('FileContent object:', JSON.stringify(fileContent, null, 2));
-                setError('Critical error: The uploaded file has no text content. Please try uploading the file again.');
+                failUpload('generic');
                 setIsLoading(false);
                 return;
             }
@@ -5564,6 +5632,8 @@ ${documentText}
     const handleChatFileUpload = useCallback(async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
+        uploadStalled.current = false;
+        lastProgressAt.current = Date.now();
         // The subject step belongs to the moment of picking, not to the end of processing.
         setPickedName(file.name || '');
         setCurrentSubject(guessSubject(file.name || ''));
@@ -5576,16 +5646,14 @@ ${documentText}
         } catch (error) {
             console.error('File upload error:', error);
             const errorMessage = error?.message || String(error);
-            // Check if error mentions setFileContent and provide helpful message
-            if (errorMessage.includes('setFileContent')) {
-                setError('File upload failed. Please refresh the page and try again.');
-            } else {
-                setError(`Failed to upload file: ${errorMessage}. Please try again.`);
-            }
+            // A missing reader module means the page is stale, not that her file is bad.
+            failUpload(/module|setFileContent/i.test(errorMessage) ? 'reload' : 'generic');
             setLoading(false);
         } finally {
-            setUp('Done', 'تم', 100);
-            setTimeout(() => setUpl(null), 700);
+            if (!uploadStalled.current) {
+                setUp('Done', 'تم', 100);
+                setTimeout(() => setUpl(null), 700);
+            }
             try { if (event.target) event.target.value = ''; } catch (e) { /* ignore */ }
         }
     }, [uploadFile, setError, setLoading]);
@@ -6548,7 +6616,7 @@ ${documentText}
             case 'home':
                 return <Home lang={lang} userId={userId} setMode={setMode} coins={samirCoins} name={profile?.name} onFile={handleChatFileUpload} booksPanel={<div className="mb-3"><BooksPanel compact withUpload /></div>} />;
             case 'study':
-                return <Study lang={lang} lessonText={fileContent?.text || ''} lessonName={fileContent?.name || ''} setMode={setMode} addCoins={addCoins} />;
+                return <Study lang={lang} lessonText={fileContent?.text || ''} lessonName={fileContent?.name || ''} pdfId={fileContent?.pdfId || ''} setMode={setMode} addCoins={addCoins} />;
             case 'tutor':
                 return <ChatInterface 
                     chatTitle="Tutor Mode: Factual Explanations" 
@@ -6668,7 +6736,14 @@ ${documentText}
                     {error && (
                         <div className="pointer-events-auto w-full text-sm bg-red-100 border border-red-300 text-red-800 pl-3 pr-2 py-2 rounded-xl shadow-lg flex items-start gap-2" role="alert">
                             <span className="flex-1 leading-snug" style={{ maxHeight: '4.5rem', overflowY: 'auto' }}>{String(error).replace(/^❌\s*/, '')}</span>
-                            <button type="button" onClick={() => setError('')} className="text-red-700 text-lg leading-none px-2" aria-label="Close">×</button>
+                            {retryFile && (
+                                <button
+                                    type="button"
+                                    onClick={() => { const f = retryFile; setRetryFile(null); setError(''); handleChatFileUpload({ target: { files: [f] } }); }}
+                                    className="shrink-0 rounded-lg bg-red-700 px-2.5 py-1 text-xs font-bold text-white"
+                                >{lang === 'ar' ? 'حاولي تاني' : 'Try again'}</button>
+                            )}
+                            <button type="button" onClick={() => { setError(''); setRetryFile(null); }} className="text-red-700 text-lg leading-none px-2" aria-label="Close">×</button>
                         </div>
                     )}
                     {successMessage && (

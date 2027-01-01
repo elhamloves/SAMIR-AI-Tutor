@@ -5,6 +5,7 @@ import { renderRich } from './lib/markdownLite.jsx';
 import { askVision, renderForQuestion, splitBeyond, containsMath, hasVerdict, verifyNumbers } from './lib/visionService';
 import { formatMath } from './lib/mathText';
 import Visual from './Visual.jsx';
+import Panels from './Panels.jsx';
 import { aiReady, aiChat, splitPages, batches, asSource, retrieve, offlineSummary, offlineCards, parseJSONLoose, isArabic } from './studyAI.js';
 import { es } from './lib/es';
 
@@ -331,10 +332,10 @@ function Ask({ lang, pages, fileName }) {
 }
 
 // ---------- hub ----------
-export default function Study({ lang, lessonText, lessonName, setMode, addCoins, initialTab }) {
+export default function Study({ lang, lessonText, lessonName, setMode, addCoins, initialTab, pdfId }) {
   const [tab, setTab] = useState(initialTab || 'ask');
   const pages = useMemo(() => splitPages(lessonText), [lessonText]);
-  const tabs = [['summary', '📝', tr(lang, 'Summary', 'ملخص')], ['cards', '🃏', tr(lang, 'Cards', 'بطاقات')], ['mistakes', '📕', tr(lang, 'Mistakes', 'أخطائي')], ['ask', '💡', tr(lang, 'Ask', 'اسأل')], ['visual', '🗺️', tr(lang, 'Visual', 'مرئي')]];
+  const tabs = [['summary', '📝', tr(lang, 'Summary', 'ملخص')], ['cards', '🃏', tr(lang, 'Cards', 'بطاقات')], ['mistakes', '📕', tr(lang, 'Mistakes', 'أخطائي')], ['ask', '💡', tr(lang, 'Ask', 'اسأل')], ['visual', '🖼️', tr(lang, 'Pictures', 'صور')]];
   const needsLesson = (tab === 'summary' || tab === 'cards' || tab === 'visual') && !pages.length;
   return (
     <div className="w-full max-w-xl mx-auto space-y-4 pb-4">
@@ -352,7 +353,7 @@ export default function Study({ lang, lessonText, lessonName, setMode, addCoins,
       )}
       {!needsLesson && tab === 'summary' && <Summary lang={lang} pages={pages} lessonName={lessonName || 'lesson'} />}
       {!needsLesson && tab === 'cards' && <Cards lang={lang} pages={pages} lessonName={lessonName || ''} addCoins={addCoins} />}
-      {!needsLesson && tab === 'visual' && <Visual lang={lang} pages={pages} lessonName={lessonName || 'lesson'} />}
+      {!needsLesson && tab === 'visual' && <Panels lang={lang} pages={pages} lessonName={lessonName || 'lesson'} pdfId={pdfId || ''} />}
       {tab === 'mistakes' && <Mistakes lang={lang} />}
       {tab === 'ask' && <Ask lang={lang} pages={pages} fileName={lessonName} />}
     </div>
