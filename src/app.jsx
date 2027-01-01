@@ -777,7 +777,7 @@ const SCHED_TEXT = {
         start: 'البداية', end: 'النهاية', add: 'أضف', checklist: (d) => `قائمة مهام ${d}`,
         importing: 'جارٍ الاستيراد من الصورة...', noItems: 'لا توجد عناصر بعد.', remove: 'احذف',
         dailyReport: 'تقرير اليوم', copyReport: 'انسخ التقرير',
-        importedOk: 'تم استيراد الجدول من الصورة.', importFail: 'تعذّر الاستيراد من الصورة. جرّبي صورة أوضح أو إضاءة أفضل.',
+        importedOk: 'تم استيراد الجدول من الصورة.', importFail: 'تعذّر الاستيراد من الصورة. جرّب صورة أوضح أو إضاءة أفضل.',
         windowFail: 'الوقت بين نهاية المدرسة والنوم غير كافٍ.', planGenerated: 'تم إنشاء الخطة',
         reportCopied: 'تم نسخ تقرير اليوم.',
         alarmStart: (s) => `بداية ${s}`, alarmFinish: (s) => `نهاية ${s}`,
@@ -6030,7 +6030,7 @@ ${documentText}
     // where the student's files are: the Tutor screen and the Chats screen.
     // Every string these two components show, in the three languages, in one place.
     const L3 = {
-        ar: { all: 'الكل', myBooks: 'كتبي', noBooks: 'لا توجد كتب بعد. اضغط زر «ارفع ملف» أدناه لترفع أول كتاب.', noBooksPlain: 'لا توجد كتب بعد.', uploadFile: 'ارفع ملف', photoScan: 'صورة أو سكان للصفحة', noBooksTab: 'لا توجد كتب في هذا التبويب.', subject: 'المادة:', subjectGuess: 'المادة (اتوقّعت من اسم الملف، غيّرها لو غلط):', newChat: '+ محادثة' },
+        ar: { all: 'الكل', myBooks: 'كتبي', noBooks: 'لا توجد كتب بعد. اضغط زر «ارفع ملف» أدناه لترفع أول كتاب.', noBooksPlain: 'لا توجد كتب بعد.', uploadFile: 'ارفع ملف', photoScan: 'صورة أو سكان للصفحة', noBooksTab: 'لا توجد كتب في هذا التبويب.', subject: 'المادة:', subjectGuess: 'المادة (خُمّنت من اسم الملف، يمكنك تغييرها):', newChat: '+ محادثة' },
         en: { all: 'All', myBooks: 'My books', noBooks: 'No books yet. Tap the "Upload a file" button below to add your first book.', noBooksPlain: 'No books yet.', uploadFile: 'Upload a file', photoScan: 'Photo or scan of a page', noBooksTab: 'No books in this tab.', subject: 'Subject:', subjectGuess: 'Subject (guessed from the file name, change it if wrong):', newChat: '+ New Chat' },
         es: { all: 'Todo', myBooks: 'Mis libros', noBooks: 'Aún no hay libros. Toca el botón "Subir un archivo" de abajo para añadir tu primer libro.', noBooksPlain: 'Aún no hay libros.', uploadFile: 'Subir un archivo', photoScan: 'Foto o escaneo de una página', noBooksTab: 'No hay libros en esta pestaña.', subject: 'Materia:', subjectGuess: 'Materia (deducida del nombre del archivo, cámbiala si no es correcta):', newChat: '+ Nuevo chat' },
     };

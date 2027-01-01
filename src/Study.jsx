@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as S from './studyStore.js';
+import { printCards } from './printCards.js';
 import { askVision, renderForQuestion, splitBeyond, containsMath, hasVerdict, verifyNumbers } from './lib/visionService';
 import { formatMath } from './lib/mathText';
 import Visual from './Visual.jsx';
@@ -115,7 +116,7 @@ function Summary({ lang, pages, lessonName }) {
 function Cards({ lang, pages, lessonName, addCoins }) {
   const [tick, setTick] = useState(0); const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false); const [note, setNote] = useState('');
-  const due = useMemo(() => S.dueCards(), [tick]); const total = S.getCards().length;
+  const due = useMemo(() => S.dueCards(), [tick]); const allCards = useMemo(() => S.getCards(), [tick]); const total = allCards.length;
   const make = async () => {
     setBusy(true); setNote('');
     try {
@@ -138,6 +139,7 @@ function Cards({ lang, pages, lessonName, addCoins }) {
   return (
     <div className="space-y-3">
       {pages.length > 0 && <button type="button" disabled={busy} onClick={make} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '🃏 ' + tr(lang, 'Make flashcards from this lesson', 'أنشئ بطاقات من هذا الدرس')}</button>}
+      {total > 0 && <button type="button" onClick={() => printCards({ cards: allCards, lang, lesson: lessonName })} className="samir-btn-ghost rounded-2xl w-full py-3 font-bold text-sm">{'🖨️ ' + tr(lang, 'Print the cards', 'اطبع البطاقات')}</button>}
       {note && <Note>{note}</Note>}
       <div className="text-xs text-white/60">{tr(lang, `${due.length} due today · ${total} cards total`, `${due.length} مستحقة اليوم · ${total} بطاقة إجمالًا`)}</div>
       {card ? (
