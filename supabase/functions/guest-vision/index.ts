@@ -58,8 +58,14 @@ Deno.serve(async (req) => {
 
   // The network the request came from. Supabase sits behind a proxy, so the first
   // entry of x-forwarded-for is the caller.
-  const ip = String(req.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+  // Supabase's edge appends its own hops to x-forwarded-for, so the caller is the FIRST
+  // entry; the later entries are the proxy, and keying on those would give every request
+  // a different bucket and no cap at all. A caller can rewrite the first entry, which is
+  // why this is a speed bump for casual overuse rather than a wall.
+  const chain = String(req.headers.get("x-forwarded-for") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const ip = chain[0]
     || String(req.headers.get("cf-connecting-ip") || "").trim()
+    || String(req.headers.get("x-real-ip") || "").trim()
     || "unknown";
 
   const admin = createClient(url, service);

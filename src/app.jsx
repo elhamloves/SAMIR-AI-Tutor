@@ -4080,15 +4080,39 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 if (userId && !userId.startsWith('guest-')) insertMessage(userId, 'model', finalText).catch(() => {});
             } catch (ve) {
                 console.error('Vision error:', ve);
-                setChatHistory(chatHistory);
                 const m = String(ve?.message || '');
-                setError(/sign_in_required|403|401|Unauthorized|sign in/i.test(m)
-                    ? t('error_photo_needs_signin')
-                    : (unreadableBook
-                        ? t('error_file_unreadable')
-                        : (/429|busy|limit/i.test(m)
-                            ? 'The AI tutor is busy or the daily limit was reached. Try again in a minute. | سمير مشغول أو استُنفد الحد اليومي. يُرجى المحاولة بعد دقيقة.'
-                            : 'I could not look at the page images this time. Please try again. | لم أتمكن من النظر إلى صور الصفحات هذه المرة. يُرجى إعادة المحاولة.')));
+                // A question is never taken off the screen. When the picture cannot be read, the
+                // question stays in the chat and the answer to it is one plain line saying why.
+                const capped = /guest_cap/i.test(m);
+                const needsAccount = !capped && /sign_in_required|403|401|Unauthorized|sign in/i.test(m);
+                const wall = capped
+                    ? (ar ? 'قرأ سمير ثلاث صفحات لزائر واحد اليوم. سجّل الدخول (مجانًا) ليقرأ بقية الصفحات.'
+                        : lang === 'es'
+                            ? 'Samir ha leído tres páginas a un visitante hoy. Inicia sesión (gratis) para leer más páginas.'
+                            : 'Samir has read three pages for one visitor today. Sign in (free) to have more pages read.')
+                    : needsAccount
+                        ? (ar ? 'قراءة صورة تحتاج إلى حساب مجاني. سجّل الدخول ثم اسأل مرة أخرى، وسيقرأ سمير الصورة نفسها.'
+                            : lang === 'es'
+                                ? 'Leer una foto necesita una cuenta gratuita. Inicia sesión y vuelve a preguntar; Samir leerá la imagen.'
+                                : 'Reading a photo needs a free account. Sign in, then ask again, and Samir will read the picture itself.')
+                        : (unreadableBook
+                            ? t('error_file_unreadable')
+                            : (/429|busy|limit/i.test(m)
+                                ? (ar ? 'سمير مشغول أو استُنفد الحد اليومي. يُرجى المحاولة بعد دقيقة.'
+                                    : lang === 'es'
+                                        ? 'Samir está ocupado o se ha agotado el límite diario. Inténtalo en un minuto.'
+                                        : 'Samir is busy or the daily limit was reached. Try again in a minute.')
+                                : (ar ? 'لم أتمكن من النظر إلى صور الصفحات هذه المرة. يُرجى إعادة المحاولة.'
+                                    : lang === 'es'
+                                        ? 'Esta vez no he podido mirar las imágenes. Inténtalo de nuevo.'
+                                        : 'I could not look at the page images this time. Please try again.')));
+                const wallHist = [...updatedHistory, { role: 'model', parts: [{ text: wall }] }];
+                setChatHistory(wallHist);
+                try {
+                    updateChatSession(currentChatId, { messages: wallHist });
+                    localStorage.setItem(localHistoryKey, JSON.stringify(wallHist));
+                } catch (_) { /* the chat stays on screen either way */ }
+                if (!capped && !needsAccount && !unreadableBook) setError(wall);
             } finally {
                 setIsLoading(false);
             }
