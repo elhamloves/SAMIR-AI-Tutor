@@ -278,7 +278,7 @@ const translations = {
             error_photo_needs_signin: "قراءة صورة أو صفحة مصوّرة تحتاج إلى حساب. سجّل الدخول (مجاني) واسأل مرة أخرى: سمير يقرأ الصورة نفسها بدلًا من التخمين من النص.",
             photo_ready_message: "الصورة '{fileName}' ({fileSize}) جاهزة. سمير يقرأ الصورة نفسها للإجابة عن أسئلتك.",
             error_file_too_large: "الملف كبير جداً. الحد الأقصى لحجم الملف هو 100 ميجابايت.",
-            error_file_needs_server: "الملف أكبر من ٦٠ ميجابايت، وده أكبر من إن التطبيق يقراه على الموبايل. جرّبي ملف أصغر.",
+            error_file_needs_server: "الملف أكبر من ٦٠ ميجابايت، وهو أكبر من أن يقرأه التطبيق على الهاتف. اختاري ملفًا أصغر.",
             file_processed_success: "تم معالجة الملف '{fileName}' بنجاح!",
             file_loaded_message: "تم تحميل الملف '{fileName}' ({fileSize}). يمكنك الآن طرح الأسئلة حوله.",
             mode_label: "الوضع",
@@ -837,7 +837,7 @@ const TRACK_TEXT = {
         topWeak: 'أكثر نقاط الضعف', topStrong: 'أكثر نقاط القوة',
         noWeak: 'لا توجد نقاط ضعف مسجلة بعد.', noStrong: 'لا توجد نقاط قوة مسجلة بعد.',
         recommendation: 'التوصية:',
-        recWeak: (topics) => `ركّز على مراجعة الموضوعات التي أخطأت فيها، وتحديدًا: ${topics}. جرّب المحقق (Detective Clue Chat) لتعمل عليها خطوة بخطوة.`,
+        recWeak: (topics) => `ركّز على مراجعة الموضوعات التي أخطأت فيها، وتحديدًا: ${topics}. استخدم المحقق (Detective Clue Chat) لتعمل عليها خطوة بخطوة.`,
         recStrong: 'تقدم ممتاز! نقاط قوتك ثابتة. تحدَّ نفسك باختبار جديد في مادة أخرى، أو ارفع مادة جديدة.',
     },
     es: {
@@ -942,7 +942,7 @@ const App = () => {
             uploadStalled.current = true;
             setUpl(null);
             setError(lang === 'ar'
-                ? 'الملف واخد وقت أطول من المعتاد ومفيش أي تقدّم. اضغطي «حاولي تاني».'
+                ? 'استغرق الملف وقتًا أطول من المعتاد دون أي تقدّم. اضغطي «أعيدي المحاولة».'
                 : 'The file is taking longer than usual and nothing is moving. Press "Try again".');
             if (lastUploadedFile) setRetryFile(lastUploadedFile);
         }, 5000);
@@ -981,10 +981,10 @@ const App = () => {
     // console: the student only ever sees one plain sentence.
     const UPLOAD_FAIL = {
         ar: {
-            password: 'الملف محمي بكلمة سر. افتحيه من غير كلمة سر وارفعيه تاني.',
-            server: 'مش قادرة أوصل للسيرفر السريع، هقرا الملف في المتصفح بدل منه.',
-            reload: 'قارئ الملفات مش محمّل. حدّثي الصفحة وارفعي الملف تاني.',
-            generic: 'مش قادرة أقرا الملف ده. جرّبي تاني، ولو فضل زيه جرّبي ملف تاني.',
+            password: 'الملف محمي بكلمة سر. أزيلي كلمة السر ثم أعدي رفعه.',
+            server: 'تعذّر الوصول إلى السيرفر السريع، وسيُقرأ الملف في المتصفح بدلًا منه.',
+            reload: 'قارئ الملفات غير محمّل. حدّثي الصفحة ثم أعدي رفع الملف.',
+            generic: 'تعذّرت قراءة الملف. أعيدي المحاولة، أو اختاري ملفًا آخر.',
         },
         en: {
             password: 'This file is password protected. Remove the password and upload it again.',
@@ -2053,7 +2053,7 @@ function joinTextItems(items) {
                 let fromCache = 0;
                 const report = () => setUp(
                     `Reading scanned pages: ${doneCount} of ${rangeCount} done`,
-                    `قراءة الصفحات الممسوحة: ${doneCount} من ${rangeCount} خلصت`,
+                    `قراءة الصفحات الممسوحة: ${doneCount} من ${rangeCount} تمّت`,
                     10 + 85 * doneCount / rangeCount);
                 report();
                 const runPage = async (i) => {
@@ -2545,7 +2545,7 @@ ${ocrFullText}`;
                 const firstBatch = bigBook ? ocrQueue.slice(0, FIRST_BATCH_PAGES) : ocrQueue;
                 backgroundPages = bigBook ? ocrQueue.slice(FIRST_BATCH_PAGES) : [];
                 if (bigBook) {
-                    setSuccessMessage('الكتاب كبير، هنبدأ بأول 20 صفحة ونكمّل الباقي في الخلفية');
+                    setSuccessMessage('الكتاب كبير، سنبدأ بأول 20 صفحة ونكمل الباقي في الخلفية.');
                     setTimeout(() => setSuccessMessage(''), 8000);
                 }
                 await readPagesInBatches({
@@ -4141,7 +4141,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 const askAgain = needsSteps && askedStepsRef.current;
                 const notice = beyond
                     ? (ar
-                        ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمجة، راجع الإجابة مع مسترك أو الكتاب قبل أن تعتمد عليها.\n\n'
+                        ? '⚠️ خارج حدود الكتاب — سمير هنا خرج عن حدوده المبرمجة، راجع الإجابة مع معلّمك أو الكتاب قبل أن تعتمد عليها.\n\n'
                         : lang === 'es'
                             ? '⚠️ Fuera del libro: Samir se ha salido de lo que está hecho para hacer. Revisa esta respuesta con tu profesor o el libro antes de fiarte de ella.\n\n'
                             : '⚠️ Beyond the book: Samir has gone beyond what it was built to do here. Check this answer with your teacher or the book before you rely on it.\n\n')
@@ -4157,7 +4157,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         ? '⚠️ Sin los pasos escritos no puedo juzgar la respuesta. Revísala con tu profesor o el libro.'
                         : '⚠️ Without the written steps I cannot judge the answer. Check it with your teacher or the book.');
                 const unverifiedNote = blocked ? (ar
-                    ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.\n\n'
+                    ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع معلّمك أو الكتاب.\n\n'
                     : lang === 'es'
                         ? '⚠️ No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.\n\n'
                         : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.\n\n') : '';
@@ -4476,7 +4476,7 @@ But:
 Only part of this book has been read so far: ${cov.read} of ${cov.total} pages are searchable right now and the rest is still being read.
 - If the answer is not in the sections you were given, say plainly that you have not finished reading the whole book yet and that the remaining pages are still being read.
 - NEVER say the information is not in the document while the book is partially read. That is only allowed when every page has been read.
-- Include one short line in the student's language with the answer: "قرأت ${cov.read} صفحة من ${cov.total}، وباقي الكتاب بيتقرا" (or the English equivalent).
+- Include one short line in the student's language with the answer: "قرأت ${cov.read} صفحة من ${cov.total}، ويُقرأ باقي الكتاب" (or the English equivalent).
 [/COVERAGE]`;
                     }
                 } catch (covErr) {
@@ -4553,7 +4553,7 @@ When the answer language is Arabic, use Modern Standard Arabic only. Never use E
 Only part of this book has been read so far: ${covG.read} of ${covG.total} pages are searchable right now and the rest is still being read.
 - If the answer is not in the sections you were given, say plainly that you have not finished reading the whole book yet and that the remaining pages are still being read.
 - NEVER say the information is not in the document while the book is partially read. That is only allowed when every page has been read.
-- Include one short line in the student's language with the answer: "قرأت ${covG.read} صفحة من ${covG.total}، وباقي الكتاب بيتقرا" (or the English equivalent).
+- Include one short line in the student's language with the answer: "قرأت ${covG.read} صفحة من ${covG.total}، ويُقرأ باقي الكتاب" (or the English equivalent).
 [/COVERAGE]`;
                 }
                 if (bookScannedPages > 0) {
@@ -4694,7 +4694,7 @@ The document may contain more than one passage, text, question or exercise, each
                     // Once the book is fully read that line is wrong, so answer again instead of
                     // replaying it.
                     let staleCoverage = false;
-                    if (cachedResponse && /وباقي الكتاب بيتقرا|still being read/i.test(cachedResponse) && fileContent.pdfId) {
+                    if (cachedResponse && /ويُقرأ باقي الكتاب|وباقي الكتاب بيتقرا|still being read/i.test(cachedResponse) && fileContent.pdfId) {
                         try {
                             const covC = await getCoverage(fileContent.pdfId, (BOOK_TOTAL_PAGES || pageCountOf(fileContent.text)));
                             staleCoverage = covC.total > 0 && covC.complete;
@@ -4924,7 +4924,7 @@ The document may contain more than one passage, text, question or exercise, each
                                 : (again ? '⚠️ Without the written steps I cannot judge the answer. Check it with your teacher or the book.'
                                          : '📝 Show me your steps: write the steps, or photograph the page where you wrote them, and I will mark your answer once I see them.'))
                         : (arT
-                            ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع مسترك أو الكتاب.'
+                            ? '⚠️ لم أتحقق من الحساب — لم أستطع التحقق من الحساب في هذا الحل، ولن أحكم على الإجابة. راجعها مع معلّمك أو الكتاب.'
                             : lang === 'es'
                                 ? '⚠️ No he podido comprobar la aritmética de esta respuesta, así que no la voy a juzgar. Revísala con tu profesor o el libro.'
                                 : '⚠️ Working not verified: I could not verify the arithmetic in this answer, so I am not judging it. Check it with your teacher or the book.');
@@ -6727,7 +6727,7 @@ ${documentText}
                         <div className="h-full rounded-full bg-amber-300 transition-all duration-300" style={{ width: `${upl.pct}%` }} />
                     </div>
                     <p className="mt-2 text-sm text-white/85">{upl.label?.[lang] || upl.label?.en}</p>
-                    {upl.pct < 100 && <p className="mt-1 text-xs text-white/55">{lang === 'ar' ? 'لا تقفلي الصفحة. الملفات الطويلة ممكن تاخد دقايق.' : 'Please keep this page open. Long files can take a few minutes.'}</p>}
+                    {upl.pct < 100 && <p className="mt-1 text-xs text-white/55">{lang === 'ar' ? 'لا تغلقي الصفحة. قد تستغرق الملفات الطويلة دقائق.' : 'Please keep this page open. Long files can take a few minutes.'}</p>}
                 </div>
             )}
 
@@ -6741,7 +6741,7 @@ ${documentText}
                                     type="button"
                                     onClick={() => { const f = retryFile; setRetryFile(null); setError(''); handleChatFileUpload({ target: { files: [f] } }); }}
                                     className="shrink-0 rounded-lg bg-red-700 px-2.5 py-1 text-xs font-bold text-white"
-                                >{lang === 'ar' ? 'حاولي تاني' : 'Try again'}</button>
+                                >{lang === 'ar' ? 'أعيدي المحاولة' : 'Try again'}</button>
                             )}
                             <button type="button" onClick={() => { setError(''); setRetryFile(null); }} className="text-red-700 text-lg leading-none px-2" aria-label="Close">×</button>
                         </div>
@@ -6754,7 +6754,7 @@ ${documentText}
             
             {readingBooks.length > 0 && (
                 <div className="fixed left-3 bottom-24 md:bottom-6 z-40 max-w-xs text-xs bg-white/95 border border-amber-300 rounded-xl shadow-lg p-3 space-y-1">
-                    <p className="font-semibold text-amber-800">{lang === 'ar' ? 'كتب بيتقرا في الخلفية' : 'Books still being read'}</p>
+                    <p className="font-semibold text-amber-800">{lang === 'ar' ? 'كتب قيد القراءة في الخلفية' : 'Books still being read'}</p>
                     {readingBooks.map(b => (
                         <p key={b.pdfId} className="text-gray-700 leading-snug">
                             <span className="block truncate" title={b.name}>{b.name}</span>
@@ -6762,9 +6762,9 @@ ${documentText}
                                 {b.failed
                                     ? (lang === 'ar' ? 'توقفت القراءة، وسنحاول مرة أخرى' : 'Reading stopped, will retry')
                                     : b.finished
-                                        ? (lang === 'ar' ? `خلصت قراءة ${b.total} صفحة` : `Finished reading ${b.total} pages`)
+                                        ? (lang === 'ar' ? `تمّت قراءة ${b.total} صفحة` : `Finished reading ${b.total} pages`)
                                         : (lang === 'ar'
-                                            ? `قرأت ${Math.max(0, (b.done || 0) + 20)} صفحة من ${b.total}، وباقي الكتاب بيتقرا`
+                                            ? `قرأت ${Math.max(0, (b.done || 0) + 20)} صفحة من ${b.total}، ويُقرأ باقي الكتاب`
                                             : `Read ${Math.max(0, (b.done || 0) + 20)} of ${b.total} pages, still reading`)}
                             </span>
                         </p>

@@ -24,7 +24,7 @@ export function A11yPanel({ lang }) {
   return (
     <div className="samir-card rounded-2xl p-4">
       <div className="text-sm font-bold text-white mb-1">♿ {tr(lang, 'Reading comfort', 'راحة القراءة')}</div>
-      <p className="text-[11px] text-white/55 mb-3">{tr(lang, 'Helps with dyslexia, ADHD and autism. Focus mode hides extra clutter.', 'بيساعد مع عسر القراءة وفرط الحركة والتوحد. وضع التركيز بيخفي الزحمة.')}</p>
+      <p className="text-[11px] text-white/55 mb-3">{tr(lang, 'Helps with dyslexia, ADHD and autism. Focus mode hides extra clutter.', 'يساعد مع عسر القراءة وفرط الحركة والتوحد. وضع التركيز يخفي الزحام.')}</p>
       <div className="grid grid-cols-2 gap-2">
         {items.map(([k, l]) => <button key={k} type="button" onClick={() => set(k)} className={`rounded-xl py-2.5 text-xs font-bold ${p[k] ? 'samir-btn-gold' : 'samir-btn-ghost'}`}>{p[k] ? '✓ ' : ''}{l}</button>)}
       </div>

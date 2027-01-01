@@ -11,7 +11,7 @@ export const hasRtl = (s) => RTL_CHARS.test(String(s ?? ''));
 export const captionDir = (s) => (hasRtl(s) ? 'rtl' : 'ltr');
 
 const T = {
-  ar: { title: 'بطاقات سمير المصوّرة', print: 'اطبع', hint: 'اطبع على وجه واحد', drawn: 'رسم من نص الصفحة، مش صورة من الكتاب', nocap: 'عنوان الشكل لم يُقرأ من الصفحة', page: 'ص', of: 'من', two: 'بطاقتان في الصفحة', one: 'بطاقة في الصفحة', sheet: 'ورقة' },
+  ar: { title: 'بطاقات سمير المصوّرة', print: 'اطبع', hint: 'اطبع على وجه واحد', drawn: 'رسم من نص الصفحة، وليس صورة من الكتاب', nocap: 'عنوان الشكل لم يُقرأ من الصفحة', page: 'ص', of: 'من', two: 'بطاقتان في الصفحة', one: 'بطاقة في الصفحة', sheet: 'ورقة' },
   en: { title: 'Samir picture panels', print: 'Print', hint: 'Print single-sided', drawn: 'Drawn from the page text, not a picture from the book', nocap: 'Caption was not read from the page', page: 'p.', of: 'of', two: 'Two per page', one: 'One per page', sheet: 'Sheet' },
   es: { title: 'Paneles ilustrados de Samir', print: 'Imprimir', hint: 'Imprime a una cara', drawn: 'Dibujado del texto de la página, no de una imagen del libro', nocap: 'El título no se leyó de la página', page: 'p.', of: 'de', two: 'Dos por página', one: 'Una por página', sheet: 'Hoja' },
 };

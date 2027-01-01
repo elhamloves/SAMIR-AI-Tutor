@@ -21,7 +21,7 @@ const COPY = {
     quote: '“Ask me anything about your lesson. I only answer from what you give me.”',
   },
   ar: {
-    hello: 'أهلاً', guest: 'بيك', tag: 'معلمك الخصوصي',
+    hello: 'أهلاً', guest: 'بك', tag: 'معلمك الخصوصي',
     title: 'ذاكر بذكاء مع سمير',
     sub: 'ارفع ملفك واسأل عن أي شيء، وستحصل على إجابات واضحة من مادتك أنت فقط.',
     upload: 'ارفع ملف (PDF, TXT, MD)', photo: 'صورة أو سكان لصفحة', ask: 'اسأل سمير', coins: 'عملات سمير',

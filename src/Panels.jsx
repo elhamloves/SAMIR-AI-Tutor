@@ -115,7 +115,7 @@ export default function Panels({ lang, pages, lessonName, pdfId }) {
       <div className="samir-card rounded-2xl p-4">
         <div className="text-sm font-extrabold text-white mb-1">{'🖼️ ' + tr(lang, 'Picture panels', 'بطاقات مصوّرة')}</div>
         <p className="text-[12px] text-white/60 mb-3">{tr(lang, 'One idea per panel: a picture from your book with one short line under it. Print them for paper.', 'فكرة واحدة في كل بطاقة: صورة من كتابك وسطر قصير تحتها. اطبعها للورق.')}</p>
-        <button type="button" disabled={busy} onClick={build} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '🖼️ ' + tr(lang, panels.length ? 'Build the panels again' : 'Make picture panels', panels.length ? 'أنشئ البطاقات مرة أخرى' : 'اعمل بطاقات مصوّرة')}</button>
+        <button type="button" disabled={busy} onClick={build} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : '🖼️ ' + tr(lang, panels.length ? 'Build the panels again' : 'Make picture panels', panels.length ? 'أنشئ البطاقات مرة أخرى' : 'أنشئ بطاقات مصوّرة')}</button>
         {note && <p className="text-xs text-amber-200/90 mt-2 break-words">{note}</p>}
       </div>
       {panels.length > 0 && (
@@ -133,7 +133,7 @@ export default function Panels({ lang, pages, lessonName, pdfId }) {
                 {p.image ? <img src={p.image} alt="" className="max-h-80 w-auto" /> : <div dangerouslySetInnerHTML={{ __html: p.svg }} className="w-full" />}
               </div>
               <div className="mt-2 text-center text-sm font-extrabold text-white" dir={p.caption ? captionDir(p.caption) : undefined} style={p.caption ? { unicodeBidi: 'isolate' } : undefined}>{p.caption ? <>{p.caption}{hasRtl(p.caption) ? null : '\u200E'}</> : tr(lang, 'Caption was not read from the page', 'عنوان الشكل لم يُقرأ من الصفحة')}</div>
-              {p.kind === 'drawn' && <div className="text-[11px] text-white/50 text-center mt-1">{tr(lang, 'Drawn from the page text, not from a picture in the book', 'رسم من نص الصفحة، مش من صورة في الكتاب')}</div>}
+              {p.kind === 'drawn' && <div className="text-[11px] text-white/50 text-center mt-1">{tr(lang, 'Drawn from the page text, not from a picture in the book', 'رسم من نص الصفحة، وليس من صورة في الكتاب')}</div>}
               <div className="text-[10px] text-white/40 text-center mt-1">{tr(lang, 'p.', 'ص')} {p.page}</div>
             </div>
           ))}

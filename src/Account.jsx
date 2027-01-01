@@ -93,7 +93,7 @@ export default function Account({ lang, signedIn, email, accountType, typeChosen
                 <span className="block text-xs text-white/60 mt-1">{tr(lang, 'To change your account type, contact us from the About Samir page.', 'لتغيير نوع حسابك، تواصل معنا من صفحة عن سمير.')} <a href="/about.html" className="underline">{tr(lang, 'About Samir', 'صفحة عن سمير')}</a></span></p>
             ) : (
               <>
-                <p className="text-sm text-white/80 mb-3">{tr(lang, 'Choose your account type. You can choose once.', 'اختار نوع حسابك. تقدر تختار مرة واحدة.')}</p>
+                <p className="text-sm text-white/80 mb-3">{tr(lang, 'Choose your account type. You can choose once.', 'اختر نوع حسابك. يمكنك الاختيار مرة واحدة فقط.')}</p>
                 <TypePicker lang={lang} value={type} onChange={setType} />
                 <button type="button" disabled={busy} onClick={saveType} className="samir-btn-gold rounded-xl py-3 px-5 text-sm font-bold mt-3 disabled:opacity-60">{tr(lang, 'Save', 'حفظ')}</button>
               </>
