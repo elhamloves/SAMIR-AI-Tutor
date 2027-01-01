@@ -10,6 +10,8 @@
 // Every number in the message comes from public.tg_report(), which reads that student's own rows.
 // A value the database does not hold is printed as "not recorded" - never estimated.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Judge demo mode (competition judging only). One module, one switch: see judge-demo/demo.ts.
+import { JUDGE_DEMO_ENABLED, handleJudgeDemo } from "./judge-demo/demo.ts";
 const json = (b, status = 200)=>new Response(JSON.stringify(b), {
     status,
     headers: {
@@ -544,6 +546,33 @@ Deno.serve(async (req)=>{
     const chatId = String(msg?.chat?.id ?? "");
     const text = String(msg?.text ?? "").trim();
     const username = msg?.from?.username ? "@" + msg.from.username : null;
+    // ---- Judge demo (competition judging only) ----
+    // Handles the ?start=judge_demo deep link and the chat it creates. Returns null for every other
+    // chat, so the ordinary bot below is untouched; with the switch off this block does nothing.
+    if (JUDGE_DEMO_ENABLED && chatId) {
+      let demo: any = null;
+      try {
+        demo = await handleJudgeDemo({
+          db,
+          chatId,
+          text,
+          tgLang: String(msg?.from?.language_code ?? "").slice(0, 2),
+          preview,
+          outbox,
+          send,
+          appUrl: APP_URL
+        });
+      } catch (e) {
+        // A demo failure must never take the ordinary bot down with it: log it and carry on below.
+        console.error("judge demo failed:", String(e));
+      }
+      if (demo) return json({
+        ...demo,
+        ...preview ? {
+          preview: outbox
+        } : {}
+      });
+    }
     if (!chatId || !text && !msg?.contact) return json({
       ok: true,
       ...preview ? {
