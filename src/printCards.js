@@ -103,23 +103,23 @@ export function buildSheetHtml({ cards = [], lang = 'ar', lesson = '' } = {}) {
 
 export function printCards(opts) {
   const html = buildSheetHtml(opts);
-  let w = null;
-  try { w = window.open('', '_blank'); } catch (e) { w = null; }
-  if (w && w.document) {
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
-    return true;
-  }
-  // A blocked popup (common in phone browsers) gets the same sheet in a hidden
-  // frame, which prints without leaving the app.
+  // A blob URL gives the sheet a real document of its own, which prints the same
+  // in a phone browser as on a desktop; document.write into about:blank can come
+  // out empty in some mobile browsers.
+  let url = '';
+  try {
+    url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const w = window.open(url, '_blank');
+    if (w && w.document) return true;
+  } catch (e) { /* fall through to the frame */ }
+
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px;top:0';
   document.body.appendChild(frame);
   const d = frame.contentWindow.document;
   d.open(); d.write(html); d.close();
-  const go = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {} setTimeout(() => frame.remove(), 60000); };
+  const go = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {} setTimeout(() => { frame.remove(); if (url) URL.revokeObjectURL(url); }, 60000); };
   if (d.readyState === 'complete') setTimeout(go, 350); else frame.onload = () => setTimeout(go, 350);
   return true;
 }
