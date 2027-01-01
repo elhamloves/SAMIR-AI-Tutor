@@ -169,8 +169,8 @@ const VERDICT = /(إجابتك\s+(صحيحة|غير صحيحة|خاطئة|خطأ
 export const hasVerdict = (t) => VERDICT.test(String(t || ''));
 
 export const verifyNumbers = async ({ answer, question }) => {
-    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session } = {} } = await supabase.auth.getSession();
+    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${session?.access_token ? 'ai-chat' : 'guest-vision'}`;
     const token = session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
     if (!token) return { status: 'error' };
     const system = 'You check arithmetic and algebra only. You are given a tutor reply and the question it answers. '
@@ -184,7 +184,7 @@ export const verifyNumbers = async ({ answer, question }) => {
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, 'x-device-id': SAMIR_DEVICE_ID },
             // The verifier model thinks before it answers, and its reasoning counts against max_tokens:
             // at 60 the content came back empty and the check silently passed. 400 leaves room for both.
-            body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 400, temperature: 0 }),
+            body: JSON.stringify({ verify: true, messages: [{ role: 'system', content: system }, { role: 'user', content: `Question: ${question}\n\nTutor reply:\n${answer}` }], max_tokens: 400, temperature: 0 }),
         });
         if (!res.ok) return { status: 'error', detail: `http ${res.status}` };
         const j = await res.json();
@@ -199,11 +199,11 @@ export const verifyNumbers = async ({ answer, question }) => {
 };
 
 export const askVision = async ({ question, images, pages, fileName, lang, subject, excerpts }) => {
-    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
     const { data: { session } = {} } = await supabase.auth.getSession();
-    // A visitor who is not signed in still gets the picture read: the function accepts the site's
-    // own key, which is how guest text questions already work. Signing in is not a requirement
-    // for asking about a photo.
+    // A visitor who is not signed in is read a page or two by the guest function: three pages a
+    // network a day, on the site's own key, so someone testing on a phone can see it work.
+    const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${session?.access_token ? 'ai-chat' : 'guest-vision'}`;
+    // Signed out: the guest function reads the page on the site's own key, up to its daily cap.
     const token = session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
     if (!token) { const e = new Error('Unauthorized (401): Please sign in again.'); e.status = 401; throw e; }
     const system = wantsTranscription(question)
@@ -227,9 +227,12 @@ export const askVision = async ({ question, images, pages, fileName, lang, subje
     if (!res.ok) {
         let detail = '';
         try { const j = await res.clone().json(); detail = String(j?.error || j?.message || ''); } catch (e) { /* not json */ }
-        const e = new Error(res.status === 401 || res.status === 403
-            ? `sign_in_required: ${detail || 'Sign in to read pages from a photo.'}`
-            : `AI request error (${res.status})`);
+        const capped = res.status === 429 && /guest_cap/i.test(detail);
+        const e = new Error(capped
+            ? `guest_cap: ${detail || 'A guest can have three pages read a day.'}`
+            : res.status === 401 || res.status === 403
+                ? `sign_in_required: ${detail || 'Sign in to read pages from a photo.'}`
+                : `AI request error (${res.status})`);
         e.status = res.status; e.detail = detail; throw e;
     }
     const j = await res.json();
