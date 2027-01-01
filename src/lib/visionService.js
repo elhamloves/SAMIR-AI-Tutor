@@ -199,24 +199,31 @@ export const verifyNumbers = async ({ answer, question }) => {
 };
 
 // The page a sentence came from is the one claim this app makes, so the code owns it and the
-// model does not. Whatever page number the model writes is stripped here; the caller attaches
-// the page it actually read.
-const PAGE_REF_IN_TEXT = new RegExp([
-    '\\(\\s*(?:p\\.?|pp\\.?|page|ص|صفحة|صفحات|pág\\.?|página)\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*\\s*\\)', // (p. 12), (صفحة 12)
-    '(?:^|[\\s،,؛;:.\\-–—])(?:p\\.|pp\\.|page|pages|صفحة|صفحات|الصفحة|الصفحات|pág\\.|página)\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*', // صفحة 123, page 12
-].join('|'), 'gi');
+// model does not. A page the model writes is replaced, in place and in the same form it used,
+// with the page the app actually read: cutting it out would leave a seam the student can see.
+const PAGE_WORD = '(?:p\\.|pp\\.|page|pages|صفحة|صفحات|الصفحة|الصفحات|ص|pág\\.|página)';
+const REF_IN_PARENS = new RegExp('\\(\\s*(' + PAGE_WORD + ')\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*\\s*\\)', 'gi');
+const REF_PLAIN = new RegExp('(^|[\\s،,؛;:.\\-–—])(' + PAGE_WORD + ')\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*', 'gi');
 
-export const stripPageRefs = (text) => String(text || '')
-    .replace(PAGE_REF_IN_TEXT, (m) => (/^[\s،,؛;:.\-–—]/.test(m) ? m[0] : ''))
-    // Removing a citation can leave the preposition that introduced it behind.
-    .replace(/(?:كما في|في|من|على)\s*([:،.])/g, '$1')
-    .replace(/\b(See|see)\s+(for|in|on|at)\s+/g, '$2 ')
-    .replace(/\b(See|see|in|on|from|at)\s+([.,;:])/g, '$2')
-    .replace(/\s+([.,;:،])/g, '$1')
-    .replace(/،\s*([.:;])/g, '$1')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+export const stripPageRefs = (text, page) => {
+    const raw = String(text || '');
+    const label = page == null ? '' : String(page).trim();
+    if (!label) {
+        // No page known: a reference the model invented is worse than none, so take it out.
+        return raw
+            .replace(REF_IN_PARENS, '')
+            .replace(REF_PLAIN, (m, sep) => sep)
+            .replace(/\s{2,}/g, ' ')
+            .replace(/\s+([.,;:،])/g, '$1')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+    }
+    return raw
+        .replace(REF_IN_PARENS, (m, w) => `(${w} ${label})`)
+        .replace(REF_PLAIN, (m, sep, w) => `${sep}${w} ${label}`)
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+};
 
 export const askVision = async ({ question, images, pages, fileName, lang, subject, excerpts }) => {
     const { data: { session } = {} } = await supabase.auth.getSession();
@@ -259,6 +266,10 @@ export const askVision = async ({ question, images, pages, fileName, lang, subje
     let text = j?.choices?.[0]?.message?.content || '';
     text = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
     if (!text) throw new Error('No response from the AI.');
-    // Any page the model typed is dropped here; the caller prints the page it read.
-    return stripPageRefs(text);
+    // Any page the model typed is replaced here with the page that was actually read; the caller
+    // prints that same page above the answer.
+    const known = Array.isArray(pages) && pages.length
+        ? (pages.length > 1 ? `${pages[0]}-${pages[pages.length - 1]}` : String(pages[0]))
+        : '';
+    return stripPageRefs(text, known);
 };
