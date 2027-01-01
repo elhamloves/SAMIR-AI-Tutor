@@ -970,9 +970,14 @@ const App = () => {
         return sessionStorage.getItem('currentChatId') || `chat-${Date.now()}`;
     });
     
+    // The last file that loaded successfully in this visit. A chat can lose its file pointer when
+    // sessions are restored or a new chat id is minted mid-upload; the student must never be left
+    // with a composer that says "upload a file" after a file has just loaded.
+    const [loadedFileFallback, setLoadedFileFallback] = useState(null);
+
     // Get current chat's file and messages
     const currentChat = chatSessions[currentChatId] || { messages: [], file: null, extractedContent: null };
-    const fileContent = currentChat.file;
+    const fileContent = currentChat.file || loadedFileFallback;
     
     // Chat history state - synced with current chat session
     const [chatHistory, setChatHistory] = useState(() => {
@@ -1005,6 +1010,7 @@ const App = () => {
         sessionStorage.setItem('currentChatId', newChatId);
         updateChatSession(newChatId, { messages: [], file: null, extractedContent: null });
         setChatHistory([]);
+        setLoadedFileFallback(null);
     }, [updateChatSession]); 
 
     // --- Tracker Memory State ---
@@ -3884,6 +3890,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             }
             
             console.log('✅ FINAL VERIFICATION PASSED: fileContent.text exists, length:', fileContentToUse.text.length);
+            setLoadedFileFallback(fileContentToUse);
             
             setSuccessMessage(imageOnly
                 ? t('photo_ready_message', { fileName: shownName, fileSize: prettySize(file.size) })
