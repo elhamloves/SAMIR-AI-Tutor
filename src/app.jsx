@@ -217,7 +217,7 @@ const translations = {
             error_photo_needs_signin: "Reading a photo or a page image needs an account. Sign in (it is free) and ask again: Samir reads the picture itself instead of guessing from text.",
             photo_ready_message: "Photo '{fileName}' ({fileSize}) is ready. Samir reads the picture itself to answer your questions.",
             error_file_too_large: "File is too large. Maximum file size is 100 MB, and files over 60 MB need the fast PDF server. | الملف كبير. الحد الأقصى ١٠٠ ميجا.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. يتطلب سيرفر PDF السريع (ضعي عنوانه في شاشة الرفع وحاولي مرة أخرى). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
             file_processed_success: "File '{fileName}' processed successfully!",
             file_loaded_message: "File '{fileName}' ({fileSize}) has been loaded. You can now ask questions about it.",
             mode_label: "Mode",
@@ -266,19 +266,19 @@ const translations = {
             send: "إرسال",
             of: "من",
             quiz_ready_message: "اختبار منظم جديد جاهز! انتقل إلى علامة التبويب **الاختبار المنظم** لبدء الاختبار.",
-            error_ai_communication: "خطأ في الاتصال بالذكاء الاصطناعي. جربي تاني بعد لحظة.",
+            error_ai_communication: "خطأ في الاتصال بالذكاء الاصطناعي. حاولي مرة أخرى بعد قليل.",
             error_quiz_json_fail: "فشل إنشاء الاختبار: هيكل JSON غير صالح تم إرجاعه بواسطة الذكاء الاصطناعي. النص الخام: ",
             error_quiz_empty: "فشل إنشاء الاختبار: أرجع الذكاء الاصطناعي مصفوفة JSON فارغة أو غير متوقعة.",
             error_quiz_invalid_response: "فشل إنشاء الاختبار: أرجع الذكاء الاصطناعي استجابة غير صالحة. يرجى المحاولة مرة أخرى أو تبسيط محتوى المستند.",
             error_file_processing: "خطأ في معالجة الملف: {error}",
             error_unsupported_file: "نوع الملف غير مدعوم. يرجى تحميل ملف PDF أو ملف نصي.",
             error_empty_file: "يبدو أن الملف المرفوع فارغ.",
-            error_file_unreadable: "الملف ده مقدرتش أقراه. النص طلع حروف ورموز متفرقة، ومقدرتش أقراه من الصور كمان. ارفعي سكان أوضح أو صورة واضحة للصفحات.",
-            file_read_as_images: "الملف '{fileName}' ({fileSize}) جاهز. نصه مش مقروء مباشرة، فسمير هيبص على صور الصفحات عشان يجاوب على أسئلتك.",
-            error_photo_needs_signin: "قراءة صورة أو صفحة مصوّرة محتاجة حساب. سجّلي دخول (مجاني) واسألي تاني: سمير بيقرا الصورة نفسها بدل ما يخمّن من نص.",
-            photo_ready_message: "الصورة '{fileName}' ({fileSize}) جاهزة. سمير بيقرا الصورة نفسها عشان يجاوب على أسئلتك.",
+            error_file_unreadable: "تعذّرت قراءة هذا الملف. ظهر النص حروفًا ورموزًا متفرقة، وتعذّرت قراءته من الصور أيضًا. ارفعي نسخة ممسوحة أوضح أو صورة واضحة للصفحات.",
+            file_read_as_images: "الملف '{fileName}' ({fileSize}) جاهز. نصه غير مقروء مباشرة، لذا سينظر سمير إلى صور الصفحات للإجابة عن أسئلتك.",
+            error_photo_needs_signin: "قراءة صورة أو صفحة مصوّرة تتطلب حسابًا. سجّلي الدخول (مجانًا) واسألي مرة أخرى: سمير يقرأ الصورة نفسها بدلًا من التخمين من النص.",
+            photo_ready_message: "الصورة '{fileName}' ({fileSize}) جاهزة. يقرأ سمير الصورة نفسها للإجابة عن أسئلتك.",
             error_file_too_large: "الملف كبير جداً. الحد الأقصى لحجم الملف هو 100 ميجابايت.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. يتطلب سيرفر PDF السريع (ضعي عنوانه في شاشة الرفع وحاولي مرة أخرى). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
             file_processed_success: "تم معالجة الملف '{fileName}' بنجاح!",
             file_loaded_message: "تم تحميل الملف '{fileName}' ({fileSize}). يمكنك الآن طرح الأسئلة حوله.",
             mode_label: "الوضع",
@@ -339,7 +339,7 @@ const translations = {
             error_photo_needs_signin: "Leer una foto o una página escaneada necesita una cuenta. Inicia sesión (es gratis) y vuelve a preguntar: Samir lee la imagen misma en vez de adivinar desde el texto.",
             photo_ready_message: "La foto '{fileName}' ({fileSize}) está lista. Samir lee la imagen para responder a tus preguntas.",
             error_file_too_large: "El archivo es demasiado grande. El tamaño máximo es de 100 MB.",
-            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. لازم السيرفر السريع (حطي عنوانه في شاشة الرفع وجربي تاني). مع السيرفر بيشتغل لحد ١٠٠ ميجا.",
+            error_file_needs_server: "This file is over 60 MB. Reading it inside the phone browser is not safe, so it needs the fast PDF server (set its address in the upload screen, then try again). Up to 100 MB works with the server. | الملف أكبر من ٦٠ ميجا. يتطلب سيرفر PDF السريع (ضعي عنوانه في شاشة الرفع وحاولي مرة أخرى). مع السيرفر يعمل حتى ١٠٠ ميجابايت.",
             file_processed_success: "¡Archivo '{fileName}' procesado con éxito!",
             file_loaded_message: "El archivo '{fileName}' ({fileSize}) ha sido cargado. Ahora puedes hacer preguntas sobre él.",
             mode_label: "Modo",
@@ -509,7 +509,7 @@ async function ensurePdfPassword(pdfjsLib, arrayBuffer, lang) {
             if (attempt === 3) break;
             const wrong = e.code === 2 || attempt > 0;
             const msg = lang === 'ar'
-                ? (wrong ? 'كلمة السر غلط. اكتبيها تاني:' : 'الملف ده عليه كلمة سر. اكتبي كلمة السر عشان أفتحه:')
+                ? (wrong ? 'كلمة السر غير صحيحة. اكتبيها مرة أخرى:' : 'هذا الملف محمي بكلمة سر. اكتبي كلمة السر لأفتحه:')
                 : (wrong ? 'Wrong password. Try again:' : 'This PDF is locked with a password. Enter it to open the file:');
             const entered = typeof window !== 'undefined' ? window.prompt(msg) : null;
             if (entered === null || entered === '') break;
@@ -517,7 +517,7 @@ async function ensurePdfPassword(pdfjsLib, arrayBuffer, lang) {
         }
     }
     const err = new Error(lang === 'ar'
-        ? 'الملف ده محمي بكلمة سر ومقدرتش أفتحه. اكتبي كلمة السر الصح، أو احفظي نسخة من الملف من غير كلمة سر وارفعيها.'
+        ? 'هذا الملف محمي بكلمة سر وتعذّر فتحه. اكتبي كلمة السر الصحيحة، أو احفظي نسخة من الملف دون كلمة سر وارفعيها.'
         : 'This PDF is protected by a password and could not be opened. Enter the right password, or save a copy without a password and upload that.');
     err.name = 'PdfLockedError';
     throw err;
@@ -532,7 +532,7 @@ function askPdfRange(total, lang) {
     PDF_RANGE = { from: 1, to: Math.min(total, 50) };
     if (total <= 50 || typeof window === 'undefined') { PDF_RANGE.to = total; return PDF_RANGE; }
     const msg = lang === 'ar'
-        ? `الملف ده ${total} صفحة. اكتبي الصفحات اللي عايزة أقراها (مثلا 1-50 أو 120-200) أو اكتبي "الكل". القراءة بتاخد وقت على الموبايل.`
+        ? `هذا الملف ${total} صفحة. اكتبي الصفحات التي تريدين قراءتها (مثلًا 1-50 أو 120-200) أو اكتبي "الكل". تستغرق القراءة وقتًا على الهاتف.`
         : `This file has ${total} pages. Which pages should I read (for example 1-50 or 120-200)? Type "all" for everything. Reading takes time on a phone.`;
     const v = (window.prompt(msg, `1-${Math.min(total, 50)}`) || '').trim().toLowerCase();
     if (v === 'all' || v === 'الكل') { PDF_RANGE = { from: 1, to: total }; return PDF_RANGE; }
@@ -778,7 +778,7 @@ const SCHED_TEXT = {
         importing: 'جارٍ الاستيراد من الصورة...', noItems: 'لا توجد عناصر بعد.', remove: 'احذف',
         dailyReport: 'تقرير اليوم', copyReport: 'انسخ التقرير',
         importedOk: 'تم استيراد الجدول من الصورة.', importFail: 'تعذّر الاستيراد من الصورة. جرّبي صورة أوضح أو إضاءة أفضل.',
-        windowFail: 'الوقت بين نهاية المدرسة والنوم مش كفاية.', planGenerated: 'تم إنشاء الخطة',
+        windowFail: 'الوقت بين نهاية المدرسة والنوم غير كافٍ.', planGenerated: 'تم إنشاء الخطة',
         reportCopied: 'تم نسخ تقرير اليوم.',
         alarmStart: (s) => `بداية ${s}`, alarmFinish: (s) => `نهاية ${s}`,
         reportText: (d, done, total, tasks) => `تقرير ${d}: أنجزت ${done}/${total}. المهام: ${tasks}`,
@@ -823,7 +823,7 @@ const TRACK_TEXT = {
     },
     ar: {
         noData: 'لا توجد بيانات متابعة',
-        noDataNote: 'اعملي اختبار عشان تشوفي تقدمك هنا!',
+        noDataNote: 'أجري اختبارًا لترين تقدمك هنا!',
         analytics: 'التحليلات', week: 'أسبوع', month: 'شهر', year: 'سنة',
         student: (name, id) => `الطالب ${name} (ID: ${id})`,
         performanceLevel: 'مستوى الأداء', accuracy: (p) => `دقة ${p}%`,
@@ -836,7 +836,7 @@ const TRACK_TEXT = {
         topWeak: 'أكثر نقاط الضعف', topStrong: 'أكثر نقاط القوة',
         noWeak: 'لا توجد نقاط ضعف مسجلة بعد.', noStrong: 'لا توجد نقاط قوة مسجلة بعد.',
         recommendation: 'التوصية:',
-        recWeak: (topics) => `ركّزي على مراجعة المواضيع اللي غلطتي فيها، وتحديداً: ${topics}. جرّبي المحقق (Detective Clue Chat) عشان تشتغلي عليها خطوة بخطوة.`,
+        recWeak: (topics) => `ركّزي على مراجعة الموضوعات التي أخطأتِ فيها، وتحديدًا: ${topics}. جرّبي المحقق (Detective Clue Chat) للعمل عليها خطوة بخطوة.`,
         recStrong: 'تقدم ممتاز! نقاط قوتك ثابتة. تحدّي نفسك باختبار جديد في مادة تانية، أو ارفعي مادة جديدة.',
     },
     es: {
@@ -869,7 +869,7 @@ const GROUPS_TEXT = {
 // --- Community screen text ---------------------------------------------------
 const COMM_TEXT = {
     en: { newPost: 'New Post', newAnnouncement: 'New Announcement', title: 'Title', write: 'Write something...', announcement: 'Announcement', publish: 'Publish', noPosts: 'No posts yet.', by: (a, w) => `by ${a} • ${w}` },
-    ar: { newPost: 'منشور جديد', newAnnouncement: 'إعلان جديد', title: 'العنوان', write: 'اكتبي حاجة...', announcement: 'إعلان', publish: 'انشر', noPosts: 'لا توجد منشورات بعد.', by: (a, w) => `بواسطة ${a} • ${w}` },
+    ar: { newPost: 'منشور جديد', newAnnouncement: 'إعلان جديد', title: 'العنوان', write: 'اكتبي شيئًا...', announcement: 'إعلان', publish: 'انشر', noPosts: 'لا توجد منشورات بعد.', by: (a, w) => `بواسطة ${a} • ${w}` },
     es: { newPost: 'Nueva publicación', newAnnouncement: 'Nuevo anuncio', title: 'Título', write: 'Escribe algo...', announcement: 'Anuncio', publish: 'Publicar', noPosts: 'Todavía no hay publicaciones.', by: (a, w) => `por ${a} • ${w}` },
 };
 
@@ -3492,7 +3492,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     if (!backendAvailable) {
                         console.warn('Backend not available, falling back to client-side processing');
                         if (hasCustomBackendUrl()) {
-                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | مقدرتش أوصل للسيرفر السريع بتاعك. تأكدي إنه شغال والرابط شغال. هقرا من المتصفح وده أبطأ.`);
+                            setError(`Can't reach your fast PDF server (${getBackendUrl()}). Is it running and the tunnel open? Reading in the browser instead, which is slower. | تعذّر الوصول إلى سيرفر PDF السريع الخاص بك. تأكدي من أنه يعمل وأن الرابط صالح. ستتم القراءة من المتصفح، وهي أبطأ.`);
                         }
                         // Fallback to client-side processing
                         // FOLLOWING USER'S PATTERN: extractPDFText() → if empty → performOCR()
@@ -3650,7 +3650,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                     }
                 } catch (pdfError) {
                     if (pdfError && (pdfError.name === 'PdfLockedError' || pdfError.name === 'PasswordException')) {
-                        setError(pdfError.name === 'PdfLockedError' ? pdfError.message : (lang === 'ar' ? 'الملف ده محمي بكلمة سر.' : 'This PDF is protected by a password.'));
+                        setError(pdfError.name === 'PdfLockedError' ? pdfError.message : (lang === 'ar' ? 'هذا الملف محمي بكلمة سر.' : 'This PDF is protected by a password.'));
                         setLoading(false);
                         return;
                     }
@@ -3778,7 +3778,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         // A module that cannot be fetched is a site problem, not a problem with her file.
                         const moduleFailed = /dynamically imported module|Importing a module script failed|module script failed/i.test(String(errorMsg));
                         setError(moduleFailed
-                            ? 'The PDF reader could not load. This happens when the site is updated while the page is open. Reload the page and upload the file again. | قارئ ملفات PDF مش اتحمل. ده بيحصل لما الموقع يتحدث والصفحة مفتوحة. اعملي تحديث للصفحة وارفعي الملف تاني.'
+                            ? 'The PDF reader could not load. This happens when the site is updated while the page is open. Reload the page and upload the file again. | تعذّر تحميل قارئ ملفات PDF. يحدث هذا عند تحديث الموقع والصفحة مفتوحة. حدّثي الصفحة وارفعي الملف مرة أخرى.'
                             : `PDF processing failed completely: ${errorMsg}. The PDF might be corrupted, password-protected, or contain only images.`);
                     setLoading(false);
                     return;
@@ -4020,7 +4020,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
         // reason to demand an account, and the function accepts the site's own key.
         if (fileContent && sameUpload && canGivePicture && wantPicture) {
             const ar = lang === 'ar' || /[\u0600-\u06FF]/.test(currentInput);
-            const noteBase = ar ? 'بصّ على صور الصفحات دلوقتي' : 'I am looking at the page images now';
+            const noteBase = ar ? 'أنظر إلى صور الصفحات الآن' : 'I am looking at the page images now';
             try {
                 // A visitor who is not signed in gets the picture read too: askVision uses the
                 // site's own key for that, the same way the guest text answers work.
@@ -4046,7 +4046,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                         ? t('error_file_unreadable')
                         : (/429|busy|limit/i.test(m)
                             ? 'The AI tutor is busy or the daily limit was reached. Try again in a minute. | سمير مشغول أو خلص الحد اليومي. جربي بعد دقيقة.'
-                            : 'I could not look at the page images this time. Please try again. | معرفتش أبص على صور الصفحات المرة دي. جربي تاني.')));
+                            : 'I could not look at the page images this time. Please try again. | تعذّر عليّ النظر إلى صور الصفحات هذه المرة. حاولي مرة أخرى.')));
             } finally {
                 setIsLoading(false);
             }
@@ -4187,7 +4187,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 // answer language has to be added here too, or the model answers in the language
                 // of the question instead of the language of the screen.
                 const UI_LANG_LABEL = lang === 'ar'
-                    ? 'Arabic (Egyptian Arabic, the way an Egyptian teacher speaks)'
+                    ? 'Modern Standard Arabic (formal written Arabic, the language of school textbooks; never Egyptian colloquial)'
                     : lang === 'es' ? 'Spanish' : 'English';
                 const strictPrompt = await getStrictPDFPrompt(
                     userId,
@@ -4235,7 +4235,7 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             // Build System Prompt based on Mode
             const userLang = detectLanguage(currentInput);
             const ANSWER_LANG = lang === 'ar'
-                ? 'Arabic (Egyptian Arabic, the way an Egyptian teacher speaks)'
+                ? 'Modern Standard Arabic (formal written Arabic, the language of school textbooks; never Egyptian colloquial)'
                 : lang === 'es' ? 'Spanish' : 'English';
             let systemPrompt = `You are Samir, an AI tutor for school students. You are BILINGUAL (Arabic + English).
 ANSWER LANGUAGE, unless the student explicitly asks for another language: reply in ${ANSWER_LANG}. This holds even when the question itself is written in a different language. Do not switch language because the question is in another language; switch only when the student asks you to.
@@ -4357,6 +4357,7 @@ ${scanned} of this book's pages were read from pictures rather than from text, a
             // outweighed by the language of the question itself.
             systemPrompt += `\n\n[LANGUAGE]
 Write your whole answer in ${ANSWER_LANG}. The question may be written in a different language; that does not change the answer language. Switch only if the student asks you to.
+When the answer language is Arabic, use Modern Standard Arabic only. Never use Egyptian dialect words (for example: إزاي، عايز، كده، مش، بتاع، دلوقتي، عشان، خليك). Write as a school textbook writes.
 [/LANGUAGE]`;
             
             if (memoryContext) {
@@ -4443,13 +4444,13 @@ The document may contain more than one passage, text, question or exercise, each
                 const { images, pages: used } = await renderForQuestion(lastUploadedFile, currentInput, loadPdfJs, PDF_WORKER_URL, pagesV);
                 const vAnswer = await askVision({ question: currentInput, images, pages: used, fileName: fileContent.name, lang, subject: subjectOfCurrentBook() });
                 const noticeV = arV
-                    ? `صفحة ${used.join(', ')} من الملف اتبعتت كصورة عشان فيها مسألة أو شكل مش بيتقرا كنص، عشان كده الإجابة دي جاية من الصورة.`
+                    ? `أُرسلت صفحة ${used.join(', ')} من الملف كصورة لأنها تحتوي على مسألة أو شكل لا يُقرأ كنص، لذلك جاءت هذه الإجابة من الصورة.`
                     : `Page ${used.join(', ')} of the file was sent as a picture because it holds a problem or a figure that does not read as text, so this answer comes from the picture.`;
                 return `${vAnswer}\n\n${noticeV}`;
             } catch (ve2) {
                 console.warn('Picture route failed:', ve2?.message || ve2);
                 return `${answerText}\n\n${arV
-                    ? 'حاولت أبص على الصفحة كصورة عشان أتأكد، ومعرفتش أقراها المرة دي، فمش هأكد إن المعلومة مش موجودة. جرّب تسأل تاني أو راجع الصفحة من الكتاب.'
+                    ? 'حاولت النظر إلى الصفحة كصورة للتأكد، وتعذّرت قراءتها هذه المرة، لذا لن أؤكد أن المعلومة غير موجودة. جرّب السؤال مرة أخرى أو راجع الصفحة في الكتاب.'
                     : 'I tried to look at the page as a picture to check, and could not read it this time, so I will not claim the information is missing. Try again, or check the page in the book.'}`;
             }
         };
@@ -4515,7 +4516,7 @@ The document may contain more than one passage, text, question or exercise, each
             let out = await escalateToPicture(answerText);
             if (looksLikeEcho(out)) {
                 out = (lang === 'ar' || /[\u0600-\u06FF]/.test(currentInput))
-                    ? 'مش قادر أطلع الإجابة من النص ده دلوقتي. جرّب تسألني بطريقة تانية، أو تسأل عن حاجة محددة في الكتاب.'
+                    ? 'لا أستطيع استخراج الإجابة من هذا النص الآن. جرّب أن تسألني بطريقة أخرى، أو عن شيء محدد في الكتاب.'
                     : 'I could not turn that into an answer right now. Try asking in a different way, or about something specific in the book.';
             }
             return namePassageInAnswer(out);
@@ -4771,21 +4772,21 @@ The document may contain more than one passage, text, question or exercise, each
             const errMsg = (en, ar, es) => (lang === 'ar' ? ar : lang === 'es' ? es : en);
             // Add helpful hints based on error type
             if (errorMessage.includes('API Key')) {
-                userMessage = errMsg('❌ The AI service is not available right now. Please try again in a moment.', '❌ خدمة الذكاء الاصطناعي مش متاحة دلوقتي. جربي تاني بعد لحظة.', '❌ El servicio de IA no está disponible ahora. Inténtalo de nuevo en un momento.');
+                userMessage = errMsg('❌ The AI service is not available right now. Please try again in a moment.', '❌ خدمة الذكاء الاصطناعي غير متاحة الآن. حاولي مرة أخرى بعد قليل.', '❌ El servicio de IA no está disponible ahora. Inténtalo de nuevo en un momento.');
             } else if (errorMessage.includes('404') || errorMessage.includes('not found')) {
-                userMessage = errMsg('❌ The AI service could not handle that request. Please try again in a moment.', '❌ خدمة الذكاء الاصطناعي مش قادرة ترد دلوقتي. جربي تاني بعد لحظة.', '❌ El servicio de IA no pudo atender esa solicitud. Inténtalo de nuevo en un momento.');
+                userMessage = errMsg('❌ The AI service could not handle that request. Please try again in a moment.', '❌ تعذّر على خدمة الذكاء الاصطناعي الرد الآن. حاولي مرة أخرى بعد قليل.', '❌ El servicio de IA no pudo atender esa solicitud. Inténtalo de nuevo en un momento.');
             } else if (errorMessage.includes('timeout')) {
-                userMessage = errMsg('❌ Request timed out. The AI is slow or unavailable. Try again in a moment.', '❌ الطلب اتأخر. سمير مشغول أو مش متاح دلوقتي. جربي تاني بعد لحظة.', '❌ La solicitud tardó demasiado. La IA está lenta o no disponible. Inténtalo en un momento.');
+                userMessage = errMsg('❌ Request timed out. The AI is slow or unavailable. Try again in a moment.', '❌ استغرق الطلب وقتًا طويلًا. سمير مشغول أو غير متاح الآن. حاولي مرة أخرى بعد قليل.', '❌ La solicitud tardó demasiado. La IA está lenta o no disponible. Inténtalo en un momento.');
             } else if (/401|Unauthorized|sign in/i.test(errorMessage)) {
-                userMessage = errMsg('❌ You are not signed in, so the AI tutor cannot answer. Please sign in and try again.', '❌ لازم تسجلي دخول عشان سمير يرد. سجلي دخول وجربي تاني.', '❌ No has iniciado sesión, así que Samir no puede responder. Inicia sesión e inténtalo de nuevo.');
+                userMessage = errMsg('❌ You are not signed in, so the AI tutor cannot answer. Please sign in and try again.', '❌ يجب تسجيل الدخول ليرد سمير. سجّلي الدخول وحاولي مرة أخرى.', '❌ No has iniciado sesión, así que Samir no puede responder. Inicia sesión e inténtalo de nuevo.');
             } else if (/413|too large|too long|context/i.test(errorMessage)) {
                 userMessage = errMsg('❌ The book is too big to send in one question. Ask about a smaller part (a lesson or page numbers).', '❌ الكتاب كبير على سؤال واحد. اسألي عن جزء أصغر (درس أو أرقام صفحات).', '❌ El libro es demasiado grande para una sola pregunta. Pregunta por una parte más pequeña (una lección o números de página).');
             } else if (/429|Rate limit|limit reached|busy|503/i.test(errorMessage)) {
                 userMessage = errMsg('❌ The AI tutor is busy or the daily limit was reached. Please try again in a minute.', '❌ سمير مشغول أو خلص الحد اليومي. جربي بعد دقيقة.', '❌ Samir está ocupado o se alcanzó el límite diario. Inténtalo de nuevo en un minuto.');
             } else if (/Failed to fetch|NetworkError|Load failed/i.test(errorMessage)) {
-                userMessage = errMsg('❌ Could not reach the server. Check your internet connection and try again.', '❌ مقدرتش أوصل للسيرفر. اتأكدي من النت وجربي تاني.', '❌ No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
+                userMessage = errMsg('❌ Could not reach the server. Check your internet connection and try again.', '❌ تعذّر الوصول إلى السيرفر. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.', '❌ No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
             } else {
-                userMessage = errMsg('❌ Something went wrong. Try again. ', '❌ حصلت مشكلة. جربي تاني. ', '❌ Algo salió mal. Inténtalo de nuevo. ') + '(' + String(errorMessage).slice(0, 80) + ')';
+                userMessage = errMsg('❌ Something went wrong. Try again. ', '❌ حدث خطأ. حاولي مرة أخرى. ', '❌ Algo salió mal. Inténtalo de nuevo. ') + '(' + String(errorMessage).slice(0, 80) + ')';
             }
             
             setError(userMessage);
@@ -5960,14 +5961,14 @@ ${documentText}
     // where the student's files are: the Tutor screen and the Chats screen.
     // Every string these two components show, in the three languages, in one place.
     const L3 = {
-        ar: { all: 'الكل', myBooks: 'كتبي', noBooks: 'مفيش كتب لسه. اضغطي على زر «ارفع ملف» تحت عشان ترفعي أول كتاب.', noBooksPlain: 'مفيش كتب لسه.', uploadFile: 'ارفع ملف', photoScan: 'صورة أو سكان للصفحة', noBooksTab: 'مفيش كتب في التاب ده.', subject: 'المادة:', subjectGuess: 'المادة (اتوقّعت من اسم الملف، غيّرها لو غلط):', newChat: '+ محادثة' },
+        ar: { all: 'الكل', myBooks: 'كتبي', noBooks: 'لا توجد كتب بعد. اضغطي على زر «ارفع ملف» بالأسفل لترفعي أول كتاب.', noBooksPlain: 'لا توجد كتب بعد.', uploadFile: 'ارفع ملف', photoScan: 'صورة أو سكان للصفحة', noBooksTab: 'لا توجد كتب في هذا التبويب.', subject: 'المادة:', subjectGuess: 'المادة (خُمّنت من اسم الملف، يمكنك تغييرها):', newChat: '+ محادثة' },
         en: { all: 'All', myBooks: 'My books', noBooks: 'No books yet. Tap the "Upload a file" button below to add your first book.', noBooksPlain: 'No books yet.', uploadFile: 'Upload a file', photoScan: 'Photo or scan of a page', noBooksTab: 'No books in this tab.', subject: 'Subject:', subjectGuess: 'Subject (guessed from the file name, change it if wrong):', newChat: '+ New Chat' },
         es: { all: 'Todo', myBooks: 'Mis libros', noBooks: 'Aún no hay libros. Toca el botón "Subir un archivo" de abajo para añadir tu primer libro.', noBooksPlain: 'Aún no hay libros.', uploadFile: 'Subir un archivo', photoScan: 'Foto o escaneo de una página', noBooksTab: 'No hay libros en esta pestaña.', subject: 'Materia:', subjectGuess: 'Materia (deducida del nombre del archivo, cámbiala si no es correcta):', newChat: '+ Nuevo chat' },
     };
     const L = L3[lang] || L3.en;
 
     const CHAT_TR = {
-        ar: { back: 'رجوع', newChat: 'محادثة جديدة', replaceFile: 'تغيير الملف', dropUpload: 'اسحب الملف هنا أو اضغط للرفع', photoScan: 'صورة أو سكان للصفحة', fastServer: 'سيرفر PDF سريع (اختياري)', emptyChat: 'ارفع مستند عشان تبدأ المحادثة مع سمير', placeholder: 'اكتب رسالتك...', uploadFirst: 'ارفع ملف للبدء...', rtl: true },
+        ar: { back: 'رجوع', newChat: 'محادثة جديدة', replaceFile: 'تغيير الملف', dropUpload: 'اسحب الملف هنا أو اضغط للرفع', photoScan: 'صورة أو سكان للصفحة', fastServer: 'سيرفر PDF سريع (اختياري)', emptyChat: 'ارفع مستندًا لتبدأ المحادثة مع سمير', placeholder: 'اكتب رسالتك...', uploadFirst: 'ارفع ملف للبدء...', rtl: true },
         en: { back: 'Back', newChat: 'New chat', replaceFile: 'Replace File', dropUpload: 'Drag & drop or click to upload', photoScan: 'Photo or scan of a page', fastServer: 'Fast PDF server (optional)', emptyChat: 'Upload a document to start chatting with Samir', placeholder: 'Type your message...', uploadFirst: 'Upload a file to begin...' },
         es: { back: 'Atrás', newChat: 'Nuevo chat', replaceFile: 'Cambiar archivo', dropUpload: 'Arrastra o haz clic para subir', photoScan: 'Foto o escaneo de una página', fastServer: 'Servidor PDF rápido (opcional)', emptyChat: 'Sube un documento para empezar a hablar con Samir', placeholder: 'Escribe tu mensaje...', uploadFirst: 'Sube un archivo para empezar...' },
     };
@@ -6563,7 +6564,7 @@ ${documentText}
                             <span className="block truncate" title={b.name}>{b.name}</span>
                             <span className="text-amber-700">
                                 {b.failed
-                                    ? (lang === 'ar' ? 'وقفت القراءة، هنحاول تاني' : 'Reading stopped, will retry')
+                                    ? (lang === 'ar' ? 'توقفت القراءة، وسنحاول مرة أخرى' : 'Reading stopped, will retry')
                                     : b.finished
                                         ? (lang === 'ar' ? `خلصت قراءة ${b.total} صفحة` : `Finished reading ${b.total} pages`)
                                         : (lang === 'ar'

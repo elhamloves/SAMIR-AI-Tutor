@@ -118,7 +118,7 @@ const tutorSystem = (images, pages, fileName) =>
     `Never rename a term: keep «المعكوس الجمعي»، «م.م.أ»، «جيجا بايت» exactly as printed. ` +
     `Keep every symbol in the direction printed on the page: < > ≥ ≤ stay as they are. ` +
     `Write a question's number in parentheses, like «(13)»، and never treat it as a result or an equals value. ` +
-    `Reply in the same language as the question (Egyptian Arabic if the question is Arabic). Keep it short and clear.`;
+    `Reply in the same language as the question (Modern Standard Arabic if the question is Arabic; never Egyptian dialect). Keep it short and clear.`;
 
 export const askVision = async ({ question, images, pages, fileName, lang, subject }) => {
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;

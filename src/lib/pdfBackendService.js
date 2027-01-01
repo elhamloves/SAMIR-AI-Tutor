@@ -24,7 +24,7 @@ export function setBackendUrl(u) {
 export function configureBackendUrl(lang) {
     const cur = getBackendUrl();
     const msg = lang === 'ar'
-        ? 'عنوان السيرفر السريع (مثلا https://xxxx.trycloudflare.com). سيبيه فاضي لو مش عايزة تستخدميه:'
+        ? 'عنوان سيرفر PDF السريع (مثلًا https://xxxx.trycloudflare.com). اتركيه فارغًا إن لم ترغبي في استخدامه:'
         : 'Fast PDF server address (for example https://xxxx.trycloudflare.com). Leave empty to turn it off:';
     const v = window.prompt(msg, cur);
     if (v === null) return null;

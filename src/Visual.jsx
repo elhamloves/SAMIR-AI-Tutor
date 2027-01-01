@@ -47,18 +47,18 @@ export default function Visual({ lang, pages, lessonName }) {
       if (aiReady) {
         for (const b of batches(pages, 4500).slice(0, 4)) {
           const out = await aiChat([
-            { role: 'system', content: 'Turn the text into a mind map. Use ONLY the text. Reply with a JSON array only: [{"title":"short topic (max 4 words)","icon":"one emoji","points":["very short point (max 10 words)", "..."],"page":N}]. 2-4 topics, 2-3 points each. Same language as the text.' },
+            { role: 'system', content: 'Turn the text into a mind map. Use ONLY the text. Reply with a JSON array only: [{"title":"short topic (max 4 words)","icon":"one emoji","points":["very short point (max 10 words)", "..."],"page":N}]. 2-4 topics, 2-3 points each. Same language as the text. If the language is Arabic, write in Modern Standard Arabic only, never Egyptian dialect.' },
             { role: 'user', content: asSource(b) },
           ], { arabic: isArabic(b[0].text), max: 900 });
           (parseJSONLoose(out) || []).forEach((x) => x && x.title && map.push({ ...x, points: (x.points || []).slice(0, 3) }));
         }
       } else {
         pages.slice(0, 8).forEach((pg) => { const s = sentences(pg.text); if (s.length) map.push({ title: `${tr(lang, 'Page', 'صفحة')} ${pg.page}`, icon: '📄', points: s.slice(0, 2).map((x) => x.slice(0, 90)), page: pg.page }); });
-        setNote(tr(lang, 'AI is not connected yet. This is the basic version; AI will make shorter, smarter maps.', 'الذكاء الاصطناعي لسه مش متوصل. دي النسخة الأساسية، والذكاء هيعمل خرائط أقصر وأذكى.'));
+        setNote(tr(lang, 'AI is not connected yet. This is the basic version; AI will make shorter, smarter maps.', 'الذكاء الاصطناعي غير متصل بعد. هذه هي النسخة الأساسية، وسيُنشئ الذكاء الاصطناعي خرائط أقصر وأذكى.'));
       }
       const steps = pages.flatMap((pg) => sentences(pg.text).slice(0, 4).map((s) => ({ text: s.slice(0, 160), page: pg.page }))).slice(0, 40);
       const d = { map, steps }; setData(d); localStorage.setItem(key, JSON.stringify(d)); setI(0); S.logActivity(1);
-    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? tr(lang, 'AI is not connected yet.', 'الذكاء الاصطناعي لسه مش متوصل.') : tr(lang, 'Could not build it. Try again.', 'معرفتش أعملها. جرب تاني.')); }
+    } catch (e) { setNote(e.message === 'AI_NOT_CONNECTED' ? tr(lang, 'AI is not connected yet.', 'الذكاء الاصطناعي غير متصل بعد.') : tr(lang, 'Could not build it. Try again.', 'تعذّر إنشاؤها. حاول مرة أخرى.')); }
     setBusy(false);
   };
   const stepsFromPages = useMemo(() => pages.flatMap((pg) => sentences(pg.text).slice(0, 4).map((s) => ({ text: s.slice(0, 160), page: pg.page }))).slice(0, 40), [pages]);
@@ -71,7 +71,7 @@ export default function Visual({ lang, pages, lessonName }) {
         <button type="button" onClick={() => setView('steps')} className={`rounded-xl py-2.5 text-xs font-bold ${view === 'steps' ? 'samir-btn-gold' : 'samir-card text-white/80'}`}>👣 {tr(lang, 'Step cards', 'كروت خطوة بخطوة')}</button>
         <button type="button" onClick={() => setView('map')} className={`rounded-xl py-2.5 text-xs font-bold ${view === 'map' ? 'samir-btn-gold' : 'samir-card text-white/80'}`}>🗺️ {tr(lang, 'Mind map', 'خريطة ذهنية')}</button>
       </div>
-      {view === 'map' && <button type="button" disabled={busy} onClick={build} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : tr(lang, data?.map?.length ? 'Rebuild the map' : 'Make a mind map', data?.map?.length ? 'اعمل الخريطة تاني' : 'اعمل خريطة ذهنية')}</button>}
+      {view === 'map' && <button type="button" disabled={busy} onClick={build} className="samir-btn-gold rounded-2xl w-full py-3 font-bold text-sm">{busy ? '…' : tr(lang, data?.map?.length ? 'Rebuild the map' : 'Make a mind map', data?.map?.length ? 'أنشئ الخريطة مرة أخرى' : 'اعمل خريطة ذهنية')}</button>}
       {note && <p className="text-xs text-amber-200/90 bg-amber-300/10 border border-amber-300/25 rounded-xl p-3">{note}</p>}
       {view === 'steps' && (steps.length ? (
         <div className="samir-card rounded-2xl p-5">
