@@ -20,6 +20,11 @@ const COPY = {
       ['AI services', [
         'To answer you, the app sends your question and the few most relevant lesson passages to third-party AI services, which process it to produce the answer.',
       ]],
+      ['Telegram reports', [
+        'If you link a Telegram account, we store that chat\'s id with your Samir account, so the daily report goes to the same account you use on the site.',
+        'The report carries your numbers for the day, your plan for tomorrow and a link to the app. It goes out once a day, at your study hour.',
+        'To stop it and remove the stored chat id, send /stop to the bot, or unlink the chat in the app. Deleting your account removes it too.',
+      ]],
       ['Children', [
         'Many Samir users are children. If you are under 18, please use Samir with a parent, guardian or teacher.',
         'A parent or guardian can contact us from the About page at samir-tutor-sigma.vercel.app/about.html to ask what data we hold about their child, or to have it deleted.',
