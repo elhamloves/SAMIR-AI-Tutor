@@ -572,18 +572,24 @@ Deno.serve(async (req)=>{
     // Handles the ?start=judge_demo deep link and the chat it creates. Returns null for every other
     // chat, so the ordinary bot below is untouched; with the switch off this block does nothing.
     if (JUDGE_DEMO_ENABLED) {
-      const demo = await handleJudgeDemo({
-        db,
-        chatId,
-        text,
-        cmd,
-        arg,
-        tgLang: guess,
-        preview,
-        outbox,
-        send,
-        appUrl: APP_URL
-      });
+      let demo: any = null;
+      try {
+        demo = await handleJudgeDemo({
+          db,
+          chatId,
+          text,
+          cmd,
+          arg,
+          tgLang: guess,
+          preview,
+          outbox,
+          send,
+          appUrl: APP_URL
+        });
+      } catch (e) {
+        // A demo failure must never take the ordinary bot down with it: log it and carry on below.
+        console.error("judge demo failed:", String(e));
+      }
       if (demo) return json({
         ...demo,
         ...preview ? {
