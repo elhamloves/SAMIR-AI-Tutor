@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { formatMath } from '../lib/mathText';
+import { renderRich } from '../lib/markdownLite';
 import { configureBackendUrl, getBackendUrl } from '../lib/pdfBackendService';
 
 function isArabic(text) {
@@ -205,7 +206,7 @@ const ChatInterface = ({
                                     </p>
                                 )}
                                 <p className="chat-bubble whitespace-pre-wrap text-[16px] leading-relaxed" style={{ color: '#ffffff' }} dir="auto">
-                                    {formatMath(msg.parts[0]?.text)}
+                                    {renderRich(formatMath(msg.parts[0]?.text))}
                                 </p>
                             </div>
                         </div>
