@@ -204,6 +204,8 @@ export const verifyNumbers = async ({ answer, question }) => {
 const PAGE_WORD = '(?:p\\.|pp\\.|page|pages|صفحة|صفحات|الصفحة|الصفحات|ص|pág\\.|página)';
 const REF_IN_PARENS = new RegExp('\\(\\s*(' + PAGE_WORD + ')\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*\\s*\\)', 'gi');
 const REF_PLAIN = new RegExp('(^|[\\s،,؛;:.\\-–—])(' + PAGE_WORD + ')\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*', 'gi');
+// «رقم الصفحة: 123» and «page number: 12» put the label first and the number after a colon.
+const REF_LABELLED = /(رقم\s*ال)?(صفحة|صفحات|page\s*number|page\s*no\.?|página)\s*[:：]?\s*\d+(?:\s*[-–,]\s*\d+)*/gi;
 
 export const stripPageRefs = (text, page) => {
     const raw = String(text || '');
@@ -211,6 +213,7 @@ export const stripPageRefs = (text, page) => {
     if (!label) {
         // No page known: a reference the model invented is worse than none, so take it out.
         return raw
+            .replace(REF_LABELLED, '')
             .replace(REF_IN_PARENS, '')
             .replace(REF_PLAIN, (m, sep) => sep)
             .replace(/\s{2,}/g, ' ')
@@ -219,6 +222,12 @@ export const stripPageRefs = (text, page) => {
             .trim();
     }
     return raw
+        .replace(REF_LABELLED, (m) => {
+            const head = m.match(/^((?:رقم\s*ال)?(?:صفحة|صفحات|page\s*number|page\s*no\.?|página))\s*[:：]?/i);
+            const lead = head ? head[1] : 'صفحة';
+            const sep = /[:：]/.test(m) ? ': ' : ' ';
+            return `${lead}${sep}${label}`;
+        })
         .replace(REF_IN_PARENS, (m, w) => `(${w} ${label})`)
         .replace(REF_PLAIN, (m, sep, w) => `${sep}${w} ${label}`)
         .replace(/[ \t]{2,}/g, ' ')
