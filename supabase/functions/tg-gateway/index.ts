@@ -32,6 +32,8 @@ type Report = {
 };
 
 const APP_URL = "https://samir-tutor-sigma.vercel.app";
+const V2_URL = "https://samir-v2.vercel.app";
+const V2_SHOWN = "samir-v2.vercel.app";
 
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
@@ -134,7 +136,8 @@ function compose(c: Candidate, rep: Report | null) {
   }
 
   // 3. The hour, only when it is really theirs, then the door.
-  const solid = c.hour_source === "history" && (c.learned_days ?? 0) >= 4;
+  // A time the student set with /hour is theirs too, even with no history yet.
+  const solid = c.hour_source === "set" || (c.hour_source === "history" && (c.learned_days ?? 0) >= 4);
   const h = hourLabel(c.learned_hour, lang);
   lines.push("");
   lines.push(
@@ -237,5 +240,25 @@ Deno.serve(async (req) => {
     results.push({ user_id: c.user_id, ok: out.ok, error: out.error, learned_hour: c.learned_hour });
   }
 
-  return json({ ok: true, dry, checked: candidates.length, results });
+  // Samir 2: the v2 app's own reminder, its own table. A failure here must never affect the
+  // report pass above, so it runs last and inside a try.
+  const v2: Array<Record<string, unknown>> = [];
+  try {
+    const { data: due2, error: e2 } = await db.rpc("samir_v2_due");
+    if (e2) v2.push({ error: e2.message });
+    for (const r of (due2 ?? []) as Array<{ session_id: string; chat_id: string; hour: number; lang: string | null }>) {
+      const v2ar = String(r.lang ?? "ar").toLowerCase() !== "en";
+      const text = v2ar
+        ? `سمير ٢ — حان وقت مذاكرتك المعتاد.\nافتح التطبيق لتجد خطة اليوم: <a href="${V2_URL}">${V2_SHOWN}</a>`
+        : `Samir 2 — this is your usual study time.\nOpen the app for today's plan: <a href="${V2_URL}">${V2_SHOWN}</a>`;
+      if (dry) { v2.push({ session_id: r.session_id, dry: true, text }); continue; }
+      const out = await send(r.chat_id, text);
+      if (out.ok) await db.rpc("samir_v2_mark_sent", { p_session: r.session_id });
+      v2.push({ session_id: r.session_id, ok: out.ok, error: out.error });
+    }
+  } catch (e) {
+    v2.push({ error: String((e as Error)?.message ?? e) });
+  }
+
+  return json({ ok: true, dry, checked: candidates.length, results, v2 });
 });
