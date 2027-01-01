@@ -222,6 +222,7 @@ const translations = {
             error_file_needs_server: "This file is over 60 MB, which is too big to read on a phone. Try a smaller file.",
             file_processed_success: "File '{fileName}' processed successfully!",
             file_loaded_message: "File '{fileName}' ({fileSize}) has been loaded. You can now ask questions about it.",
+            file_pages_picked_up: "The {pages} pages you had already read are still here, so Samir carries on from where you stopped.",
             mode_label: "Mode",
         },
         ar: {
@@ -283,6 +284,7 @@ const translations = {
             error_file_needs_server: "الملف أكبر من ٦٠ ميجابايت، وهو أكبر من أن يقرأه التطبيق على الهاتف. اختاري ملفًا أصغر.",
             file_processed_success: "تم معالجة الملف '{fileName}' بنجاح!",
             file_loaded_message: "تم تحميل الملف '{fileName}' ({fileSize}). يمكنك الآن طرح الأسئلة حوله.",
+            file_pages_picked_up: "الصفحات التي قرأتها من قبل ({pages} صفحة) محفوظة، ويكمل سمير من حيث توقفت.",
             mode_label: "الوضع",
         },
         es: {
@@ -344,6 +346,7 @@ const translations = {
             error_file_needs_server: "Este archivo pesa más de 60 MB, demasiado para leerlo en el teléfono. Prueba con un archivo más pequeño.",
             file_processed_success: "¡Archivo '{fileName}' procesado con éxito!",
             file_loaded_message: "El archivo '{fileName}' ({fileSize}) ha sido cargado. Ahora puedes hacer preguntas sobre él.",
+            file_pages_picked_up: "Las {pages} páginas que ya habías leído siguen aquí, así que Samir continúa donde lo dejaste.",
             mode_label: "Modo",
         }
 };
@@ -3999,14 +4002,26 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
                 });
             }
             
+            // The pages already read for this same file are picked up, not thrown away: the id is a
+            // hash of the name and the size, so a book read here before has its pages in the database.
+            // Say how many, so a student reopening a long book knows the earlier reading still counts.
+            let pagesPickedUp = 0;
+            if (!imageOnly) {
+                try {
+                    const covRe = await getCoverage(pdfId, BOOK_TOTAL_PAGES || 0);
+                    pagesPickedUp = Number(covRe?.read) || 0;
+                } catch (_) { pagesPickedUp = 0; }
+            }
+
             // Update current chat session with file
             const fileLoadMessage = { 
                 role: 'model', 
-                parts: [{ text: imageOnly
+                parts: [{ text: (imageOnly
                     ? t('photo_ready_message', { fileName: shownName, fileSize: prettySize(file.size) })
                     : (textIsUnreadable
                         ? t('file_read_as_images', { fileName: shownName, fileSize: prettySize(file.size) })
-                        : t('file_loaded_message', { fileName: shownName, fileSize: prettySize(file.size) })) }]
+                        : t('file_loaded_message', { fileName: shownName, fileSize: prettySize(file.size) })))
+                    + (pagesPickedUp > 0 ? ' ' + t('file_pages_picked_up', { pages: String(pagesPickedUp) }) : '') }]
             };
             
             // Update chat session with file and welcome message
