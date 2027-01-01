@@ -864,9 +864,9 @@ const TRACK_TEXT = {
 
 // --- Groups screen text ------------------------------------------------------
 const GROUPS_TEXT = {
-    en: { planned: 'Study groups are a planned feature: this screen is a preview.', groupName: 'Group name', gradeSubject: 'Grade/Subject', create: 'Create Group', enterName: 'Enter a group name', created: 'Group created', none: 'No groups yet.', selectOrCreate: 'Select or create a group.', join: 'Join', members: (list) => `Members: ${list}`, nobody: 'None', message: 'Message', send: 'Send' },
-    ar: { planned: 'مجموعات الدراسة ميزة مخططة: هذه الشاشة معاينة.', groupName: 'اسم المجموعة', gradeSubject: 'الصف/المادة', create: 'أنشئ مجموعة', enterName: 'اكتب اسم المجموعة', created: 'تم إنشاء المجموعة', none: 'لا توجد مجموعات بعد.', selectOrCreate: 'اختر مجموعة أو أنشئ واحدة.', join: 'انضم', members: (list) => `الأعضاء: ${list}`, nobody: 'لا أحد', message: 'رسالة', send: 'أرسل' },
-    es: { planned: 'Los grupos de estudio son una función planificada: esta pantalla es una vista previa.', groupName: 'Nombre del grupo', gradeSubject: 'Curso/Materia', create: 'Crear grupo', enterName: 'Escribe un nombre de grupo', created: 'Grupo creado', none: 'Todavía no hay grupos.', selectOrCreate: 'Selecciona o crea un grupo.', join: 'Unirse', members: (list) => `Miembros: ${list}`, nobody: 'Nadie', message: 'Mensaje', send: 'Enviar' },
+    en: { planned: 'Study groups are a planned feature: this screen is a preview.', localOnly: 'Everything here stays on this device. A group you make is not seen by anyone else, and the names and messages are not sent to Samir.', groupName: 'Group name', gradeSubject: 'Grade/Subject', create: 'Create Group', enterName: 'Enter a group name', created: 'Group created', none: 'No groups yet.', selectOrCreate: 'Select or create a group.', join: 'Join', members: (list) => `Members: ${list}`, nobody: 'None', message: 'Message', send: 'Send' },
+    ar: { planned: 'مجموعات الدراسة ميزة مخططة: هذه الشاشة معاينة.', localOnly: 'كل ما هنا محفوظ على هذا الجهاز فقط. المجموعة التي تنشئها لا يراها أحد غيرك، والأسماء والرسائل لا تُرسل إلى سمير.', groupName: 'اسم المجموعة', gradeSubject: 'الصف/المادة', create: 'أنشئ مجموعة', enterName: 'اكتب اسم المجموعة', created: 'تم إنشاء المجموعة', none: 'لا توجد مجموعات بعد.', selectOrCreate: 'اختر مجموعة أو أنشئ واحدة.', join: 'انضم', members: (list) => `الأعضاء: ${list}`, nobody: 'لا أحد', message: 'رسالة', send: 'أرسل' },
+    es: { planned: 'Los grupos de estudio son una función planificada: esta pantalla es una vista previa.', localOnly: 'Todo lo de esta pantalla se queda en este dispositivo. Nadie más ve el grupo que creas, y los nombres y mensajes no se envían a Samir.', groupName: 'Nombre del grupo', gradeSubject: 'Curso/Materia', create: 'Crear grupo', enterName: 'Escribe un nombre de grupo', created: 'Grupo creado', none: 'Todavía no hay grupos.', selectOrCreate: 'Selecciona o crea un grupo.', join: 'Unirse', members: (list) => `Miembros: ${list}`, nobody: 'Nadie', message: 'Mensaje', send: 'Enviar' },
 };
 
 // --- Community screen text ---------------------------------------------------
@@ -4652,14 +4652,6 @@ The document may contain more than one passage, text, question or exercise, each
             } catch (_) { return answer; }
         }
 
-        // The book's real page count. Counting the markers double-counts a page whose text
-        // appears twice (page 1 is also written by the page loop), which made a 2-page file
-        // report "2 of 3 pages" and claim it was still being read.
-        function pageCountOf(txt) {
-            return new Set(((txt || '').match(/--- Page (\d+)/g) || [])
-                .map((m) => parseInt(m.replace(/\D/g, ''), 10))).size;
-        }
-
         // What the model is shown when the retrieval chunks are unavailable: the book's own text
         // with the metadata and structure headers stripped, so it answers instead of echoing them.
         function previewForModel(txt) {
@@ -6524,6 +6516,7 @@ ${documentText}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-full">
                 <div className="bg-white rounded-xl shadow p-3 md:col-span-1 space-y-3"  style={{ color: '#111827' }}>
                     <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">{G.planned}</div>
+                    <div className="text-xs text-amber-900 bg-amber-50/70 border border-amber-200 rounded p-2">{G.localOnly}</div>
                     <div className="space-y-2">
                         <input className="w-full border p-2 rounded" placeholder={G.groupName} value={name} onChange={e=>setName(e.target.value)} />
                         <input className="w-full border p-2 rounded" placeholder={G.gradeSubject} value={grade} onChange={e=>setGrade(e.target.value)} />
@@ -6616,6 +6609,16 @@ ${documentText}
         }
         return ok;
     };
+
+    // The book's real page count. Counting the markers double-counts a page whose text appears
+    // twice (page 1 is also written by the page loop), which made a 2-page file report "2 of 3
+    // pages" and claim it was still being read. It lives here, at the component's own scope: it
+    // used to sit inside the message handler, so the Detective's book loader threw a
+    // ReferenceError every time and never reported pages ready.
+    function pageCountOf(txt) {
+        return new Set(((txt || '').match(/--- Page (\d+)/g) || [])
+            .map((m) => parseInt(m.replace(/\D/g, ''), 10))).size;
+    }
 
     // Detective builds its puzzles from the book the student has open: the same page text the
     // tutor is allowed to trust, so every quote and every page number in a case is real.
