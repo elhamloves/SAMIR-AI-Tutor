@@ -198,6 +198,26 @@ export const verifyNumbers = async ({ answer, question }) => {
     }
 };
 
+// The page a sentence came from is the one claim this app makes, so the code owns it and the
+// model does not. Whatever page number the model writes is stripped here; the caller attaches
+// the page it actually read.
+const PAGE_REF_IN_TEXT = new RegExp([
+    '\\(\\s*(?:p\\.?|pp\\.?|page|ص|صفحة|صفحات|pág\\.?|página)\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*\\s*\\)', // (p. 12), (صفحة 12)
+    '(?:^|[\\s،,؛;:.\\-–—])(?:p\\.|pp\\.|page|pages|صفحة|صفحات|الصفحة|الصفحات|pág\\.|página)\\s*\\d+(?:\\s*[-–,]\\s*\\d+)*', // صفحة 123, page 12
+].join('|'), 'gi');
+
+export const stripPageRefs = (text) => String(text || '')
+    .replace(PAGE_REF_IN_TEXT, (m) => (/^[\s،,؛;:.\-–—]/.test(m) ? m[0] : ''))
+    // Removing a citation can leave the preposition that introduced it behind.
+    .replace(/(?:كما في|في|من|على)\s*([:،.])/g, '$1')
+    .replace(/\b(See|see)\s+(for|in|on|at)\s+/g, '$2 ')
+    .replace(/\b(See|see|in|on|from|at)\s+([.,;:])/g, '$2')
+    .replace(/\s+([.,;:،])/g, '$1')
+    .replace(/،\s*([.:;])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
 export const askVision = async ({ question, images, pages, fileName, lang, subject, excerpts }) => {
     const { data: { session } = {} } = await supabase.auth.getSession();
     // A visitor who is not signed in is read a page or two by the guest function: three pages a
@@ -239,5 +259,6 @@ export const askVision = async ({ question, images, pages, fileName, lang, subje
     let text = j?.choices?.[0]?.message?.content || '';
     text = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
     if (!text) throw new Error('No response from the AI.');
-    return text;
+    // Any page the model typed is dropped here; the caller prints the page it read.
+    return stripPageRefs(text);
 };
