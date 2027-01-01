@@ -3835,8 +3835,10 @@ const serverAiFetch = async (model, messages, retries = 3, extractRelevantConten
             // Create fileContent object - ensure it's always defined in accessible scope
             let fileContentToUse;
             
-            // CRITICAL: Verify text exists before proceeding
-            if (!text || text.trim().length === 0) {
+            // CRITICAL: Verify text exists before proceeding.
+            // A photo of a page has no text by design: its pages go to the vision model, so the
+            // missing text is the expected state and must not stop the upload.
+            if (!imageOnly && (!text || text.trim().length === 0)) {
                 console.error('❌ CRITICAL ERROR: No text extracted from file!');
                 setError('Failed to extract text from file. Please try a different file or ensure the file is not corrupted.');
                 setLoading(false);
