@@ -4,9 +4,13 @@
 // own Telegram demo session, signs nobody in, and answers from the sample book in seed.js through the
 // same engine the bot uses. Turning the switch off (JUDGE_DEMO_ENABLED in ./index.jsx) removes the
 // entry from the site and leaves the student app exactly as it was.
+//
+// Every message the demo says is composed at render time from the current language, so a judge who
+// switches language gets one language on the whole screen: the greeting, the book card, the plan, the
+// report, the reminder and the answers. Only the judge's own typed words stay as they typed them.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import seed from './seed.js';
-import { reply, welcomeText, bookIntroText, reportText, reminderText, planText, num } from './engine.js';
+import { reply, welcomeText, bookIntroText, reportText, reminderText, planText, answerText, num } from './engine.js';
 import { supabase, backendConfigured } from '../lib/supabaseClient.js';
 import './judgeDemo.css';
 
@@ -36,11 +40,14 @@ const T = {
     reportBtn: 'تقرير تجريبي',
     reminderBtn: 'تذكير تجريبي',
     fromTelegram: 'من محادثتك في تليجرام',
-    noTelegram: 'افتح العرض من البوت على تليجرام لترى نفس الجلسة هنا.',
     langLabel: 'اللغة',
     backToApp: 'العودة إلى سمير',
     progress: 'أنجزت',
-    of: 'من'
+    of: 'من',
+    today: 'اليوم',
+    tomorrow: 'غدًا',
+    after: 'بعد غد',
+    pages: 'صفحات'
   },
   en: {
     brand: 'Samir',
@@ -67,15 +74,18 @@ const T = {
     reportBtn: 'Demo report',
     reminderBtn: 'Demo reminder',
     fromTelegram: 'From your Telegram chat',
-    noTelegram: 'Open the demo from the bot on Telegram to see the same session here.',
     langLabel: 'Language',
     backToApp: 'Back to Samir',
     progress: 'Done',
-    of: 'of'
+    of: 'of',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    after: 'Day after',
+    pages: 'pages'
   }
 };
 
-const KEY = (token) => `samir_judge_demo_v1:${token}`;
+const KEY = (token) => `samir_judge_demo_v3:${token}`;
 
 function randomToken() {
   const b = new Uint8Array(6);
@@ -100,6 +110,21 @@ function saveState(token, state) {
   }
 }
 
+// Every line the demo says, in the language on screen right now.
+function textOf(m, lang) {
+  switch (m.kind) {
+    case 'greet': return welcomeText(seed, lang);
+    case 'book': return bookIntroText(seed, lang);
+    case 'plan': return planText(seed, lang);
+    case 'report': return reportText(seed, lang);
+    case 'reminder': return reminderText(seed, lang);
+    // An answer belongs to the question it answered, so it keeps that question's language: the
+    // screen's language moves the demo's own lines, never the pair of a judge's words and its reply.
+    case 'answer': return answerText(seed, m.lang || lang, m.q).text;
+    default: return m.text || '';
+  }
+}
+
 export default function JudgeDemo({ initialToken }) {
   const [lang, setLang] = useState(() => {
     const saved = localStorage.getItem('samir_lang');
@@ -115,8 +140,8 @@ export default function JudgeDemo({ initialToken }) {
     const saved = loadState(token);
     if (saved?.messages?.length) return saved.messages;
     return [
-      { id: 'greet', role: 'samir', text: welcomeText(seed, lang) },
-      { id: 'book', role: 'samir', text: bookIntroText(seed, lang), book: true }
+      { id: 'greet', role: 'samir', kind: 'greet' },
+      { id: 'book', role: 'samir', kind: 'book' }
     ];
   });
   const [checked, setChecked] = useState(() => loadState(token)?.checked || {});
@@ -135,6 +160,8 @@ export default function JudgeDemo({ initialToken }) {
     saveState(token, { messages, checked });
   }, [token, messages, checked]);
 
+  // Only a session opened from the bot's dashboard button has anything to show here, and only once
+  // the judge has asked something in Telegram. A site-only judge never sees this panel at all.
   useEffect(() => {
     if (!fromTelegram || !backendConfigured) return undefined;
     let alive = true;
@@ -154,44 +181,24 @@ export default function JudgeDemo({ initialToken }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, thinking]);
 
-  const planTotal = useMemo(
-    () => s.plan.reduce((n, d) => n + d.items.length, 0),
-    [s]
-  );
-  const planDone = useMemo(
-    () => Object.values(checked).filter(Boolean).length,
-    [checked]
-  );
-
-  // The greeting and the book card are the demo's own opening lines: they follow the language
-  // switch. Everything the judge asked stays exactly as it was answered.
-  function changeLang(next) {
-    if (next === lang) return;
-    setLang(next);
-    setMessages((prev) => prev.map((m) => {
-      if (m.id === 'greet') return { ...m, text: welcomeText(seed, next) };
-      if (m.id === 'book') return { ...m, text: bookIntroText(seed, next) };
-      return m;
-    }));
-  }
+  const planTotal = useMemo(() => s.plan.reduce((n, d) => n + d.items.length, 0), [s]);
+  const planDone = useMemo(() => Object.values(checked).filter(Boolean).length, [checked]);
 
   function ask(text) {
     const q = String(text || '').trim();
     if (!q) return;
     setInput('');
     setMessages((prev) => [...prev, { id: `q-${Date.now()}`, role: 'judge', text: q }]);
+    // The answer is already known: the pause is only so the reply reads as a reply, not as a jump.
     setThinking(true);
-    // The answer comes from the sample book on this device: no network, no model, no waiting.
     setTimeout(() => {
-      const out = reply(seed, lang, q);
-      setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'samir', text: out.text, page: out.page }]);
+      setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'samir', kind: 'answer', q, lang }]);
       setThinking(false);
-    }, 220);
+    }, 200);
   }
 
   function pushAction(kind) {
-    const text = kind === 'report' ? reportText(seed, lang) : kind === 'reminder' ? reminderText(seed, lang) : planText(seed, lang);
-    setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'samir', text }]);
+    setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'samir', kind }]);
   }
 
   const examDate = useMemo(() => {
@@ -202,6 +209,8 @@ export default function JudgeDemo({ initialToken }) {
       : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${num(d.getDate(), lang)} ${months[d.getMonth()]}`;
   }, [s, lang]);
+
+  const dayLabel = (i) => (i === 0 ? t.today : i === 1 ? t.tomorrow : t.after);
 
   return (
     <div className="jd-root" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-lang={lang}>
@@ -216,8 +225,8 @@ export default function JudgeDemo({ initialToken }) {
             {t.session} #{token.slice(0, 6)}
           </span>
           <div className="jd-lang" role="group" aria-label={t.langLabel}>
-            <button type="button" className={lang === 'ar' ? 'on' : ''} onClick={() => changeLang('ar')}>العربية</button>
-            <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => changeLang('en')}>English</button>
+            <button type="button" className={lang === 'ar' ? 'on' : ''} onClick={() => setLang('ar')}>العربية</button>
+            <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>English</button>
           </div>
           <a className="jd-back" href="/">{t.backToApp}</a>
         </div>
@@ -230,17 +239,17 @@ export default function JudgeDemo({ initialToken }) {
           <div className="jd-chat-head">
             <div>
               <strong>{s.book.title}</strong>
-              <span>{s.book.kind} · {num(s.book.pagesCount, lang)} {lang === 'ar' ? 'صفحات' : 'pages'}</span>
+              <span>{s.book.kind} · {num(s.book.pagesCount, lang)} {t.pages}</span>
             </div>
             <em>{s.book.subject}</em>
           </div>
 
           <div className="jd-messages" ref={listRef}>
             {messages.map((m) => (
-              <div key={m.id} className={`jd-msg ${m.role === 'judge' ? 'me' : 'samir'}${m.book ? ' book' : ''}`}>
+              <div key={m.id} className={`jd-msg ${m.role === 'judge' ? 'me' : 'samir'}${m.kind === 'book' ? ' book' : ''}`}>
                 {m.role === 'samir' && <img src="/samir-avatar.jpg" alt="" className="jd-av" />}
                 <div className="jd-bubble">
-                  <span className="jd-text" dir="auto">{m.text}</span>
+                  <span className="jd-text" dir="auto">{textOf(m, lang)}</span>
                 </div>
               </div>
             ))}
@@ -279,7 +288,7 @@ export default function JudgeDemo({ initialToken }) {
             <button type="submit" className="jd-send" disabled={!input.trim()}>{t.send}</button>
           </form>
           <div className="jd-quick">
-            <button type="button" onClick={() => pushAction('plan')}>🗓 {lang === 'ar' ? 'خطة مذاكرة' : 'Study plan'}</button>
+            <button type="button" onClick={() => pushAction('plan')}>🗓 {t.planTitle}</button>
             <button type="button" onClick={() => pushAction('report')}>📊 {t.reportBtn}</button>
             <button type="button" onClick={() => pushAction('reminder')}>🔔 {t.reminderBtn}</button>
           </div>
@@ -306,7 +315,7 @@ export default function JudgeDemo({ initialToken }) {
             <div className="jd-bar"><i style={{ width: `${planTotal ? (planDone / planTotal) * 100 : 0}%` }} /></div>
             {s.plan.map((d, di) => (
               <div className="jd-day" key={d.day}>
-                <em>{lang === 'ar' ? (di === 0 ? 'اليوم' : di === 1 ? 'غدًا' : 'بعد غد') : (di === 0 ? 'Today' : di === 1 ? 'Tomorrow' : 'Day after')}</em>
+                <em>{dayLabel(di)}</em>
                 {d.items.map((it, ii) => {
                   const id = `${di}-${ii}`;
                   return (
@@ -326,18 +335,16 @@ export default function JudgeDemo({ initialToken }) {
             <p className="jd-hint">{t.planHint}</p>
           </div>
 
-          <div className="jd-tg">
-            <h3>{t.fromTelegram}</h3>
-            {tg?.questions?.length ? (
+          {fromTelegram && tg?.questions?.length ? (
+            <div className="jd-tg">
+              <h3>{t.fromTelegram}</h3>
               <ul>
                 {tg.questions.slice(-5).map((q, i) => (
-                  <li key={i}>{q.q}{q.page ? <em> · 📖 {q.page}</em> : null}</li>
+                  <li key={i}>{q.q}{q.page ? <em> · 📖 {num(q.page, lang)}</em> : null}</li>
                 ))}
               </ul>
-            ) : (
-              <p>{t.noTelegram}</p>
-            )}
-          </div>
+            </div>
+          ) : null}
         </aside>
       </main>
     </div>
